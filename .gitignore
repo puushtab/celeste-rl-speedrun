@@ -13,3 +13,7 @@ checkpoints/
 *.pth
 .ipynb_checkpoints/
 .DS_Store
+celeste_rl/_build/
+celeste_rl/levels/_preview/
+*.so
+*.mp4
