@@ -31,6 +31,32 @@ for k in ("ppo", "pqn", "ppo_count", "ppo_demo_bc", "ppo_demo"):
     for e in D[k]["evals"]:
         e.pop("sample_best", None)
 D["policy_final"] = {"greedy": g, "sampled": s}
+
+# learner bench (runs/sb3_bench/*.csv)
+import glob, os
+import pandas as pd
+csvs = sorted(glob.glob("runs/sb3_bench/*.csv"))
+if csvs:
+    cur = pd.concat([pd.read_csv(p) for p in csvs], ignore_index=True)
+    names = {r["room"]: r["name"] for r in D["beam"]}
+    beam = {r["room"]: r["frames"] for r in D["beam"]}
+    ge_room = {}
+    for r in sorted(cur["room"].unique()):
+        p = f"runs/ge_room{r}/best.json"
+        if os.path.exists(p):
+            ge_room[int(r)] = json.load(open(p))["best_frames"] - 40
+    order = {"time": 0, "shaped": 1, "time_restart": 2, "shaped_restart": 3}
+    rows = []
+    for (room, mode), g in sorted(cur.groupby(["room", "mode"]), key=lambda kv: (kv[0][0], order.get(kv[0][1], 9))):
+        row = dict(room=f"{int(room) + 1} {names[int(room)][4:].replace('_', ' ')}",
+                   mode=mode.replace("_restart", " + restart"), steps=f"{int(g.steps.max()) // 1000}k",
+                   ref=ge_room.get(int(room), beam[int(room)]))
+        for algo, ga in g.groupby("algo"):
+            per_seed = ga.groupby("seed").clear_frames.min()
+            row[algo] = dict(seeds=int(per_seed.size), cleared=int(per_seed.notna().sum()),
+                             best=(int(per_seed.min()) if per_seed.notna().any() else None))
+        rows.append(row)
+    D["bench"] = rows
 html = open("scripts/report_template.html").read()
 html = (html.replace("__POLICY_S__", f"{g['frames'] * 0.017:.3f}").replace("__POLICY_F__", str(g["frames"]))
         .replace("__POLICY_D__", str(g["deaths"])).replace("__POLICY_SAMPLE__", f"{s['finished']}/{s['n']} sampled runs clear")

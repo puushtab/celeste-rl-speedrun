@@ -117,6 +117,16 @@ a { color: var(--teal); }
     <figcaption>Per-room in-game time: best run vs the neural policy vs a beam-search planner that starts each room at rest.</figcaption></figure>
 </section>
 
+
+<section id="bench">
+  <h2>Learner bench on single rooms</h2>
+  <p>This follows up your <code>algo_bench.ipynb</code>: the same Stable-Baselines3 PPO, DQN and QR-DQN, with the same settings and greedy evaluation, on real simulator rooms instead of MockRoom. The env is <code>celeste_rl/gym_env.py</code>, with MockRoom's interface. Each cell shows how many seeds ever cleared the room from its spawn, and the best clear time. The <b>restart</b> rows start half the training episodes from savestates on a 2.5-minute Go-Explore route of that room. Evaluation always starts from the spawn.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Room</th><th>Reward</th><th>Steps</th><th>PPO</th><th>DQN</th><th>QR-DQN</th><th style="text-align:right">Reference</th></tr></thead>
+    <tbody id="bench-rows"></tbody>
+  </table></div>
+  <p class="lede">The reference is the room-only Go-Explore clear from the spawn where available, otherwise the beam planner. Frames are in-game frames; one decision step is 4 frames. Notebook: <code>notebooks/celeste_sim_bench.ipynb</code>.</p>
+</section>
 <section>
   <h2>The chapter</h2>
   <p>Fourteen original rooms follow a first chapter's arc: running and jumping, wall climbing, spikes, the first mandatory dash, orb chains, springs, crumble blocks, spiked chimneys, and a finale. Every room was checked by a beam-search solver. Momentum carries across rooms, and an upward exit forces a jump, as in the game.</p>
@@ -204,6 +214,24 @@ python -m celeste_rl.tools.render_run --run runs/polish_ge/best.json --out best.
     return {X: X, Y: Y};
   }
 
+
+  // learner bench
+  (function () {
+    var B = D.bench || [], tb = document.getElementById('bench-rows');
+    if (!B.length) { document.getElementById('bench').hidden = true; return; }
+    B.forEach(function (r) {
+      var tr = document.createElement('tr');
+      var cell = function (c) {
+        if (!c) return '<td style="color:var(--muted)">not run</td>';
+        var ok = c.cleared > 0;
+        return '<td><span class="pill ' + (ok ? 'ok' : 'no') + '">' + c.cleared + '/' + c.seeds + ' seeds</span>' +
+          (ok ? '<br><span class="mono">' + c.best + ' f</span>' : '') + '</td>';
+      };
+      tr.innerHTML = '<td>' + r.room + '</td><td>' + r.mode + '</td><td class="num">' + r.steps + '</td>' + cell(r.PPO) + cell(r.DQN) + cell(r['QR-DQN']) +
+        '<td class="num">' + (r.ref ? r.ref + ' f' : '—') + '</td>';
+      tb.appendChild(tr);
+    });
+  })();
   // Go-Explore curve
   (function () {
     var W = 520, H = 280, m = {l: 50, r: 14, t: 14, b: 40};
