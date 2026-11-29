@@ -14,7 +14,8 @@ import time
 from multiprocessing import get_context
 
 OUT = "runs/sb3_bench"
-STEPS = {"time": 60_000, "shaped": 150_000}
+STEPS = {"time": 60_000, "shaped": 150_000, "time_restart": 150_000, "shaped_restart": 150_000}
+RESTART_P = 0.5
 N_EVALS = 20
 FRAMESKIP = 4
 
@@ -51,7 +52,24 @@ def run_one(job):
     from celeste_rl.gym_env import CelesteSimEnv
     torch.set_num_threads(1)
     steps = STEPS[mode]
-    env = Monitor(CelesteSimEnv(room=room, reward_mode=mode, frameskip=FRAMESKIP))
+    base = CelesteSimEnv(room=room, reward_mode=mode.replace("_restart", ""), frameskip=FRAMESKIP)
+    if mode.endswith("_restart"):
+        # restart-from-searched-states arm: episodes start from a savestate on the
+        # Go-Explore route of this room with probability RESTART_P (else from the spawn)
+        import gymnasium as gym
+        d = np.load(f"runs/ge_room{room}/demo.npz")
+        from celeste_rl.sim import IF, info_raw
+        st = d["states"][info_raw(d["states"])[:, IF["room"]] == room]
+        rng = np.random.default_rng(seed)
+
+        class Restart(gym.Wrapper):
+            def reset(self, **kw):
+                obs, info = self.env.reset(**kw)
+                if rng.random() < RESTART_P:
+                    obs = self.env.unwrapped.set_state((st[rng.integers(len(st))].copy(), 0))
+                return obs, info
+        base = Restart(base)
+    env = Monitor(base)
     eval_env = CelesteSimEnv(room=room, reward_mode="time", frameskip=FRAMESKIP)
     model = make_model(algo, env, 0.995, seed)
     rows = []
@@ -94,9 +112,12 @@ def main():
     ap.add_argument("--algos", nargs="+", default=["PPO", "DQN", "QR-DQN"])
     ap.add_argument("--modes", nargs="+", default=["shaped", "time"])
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--qr_seeds", type=int, nargs="+", default=[0, 1, 2],
+                    help="QR-DQN is ~5x slower on CPU (50 quantiles x 72 actions); run fewer seeds")
     a = ap.parse_args()
     os.makedirs(OUT, exist_ok=True)
-    jobs = list(itertools.product(a.rooms, a.modes, a.algos, a.seeds))
+    jobs = [j for j in itertools.product(a.rooms, a.modes, a.algos, a.seeds)
+            if not (j[2] == "QR-DQN" and j[3] not in a.qr_seeds)]
     # longest first: QR-DQN shaped, then the rest
     cost = {"QR-DQN": 2.3, "DQN": 1.1, "PPO": 1.0}
     jobs.sort(key=lambda j: -STEPS[j[1]] * cost[j[2]])

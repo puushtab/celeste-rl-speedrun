@@ -65,8 +65,13 @@ class CelesteSimEnv(gym.Env):
         return (self.batch.states[0].copy(), self.t)
 
     def set_state(self, state):
+        """Restore a savestate. The clock (clear_time) and the shaping potential restart from it."""
         s, self.t = state
         self.batch.states[0] = s
+        self.batch.set_ep_frames([0], 0)
+        inf = self.batch.info()[0]
+        self.start_frames = int(inf[IF["chapter_frames"]])
+        self._phi = self._potential(inf, False)
         return self.batch.obs()[0].copy()
 
     # ---- gym API ------------------------------------------------------------

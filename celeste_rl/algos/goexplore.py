@@ -123,9 +123,10 @@ def run(args):
     cfg = make_cfg(respawn_on_death=0, max_ep_frames=0)
     tree = NodeTree()
     arch = Archive()
-    s0 = reset_raw(1, 0)
+    s0 = reset_raw(1, args.start_room)
     inf0 = info_raw(s0)
-    arch.update(int(cell_keys(inf0)[0]), s0[0], 0, float(inf0[0, IF["last_dist"]]), 0, 0, 0)
+    arch.update(int(cell_keys(inf0)[0]), s0[0], 0, float(inf0[0, IF["last_dist"]]), args.start_room, 0, 0)
+    target = args.target_room if args.target_room > 0 else nr
     best = None  # (frames, node)
     policy = None
     if args.policy:
@@ -198,7 +199,7 @@ def run(args):
             info = info_raw(sub)
             flags = info[:, IF["flags"]].astype(np.int64)
             dead = (flags & 2) == 2
-            fin = (flags & 1) == 1
+            fin = ((flags & 1) == 1) | (info[:, IF["room"]] >= target)
             frames = info[:, IF["chapter_frames"]].astype(np.int64)
             for j in np.flatnonzero(fin):
                 if best is None or frames[j] < best[0]:
@@ -243,7 +244,7 @@ def save(args, world, tree, arch, best):
         acts = tree.path(best[1])
         out = dict(best_frames=best[0], best_seconds_igt=best[0] * 0.017, frameskip=args.frameskip, actions=acts)
         # demo states for backward-curriculum RL: states along the best run + frames left to finish
-        s = reset_raw(1, 0)
+        s = reset_raw(1, args.start_room)
         cfg = make_cfg(respawn_on_death=0)
         states = [s[0].copy()]
         fr = [0]
@@ -277,6 +278,8 @@ def parser():
     p.add_argument("--save_every", type=int, default=200)
     p.add_argument("--max_iters", type=int, default=0)
     p.add_argument("--max_seconds", type=float, default=3600)
+    p.add_argument("--start_room", type=int, default=0)
+    p.add_argument("--target_room", type=int, default=0, help="stop when this room index is reached (0 = chapter end)")
     p.add_argument("--policy", default="")
     p.add_argument("--policy_prob", type=float, default=0.5)
     p.add_argument("--policy_temp", type=float, default=1.0)

@@ -25,7 +25,15 @@ This repository contains:
     the fewest in-game frames, so exploring also optimises time.
   * `polish.py` – frame-level local search over a finished run (TAS-style re-timing of inputs).
   * `../search.py` – a beam-search planner used to validate rooms (non-learning reference).
-* **Tools**: `tools/check_level.py` (validate/preview rooms), `tools/render_run.py` (mp4 of a run).
+* **Tools**: `tools/check_level.py` (validate/preview rooms), `tools/render_run.py` (mp4 of a run),
+  `tools/splits.py` (per-room split times), `tools/export_tas.py` (CelesteTAS-format input file).
+* **Gymnasium env** (`celeste_rl/gym_env.py`): `CelesteSimEnv(room=3, reward_mode="shaped")`, with the same
+  conventions as the MockRoom in `notebooks/algo_bench.ipynb`: pure-time or potential-shaped reward in in-game
+  frames, death respawn with the clock running, and `get_state` / `set_state` savestates. Any Stable-Baselines3
+  learner runs on it unchanged.
+* **Notebooks**: `notebooks/algo_bench.ipynb` (PPO / DQN / QR-DQN on CartPole and MockRoom) and
+  `notebooks/celeste_sim_bench.ipynb` (the same learners on simulator rooms, 5 seeds; runner:
+  `scripts/sb3_bench.py`).
 
 ## Quick start
 
