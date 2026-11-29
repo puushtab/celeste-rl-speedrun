@@ -74,7 +74,7 @@ class StartSampler:
 class VecEnv:
     def __init__(self, world: World, n_envs: int, frameskip: int = 2, max_ep_frames: int = 900,
                  cfg_kwargs: dict | None = None, sampler: StartSampler | None = None, nthreads: int = 4,
-                 seed: int = 0):
+                 seed: int = 0, count_bonus: float = 0.0):
         self.world = world
         self.n = n_envs
         self.frameskip = frameskip
@@ -87,6 +87,9 @@ class VecEnv:
         self.n_actions = 72
         self.start_room = np.zeros(n_envs, np.int64)
         self.prev_room = np.zeros(n_envs, np.int64)
+        # count-based exploration bonus (Tang et al. 2017): beta / sqrt(N(cell)), hashed cell counts
+        self.count_bonus = count_bonus
+        self.counts = np.zeros(1 << 22, np.int64) if count_bonus > 0 else None
 
     def _restart(self, idx):
         if len(idx) == 0:
@@ -106,6 +109,12 @@ class VecEnv:
         rew, done, trunc = self.batch.step(actions, self.frameskip, self.cfg)
         info = self.batch.info()
         room = info[:, IF["room"]].astype(np.int64)
+        if self.counts is not None:
+            key = ((room * 4096 + (info[:, IF["x"]] // 8).astype(np.int64)) * 4096
+                   + (info[:, IF["y"]] // 8).astype(np.int64)) * 2 + info[:, IF["dashes"]].astype(np.int64)
+            h = (key * 2654435761) % len(self.counts)
+            np.add.at(self.counts, h, 1)
+            rew = rew + (self.count_bonus / np.sqrt(self.counts[h])).astype(np.float32) * (~done)
         # record arrival states (entered a new room this step, still alive)
         entered = (room != self.prev_room) & ~done
         if entered.any():

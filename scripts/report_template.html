@@ -1,0 +1,270 @@
+<title>Lantern Ridge Speedrun</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one reading column; results first, then evidence (videos, charts), then method and caveats. */
+:root {
+  --bg: #f2f4f7; --surface: #ffffff; --ink: #16202c; --muted: #586577; --rule: #d6dce5;
+  --accent: #b87a0c; --accent-soft: #f6e7c8; --teal: #1b8476; --bad: #b8402f; --grid: #e6eaf0;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f141b; --surface: #171e28; --ink: #e5eaf1; --muted: #9aa6b6; --rule: #2a3340;
+  --accent: #f0b43c; --accent-soft: #3a2f17; --teal: #4fcdbb; --bad: #ec7b67; --grid: #222b37; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f141b; --surface: #171e28; --ink: #e5eaf1; --muted: #9aa6b6; --rule: #2a3340;
+  --accent: #f0b43c; --accent-soft: #3a2f17; --teal: #4fcdbb; --bad: #ec7b67; --grid: #222b37; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 15px/1.6 var(--body); }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 40px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(28px, 5vw, 40px); letter-spacing: -0.01em; }
+h2 { font-size: 22px; }
+h3 { font-size: 16px; }
+p { margin: 0; max-width: 68ch; }
+.lede { color: var(--muted); font-size: 16px; }
+.eyebrow { font: 600 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+section { display: grid; gap: 14px; min-width: 0; }
+.mono, td.num, .tile .v { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+header { display: grid; gap: 12px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.tile { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; display: grid; gap: 4px; align-content: start; }
+.tile .k { font-size: 12px; color: var(--muted); }
+.tile .v { font-size: 26px; font-weight: 600; }
+.tile .s { font-size: 12px; color: var(--muted); }
+.tile.hero { border-color: var(--accent); background: linear-gradient(180deg, var(--accent-soft), var(--surface)); }
+.videos { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; }
+figcaption { font-size: 13px; color: var(--muted); }
+video, .ovw { width: 100%; max-width: 100%; border-radius: 6px; background: #000; display: block; }
+.ovw { background: transparent; }
+.tablewrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.num { text-align: right; white-space: nowrap; }
+.pill { display: inline-block; font: 600 11px/1 var(--mono); padding: 4px 7px; border-radius: 999px; white-space: nowrap; }
+.pill.ok { background: color-mix(in srgb, var(--teal) 18%, transparent); color: var(--teal); }
+.pill.no { background: color-mix(in srgb, var(--bad) 16%, transparent); color: var(--bad); }
+.chart { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 12px; overflow-x: auto; }
+.chart svg { display: block; width: 100%; height: auto; min-width: 420px; }
+#c-splits svg { min-width: 640px; }
+.chart text { fill: var(--muted); font: 11px var(--mono); }
+.chart .lab { fill: var(--ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); }
+.legend i { display: inline-block; width: 12px; height: 3px; vertical-align: middle; margin-right: 6px; border-radius: 2px; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.note { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; display: grid; gap: 8px; }
+ul, ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 70ch; }
+code { font: 13px var(--mono); background: color-mix(in srgb, var(--muted) 14%, transparent); padding: 1px 5px; border-radius: 4px; }
+pre { margin: 0; overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; font: 12.5px/1.55 var(--mono); }
+a { color: var(--teal); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow">RL speedrun · Celeste-style movement · 4 CPU cores</span>
+  <h1>Lantern Ridge Speedrun</h1>
+  <p class="lede">Reinforcement learning on a 14-room original chapter, simulated with Celeste's movement rules and in-game timer.
+  The target was a sub-60-second clear. The best agent run clears it in <b class="mono">31.025 s</b> with no deaths. A neural policy trained from that exploration finishes in <b class="mono">__POLICY_S__ s</b> on its own.</p>
+</header>
+
+<section aria-label="Key results">
+  <div class="tiles">
+    <div class="tile hero"><span class="k">Best run (Go-Explore + polish)</span><span class="v">31.025 s</span><span class="s">1825 frames · 0 deaths</span></div>
+    <div class="tile"><span class="k">Neural policy, greedy (Go-Explore → PPO)</span><span class="v">__POLICY_S__ s</span><span class="s">__POLICY_F__ frames · __POLICY_D__ deaths · __POLICY_SAMPLE__</span></div>
+    <div class="tile"><span class="k">First sub-60 s clear (Go-Explore)</span><span class="v">8.6 s</span><span class="s">wall-clock · 57.63 s run</span></div>
+    <div class="tile"><span class="k">PPO / PQN from scratch</span><span class="v">no clear</span><span class="s">stall at room 3–5 of 14 after 20–25M steps</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>Best runs</h2>
+  <div class="videos">
+    <figure><video controls muted loop playsinline preload="metadata" src="best_run.mp4"></video>
+      <figcaption>Go-Explore + frame-level polish: 31.025 s in-game, deathless. The timer jumps 0.68 s at each room transition, which counts in-game but isn't drawn.</figcaption></figure>
+    <figure><video controls muted loop playsinline preload="metadata" src="policy_run.mp4"></video>
+      <figcaption>Neural PPO policy, greedy actions, run from the chapter start: __POLICY_S__ s. Closed-loop, choosing an action every 2 frames from the observation.</figcaption></figure>
+  </div>
+  <p class="lede">The helmet lamp is yellow while a dash is available. Blue afterimages mark dashes. Speeds above 300 px/s are hyperdashes (325) and ultras (390), which the agent found without being shown them.</p>
+</section>
+
+<section>
+  <h2>Results</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Method</th><th>Compute</th><th>Outcome</th><th style="text-align:right">In-game time</th><th style="text-align:right">vs 60 s</th></tr></thead>
+    <tbody id="results"></tbody>
+  </table></div>
+  <p class="lede">In-game time follows the game's rule: 0.017 s per non-frozen frame, with dash and orb freeze frames excluded and 40 frames per room transition. Sub-60 s means at most 3529 frames.</p>
+</section>
+
+<section>
+  <h2>How fast each method got there</h2>
+  <div class="two">
+    <figure aria-label="Go-Explore best chapter time over wall-clock"><div class="chart" id="c-ge"></div>
+      <figcaption>Go-Explore's best full-chapter time vs wall-clock minutes (two seeds). The archive keeps the fastest state per cell, so exploration keeps shaving frames.</figcaption></figure>
+    <figure aria-label="Rooms reached by greedy policies"><div class="chart" id="c-rooms"></div>
+      <figcaption>Rooms completed by each policy's greedy run vs environment steps. From-scratch methods plateau at the orb-chain spike pit (room 5).</figcaption></figure>
+  </div>
+  <figure aria-label="Per-room split times"><div class="chart" id="c-splits"></div>
+    <figcaption>Per-room in-game time: best run vs the neural policy vs a beam-search planner that starts each room at rest.</figcaption></figure>
+</section>
+
+<section>
+  <h2>The chapter</h2>
+  <p>Fourteen original rooms follow a first chapter's arc: running and jumping, wall climbing, spikes, the first mandatory dash, orb chains, springs, crumble blocks, spiked chimneys, and a finale. Every room was checked by a beam-search solver. Momentum carries across rooms, and an upward exit forces a jump, as in the game.</p>
+  <figure><img class="ovw" src="chapter_overview.png" alt="All 14 rooms of the chapter, two per row, with the climber at each spawn point" loading="lazy">
+    <figcaption>All rooms at their spawn state. Cyan orbs refill the dash, orange pads are springs, and brown blocks crumble.</figcaption></figure>
+</section>
+
+<section>
+  <h2>What was built</h2>
+  <div class="two">
+    <div class="note"><h3>Simulator</h3>
+      <p>A deterministic, batched C engine (~1,200 lines) that re-implements Celeste's documented movement. It covers 60 fps sub-pixel actors, coyote time, buffered inputs, 8-way dashes with freeze frames, super/hyper/wavedash/ultra, wall jumps and bounces, climbing with stamina, springs, orbs, crumble blocks and directional spikes on the hurtbox. Each state is a 716-byte struct, so save and restore is a memory copy. It runs about 400k steps/s on one core.</p></div>
+    <div class="note"><h3>Agents</h3>
+      <ul>
+        <li><b>PPO</b> with a room curriculum and momentum-carrying start states.</li>
+        <li><b>PQN</b>: parallel Q(λ) with LayerNorm, no replay buffer.</li>
+        <li><b>PPO + count bonus</b> for exploration.</li>
+        <li><b>Go-Explore</b>, keeping the fastest-reached state per cell.</li>
+        <li><b>Polish</b>: frame-level local search over a finished run.</li>
+        <li><b>Go-Explore → PPO</b>: BC warm start, demo-state resets, annealed BC loss.</li>
+      </ul></div>
+  </div>
+  <div class="note"><h3>Why from-scratch RL stalls</h3>
+    <p>Room 5 asks for a jump, a dash to an orb, a second dash under spiked stalactites, then an up-dash over a spiked pillar. Random exploration almost never chains these, and the distance reward pulls the agent into the spikes. This is the hard-exploration trap known from Montezuma's Revenge. Go-Explore escapes it by returning to saved states and exploring from the frontier. PPO then turns the found route into a closed-loop policy.</p></div>
+</section>
+
+<section>
+  <h2>From here to the real Forsaken City</h2>
+  <p>This runs on a rebuilt simulation, not the commercial game, which can't be downloaded or run in this container. Real-game reference points (community data, late 2026): the 1A TAS is <span class="mono">49.079 s</span> and the human world record is <span class="mono">52.445 s</span>. Sub-1:00 is about TAS + 22% and has been done by well over a hundred players. On our chapter, the neural policy sits within __POLICY_GAP__ of the best-known run.</p>
+  <ol>
+    <li>Install Everest and CelesteTAS on your own copy. The agent's actions are the same held buttons a <code>.tas</code> file uses (L R U D J X G), and runs export to that format.</li>
+    <li>Rebuild the 1A rooms in the simulator from the game's map data, and add zip movers and falling blocks.</li>
+    <li>Run Go-Explore per room in the simulator, then verify and repair the inputs frame by frame in the real game with CelesteTAS save-states.</li>
+    <li>Optionally train a PPO policy on the result for a closed-loop agent.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Limits of this result</h2>
+  <ul>
+    <li>Levels and art are original, so times aren't comparable with real 1A records. Only the movement rules and timer are shared.</li>
+    <li>Missing objects: traffic-light (zip mover) blocks, falling platforms, dash blocks, jump-throughs and moving-platform lift boost.</li>
+    <li>Transition (40 frames) and death (about 2 s) durations are approximations from community documentation.</li>
+    <li>The neural policy reproduces its demonstration's route. In the time available PPO made it robust but did not find a faster line.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Reproduce</h2>
+<pre>python -m celeste_rl.algos.goexplore --run_dir runs/ge --max_seconds 3600
+python -m celeste_rl.algos.polish --run runs/ge/best.json --out runs/polish_ge/best.json --seconds 1500
+python -m celeste_rl.algos.ppo --run_dir runs/ppo_demo_bc --demo runs/ge/demo.npz --bc_steps 3000 \
+    --bc_coef 1.0 --bc_min 0.05 --demo_prob 0.8 --lr 1e-4 --ent_coef 0.002 --total_steps 30000000
+python -m celeste_rl.tools.render_run --run runs/polish_ge/best.json --out best.mp4</pre>
+  <p class="lede">Code: repository <span class="mono">puushtab/celeste-rl-speedrun</span>, branch <span class="mono">ccr-c9131119-2po5n9</span>.</p>
+</section>
+</div>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>
+(function () {
+  var D = JSON.parse(document.getElementById('data').textContent);
+  var IGT = 0.017, NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function txt(parent, x, y, s, anchor, cls) { var t = el('text', {x: x, y: y, 'text-anchor': anchor || 'start'}, parent); if (cls) t.setAttribute('class', cls); t.textContent = s; return t; }
+
+  // results table
+  var rows = D.table, tb = document.getElementById('results');
+  rows.forEach(function (r) {
+    var tr = document.createElement('tr');
+    var ok = r.frames != null;
+    tr.innerHTML = '<td>' + r.method + '</td><td>' + r.compute + '</td><td><span class="pill ' + (ok ? 'ok' : 'no') + '">' + r.outcome + '</span></td>' +
+      '<td class="num">' + (ok ? (r.frames * IGT).toFixed(3) + ' s<br><span style="color:var(--muted)">' + r.frames + ' f</span>' : '—') + '</td>' +
+      '<td class="num">' + (ok ? (r.frames <= 3529 ? '−' : '+') + Math.abs(60 - r.frames * IGT).toFixed(1) + ' s' : '—') + '</td>';
+    tb.appendChild(tr);
+  });
+
+  function axes(svg, W, H, m, xmax, ymin, ymax, xt, yt, xl, yl) {
+    var X = function (v) { return m.l + (W - m.l - m.r) * v / xmax; };
+    var Y = function (v) { return m.t + (H - m.t - m.b) * (1 - (v - ymin) / (ymax - ymin)); };
+    yt.forEach(function (v) { el('line', {x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: 'var(--grid)', 'stroke-width': 1}, svg); txt(svg, m.l - 6, Y(v) + 4, v, 'end'); });
+    xt.forEach(function (v) { txt(svg, X(v), H - m.b + 16, v, 'middle'); });
+    txt(svg, (m.l + W - m.r) / 2, H - 4, xl, 'middle');
+    var t = txt(svg, 12, (m.t + H - m.b) / 2, yl, 'middle'); t.setAttribute('transform', 'rotate(-90 12 ' + (m.t + H - m.b) / 2 + ')');
+    return {X: X, Y: Y};
+  }
+
+  // Go-Explore curve
+  (function () {
+    var W = 520, H = 280, m = {l: 50, r: 14, t: 14, b: 40};
+    var svg = el('svg', {viewBox: '0 0 ' + W + ' ' + H, role: 'img'});
+    var a = axes(svg, W, H, m, 60, 28, 62, [0, 10, 20, 30, 40, 50, 60], [30, 40, 50, 60], 'wall-clock minutes', 'chapter time (s)');
+    el('line', {x1: m.l, x2: W - m.r, y1: a.Y(60), y2: a.Y(60), stroke: 'var(--bad)', 'stroke-dasharray': '4 4'}, svg);
+    txt(svg, W - m.r - 4, a.Y(60) - 5, 'sub-60 s target', 'end');
+    [['ge', 'var(--accent)'], ['ge_s2', 'var(--teal)']].forEach(function (p) {
+      var c = D[p[0]].curve.filter(function (q) { return q[1] * IGT <= 62; }); if (!c.length) return;
+      var d = '', prev = null;
+      c.forEach(function (q, i) { var x = a.X(Math.min(60, q[0] / 60)), y = a.Y(q[1] * IGT); d += (i ? 'H' + x + 'V' + y : 'M' + x + ' ' + y); prev = y; });
+      var endMin = Math.min(60, D[p[0]].minutes || 60); d += 'H' + a.X(endMin);
+      el('path', {d: d, fill: 'none', stroke: p[1], 'stroke-width': 2}, svg);
+    });
+    var pf = D.polish.frames * IGT;
+    el('circle', {cx: a.X(60), cy: a.Y(pf), r: 4, fill: 'var(--accent)', stroke: 'var(--surface)', 'stroke-width': 1.5}, svg);
+    txt(svg, a.X(60) - 8, a.Y(pf) + 16, 'polished ' + pf.toFixed(3) + ' s', 'end', 'lab');
+    var host = document.getElementById('c-ge'); host.appendChild(svg);
+    var lg = document.createElement('div'); lg.className = 'legend';
+    lg.innerHTML = '<span><i style="background:var(--accent)"></i>seed 1 (60 min)</span><span><i style="background:var(--teal)"></i>seed 2 (30 min)</span>';
+    host.appendChild(lg);
+  })();
+
+  // rooms reached
+  (function () {
+    var W = 520, H = 280, m = {l: 50, r: 14, t: 14, b: 40};
+    var svg = el('svg', {viewBox: '0 0 ' + W + ' ' + H, role: 'img'});
+    var a = axes(svg, W, H, m, 30, 0, 14, [0, 5, 10, 15, 20, 25, 30], [0, 2, 4, 6, 8, 10, 12, 14], 'environment steps (millions)', 'rooms completed');
+    var series = [['ppo', 'PPO scratch', 'var(--ink)'], ['ppo_count', 'PPO + count bonus', 'var(--muted)'], ['pqn', 'PQN scratch', 'var(--bad)'], ['ppo_demo_bc', 'Go-Explore → PPO', 'var(--accent)']];
+    series.forEach(function (s) {
+      var ev = (D[s[0]] || {}).evals || []; if (!ev.length) return;
+      var d = '';
+      ev.forEach(function (e, i) { var x = a.X(Math.min(30, e.steps / 1e6)), y = a.Y(e.room); d += (i ? 'H' + x + 'V' + y : 'M' + x + ' ' + y); });
+      el('path', {d: d, fill: 'none', stroke: s[2], 'stroke-width': s[0] === 'ppo_demo_bc' ? 2.5 : 1.6, 'stroke-dasharray': s[0] === 'ppo_count' ? '5 3' : 'none'}, svg);
+    });
+    var host = document.getElementById('c-rooms'); host.appendChild(svg);
+    var lg = document.createElement('div'); lg.className = 'legend';
+    lg.innerHTML = series.map(function (s) { return '<span><i style="background:' + s[2] + '"></i>' + s[1] + '</span>'; }).join('');
+    host.appendChild(lg);
+  })();
+
+  // splits
+  (function () {
+    var best = D.splits_best.rows, pol = D.splits_policy ? D.splits_policy.rows : null, beam = D.beam;
+    var n = best.length, W = 900, rowH = 26, m = {l: 170, r: 60, t: 10, b: 30}, H = m.t + m.b + n * rowH;
+    var svg = el('svg', {viewBox: '0 0 ' + W + ' ' + H, role: 'img'});
+    var xmax = 4.5, X = function (v) { return m.l + (W - m.l - m.r) * v / xmax; };
+    [0, 1, 2, 3, 4].forEach(function (v) { el('line', {x1: X(v), x2: X(v), y1: m.t, y2: H - m.b, stroke: 'var(--grid)'}, svg); txt(svg, X(v), H - m.b + 16, v + ' s', 'middle'); });
+    best.forEach(function (r, i) {
+      var y = m.t + i * rowH;
+      txt(svg, m.l - 8, y + 16, (i + 1) + '  ' + r.name.slice(4).replace(/_/g, ' '), 'end', 'lab');
+      var b = beam[i] && beam[i].frames ? beam[i].frames * IGT : null;
+      if (b) el('rect', {x: X(0), y: y + 3, width: X(b) - X(0), height: 20, fill: 'var(--grid)', rx: 2}, svg);
+      if (pol && pol[i]) el('rect', {x: X(0), y: y + 7, width: X(pol[i].frames * IGT) - X(0), height: 12, fill: 'var(--teal)', opacity: 0.55, rx: 2}, svg);
+      el('rect', {x: X(0), y: y + 10, width: X(r.frames * IGT) - X(0), height: 6, fill: 'var(--accent)', rx: 2}, svg);
+      txt(svg, X(Math.max(r.frames * IGT, b || 0)) + 6, y + 16, (r.frames * IGT).toFixed(2) + (b ? ' / ' + b.toFixed(2) : ''));
+    });
+    var host = document.getElementById('c-splits'); host.appendChild(svg);
+    var lg = document.createElement('div'); lg.className = 'legend';
+    lg.innerHTML = '<span><i style="background:var(--accent)"></i>best run</span>' + (pol ? '<span><i style="background:var(--teal)"></i>neural policy</span>' : '') + '<span><i style="background:var(--grid);height:8px"></i>beam planner (from rest)</span>';
+    host.appendChild(lg);
+  })();
+})();
+</script>

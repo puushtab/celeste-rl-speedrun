@@ -85,7 +85,7 @@ def train(args):
                  cfg_kwargs=dict(prog_scale=args.prog_scale, time_penalty=args.time_penalty,
                                  room_bonus=args.room_bonus, finish_bonus=args.finish_bonus,
                                  death_penalty=args.death_penalty),
-                 sampler=sampler, nthreads=args.sim_threads, seed=args.seed)
+                 sampler=sampler, nthreads=args.sim_threads, seed=args.seed, count_bonus=args.count_bonus)
     agent = Agent(env.obs_dim, env.n_actions, args.hidden, args.depth)
     if args.init:
         agent.load_state_dict(torch.load(args.init, map_location="cpu"))
@@ -93,6 +93,12 @@ def train(args):
     logger = Logger(args.run_dir)
     if args.demo and args.bc_steps > 0:
         bc_pretrain(agent, np.load(args.demo), args, logger)
+    bc_X = bc_Y = None
+    if args.demo and args.bc_coef > 0:
+        from ..sim import obs_raw
+        _d = np.load(args.demo)
+        bc_X = torch.from_numpy(obs_raw(_d["states"][:-1]))
+        bc_Y = torch.from_numpy(_d["actions"].astype(np.int64))
     logger.save_json("args.json", vars(args))
 
     N, T = args.n_envs, args.n_steps
@@ -183,6 +189,10 @@ def train(args):
                 v_clip = b_val[idx] + (v - b_val[idx]).clamp(-args.clip_v, args.clip_v)
                 vl = 0.5 * torch.max((v - b_ret[idx]) ** 2, (v_clip - b_ret[idx]) ** 2).mean()
                 loss = pg - ent_coef * ent + args.vf_coef * vl
+                if bc_X is not None:
+                    bi = torch.randint(0, len(bc_X), (min(256, len(bc_X)),))
+                    bc_c = args.bc_coef * (frac if args.anneal_bc else 1.0) + args.bc_min
+                    loss = loss + bc_c * nn.functional.cross_entropy(agent.actor(bc_X[bi]), bc_Y[bi])
                 opt.zero_grad()
                 loss.backward()
                 nn.utils.clip_grad_norm_(agent.parameters(), args.max_grad_norm)
@@ -308,6 +318,10 @@ def parser():
     p.add_argument("--demo_mode", default="uniform")
     p.add_argument("--bc_steps", type=int, default=0)
     p.add_argument("--eval_samples", type=int, default=16)
+    p.add_argument("--count_bonus", type=float, default=0.0)
+    p.add_argument("--bc_coef", type=float, default=0.0)
+    p.add_argument("--bc_min", type=float, default=0.0)
+    p.add_argument("--anneal_bc", type=int, default=1)
     p.add_argument("--init", default="")
     p.add_argument("--torch_threads", type=int, default=4)
     p.add_argument("--sim_threads", type=int, default=4)

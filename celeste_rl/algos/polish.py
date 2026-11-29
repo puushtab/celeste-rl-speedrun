@@ -77,6 +77,7 @@ def evaluate(cands, starts, start_pos, limit):
     K = len(cands)
     s = starts.copy()
     res = np.full(K, np.inf)
+    fin_pos = np.zeros(K, np.int64)
     alive = np.ones(K, bool)
     pos = start_pos.copy()
     while alive.any():
@@ -92,9 +93,10 @@ def evaluate(cands, starts, start_pos, limit):
         fin = (fl & 1) == 1
         dead = (fl & 2) == 2
         res[idx[fin]] = fr[fin]
+        fin_pos[idx[fin]] = pos[idx[fin]]
         stop = fin | dead | (fr >= limit) | (pos[idx] > np.array([len(cands[i]) for i in idx]) + 120)
         alive[idx[stop]] = False
-    return res
+    return res, fin_pos
 
 
 def polish(actions, frameskip, seconds=600, batch=128, seed=0, log=None):
@@ -115,11 +117,15 @@ def polish(actions, frameskip, seconds=600, batch=128, seed=0, log=None):
             cands.append(c)
             pos.append(p)
         pos = np.array(pos)
-        res = evaluate(cands, states[pos], pos, best)
+        res, fin_pos = evaluate(cands, states[pos], pos, best)
         k = int(np.argmin(res))
         if res[k] < best:
             best = int(res[k])
-            acts = cands[k]
+            c = cands[k]
+            n_need = int(fin_pos[k])
+            if n_need > len(c):  # finished on padded frames: make the padding explicit
+                c = np.concatenate([c, np.repeat(c[-1:], n_need - len(c))])
+            acts = c[:n_need]
             states, b2, L = simulate_all(acts)
             assert b2 == best, (b2, best)
             acts = acts[:L]
