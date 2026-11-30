@@ -2848,85 +2848,99 @@
    "room": 0,
    "name": "r01_trailhead",
    "frames": 216,
-   "success": true
+   "success": true,
+   "in_room": 176
   },
   {
    "room": 1,
    "name": "r02_split_rock_crack",
    "frames": 214,
-   "success": true
+   "success": true,
+   "in_room": 174
   },
   {
    "room": 2,
    "name": "r03_thornbrake",
    "frames": 216,
-   "success": true
+   "success": true,
+   "in_room": 176
   },
   {
    "room": 3,
    "name": "r04_windgap",
    "frames": 212,
-   "success": true
+   "success": true,
+   "in_room": 172
   },
   {
    "room": 4,
    "name": "r05_cinder_span",
    "frames": 200,
-   "success": true
+   "success": true,
+   "in_room": 160
   },
   {
    "room": 5,
    "name": "r06_updraft_switchback",
    "frames": 229,
-   "success": true
+   "success": true,
+   "in_room": 189
   },
   {
    "room": 6,
    "name": "r07_chimney_spark",
    "frames": 242,
-   "success": true
+   "success": true,
+   "in_room": 202
   },
   {
    "room": 7,
    "name": "r08_relay_spires",
    "frames": 191,
-   "success": true
+   "success": true,
+   "in_room": 151
   },
   {
    "room": 8,
    "name": "r09_brittle_causeway",
    "frames": 212,
-   "success": true
+   "success": true,
+   "in_room": 172
   },
   {
    "room": 9,
    "name": "r10_thornflue",
    "frames": 202,
-   "success": true
+   "success": true,
+   "in_room": 162
   },
   {
    "room": 10,
    "name": "r11_crumbling_stair",
    "frames": 176,
-   "success": true
+   "success": true,
+   "in_room": 136
   },
   {
    "room": 11,
    "name": "r12_scree_gallop",
    "frames": 213,
-   "success": true
+   "success": true,
+   "in_room": 173
   },
   {
    "room": 12,
    "name": "r13_flint_chimney",
    "frames": 227,
-   "success": true
+   "success": true,
+   "in_room": 187
   },
   {
    "room": 13,
    "name": "r14_summit_crown",
    "frames": 195,
-   "success": true
+   "success": true,
+   "in_room": 195
   }
  ],
  "policy_final": {

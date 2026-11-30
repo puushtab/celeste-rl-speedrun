@@ -29,13 +29,15 @@ This repository contains:
   `tools/splits.py` (per-room split times), `tools/export_tas.py` (CelesteTAS-format input file).
 * **Gymnasium env** (`celeste_rl/gym_env.py`): `CelesteSimEnv(room=3, reward_mode="shaped")`, with the same
   conventions as the MockRoom in `notebooks/algo_bench.ipynb`: pure-time or potential-shaped reward in in-game
-  frames, death respawn with the clock running, and `get_state` / `set_state` savestates. Any Stable-Baselines3
-  learner runs on it unchanged.
+  frames, death respawn with the clock running, and `get_state` / `set_state` savestates. Any discrete-action
+  Stable-Baselines3 learner (PPO, A2C, DQN, sb3-contrib QR-DQN, ...) runs on it unchanged. It defaults to
+  frameskip 4.
 * **Notebooks**: `notebooks/algo_bench.ipynb` (PPO / DQN / QR-DQN on CartPole and MockRoom) and
   `notebooks/celeste_sim_bench.ipynb` (the same learners on simulator rooms: 127 runs, including room-5 arms
   that start episodes from Go-Explore's savestates with uniform restarts or a backward curriculum). The runner is
   `scripts/sb3_bench.py`, and `scripts/sb3_route_eval.py` shows which part of a room a saved policy has learned.
-  The run CSVs are in `report/sb3_bench/`.
+  The run CSVs are in `report/sb3_bench/`. Run the `scripts/` entry points from the repo root with
+  `PYTHONPATH=$PWD`.
 
 ## Quick start
 
@@ -57,7 +59,8 @@ semantics close to the original game's).
 ## Action / observation spaces
 
 * Actions: `Discrete(72)` = horizontal {-1,0,1} × vertical {-1,0,1} × jump × dash × grab
-  (held buttons; presses are detected by the simulator, as in the game). Default frameskip 2.
+  (held buttons; presses are detected by the simulator, as in the game). Default frameskip 2 for the
+  custom algorithms (PPO, PQN, Go-Explore, beam search), 4 for the Gymnasium env and the SB3 bench.
 * Observations (1070-d): 48 player scalars (position, sub-pixel, speed, dashes, stamina, state,
   all movement timers, geodesic distance-to-exit and its gradient), a room one-hot, and a 15×11
   tile window around the player (solid / spike / orb / spring / crumble / exit channels).

@@ -19,9 +19,10 @@ STEPS = {"time": 60_000, "shaped": 150_000, "time_restart": 150_000, "shaped_res
          "shaped_backward": 150_000, "shaped_backward_1M": 1_000_000}
 RESTART_P = 0.5
 # backward curriculum (Salimans & Chen 2018, "Learning Montezuma's Revenge from a single demonstration"):
-# episodes start in a window of BACK_WINDOW route states beginning at index k; k starts BACK_INIT states
-# before the exit and moves back by BACK_STEP once BACK_THRESH of the last BACK_EPS such episodes cleared.
-# BACK_SPAWN_P of the episodes start at the spawn.
+# episodes start in a window of up to BACK_WINDOW route states beginning at index k; k starts BACK_INIT states
+# before the exit and moves back by BACK_STEP after each block of BACK_EPS route-start episodes in which at least
+# BACK_THRESH cleared (each block is then discarded, whether or not k moved). BACK_SPAWN_P of the episodes start
+# at the spawn.
 BACK_INIT, BACK_WINDOW, BACK_STEP, BACK_EPS, BACK_THRESH, BACK_SPAWN_P = 5, 8, 3, 20, 0.5, 0.1
 N_EVALS = 20
 FRAMESKIP = 4
@@ -134,7 +135,7 @@ def run_one(job):
     os.makedirs(OUT, exist_ok=True)
     df.to_csv(path + ".tmp", index=False)
     os.replace(path + ".tmp", path)
-    if SAVE_MODELS:  # policy weights only (no replay buffer), for scripts/sb3_route_eval.py
+    if SAVE_MODELS:  # SB3 checkpoint (weights, optimizer state, hyperparameters; no replay buffer), for sb3_route_eval.py
         model.save(path[:-4] + ".zip")
     best = df.clear_frames.dropna()
     print(f"room {room + 1} {mode:6s} {algo:6s} seed {seed}: best clear "
@@ -162,8 +163,8 @@ def main():
     os.makedirs(out, exist_ok=True)
     jobs = [j for j in itertools.product(a.rooms, a.modes, a.algos, a.seeds)
             if not (j[2] == "QR-DQN" and j[3] not in a.qr_seeds)]
-    # longest first: QR-DQN shaped, then the rest
-    cost = {"QR-DQN": 2.3, "DQN": 1.1, "PPO": 1.0}
+    # longest first (relative cost per step, measured: PPO ~1100, DQN ~760, QR-DQN ~180 steps/s)
+    cost = {"QR-DQN": 6.0, "DQN": 1.5, "PPO": 1.0}
     jobs.sort(key=lambda j: -STEPS[j[1]] * cost[j[2]])
     # one job per worker process: a replay buffer (~0.9 GB) is not always freed between
     # jobs, and a long-lived worker grew to 6 GB and was OOM-killed (its job was lost)

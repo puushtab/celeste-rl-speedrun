@@ -18,7 +18,7 @@ D["table"] = [
          outcome="clear, 0 deaths", frames=D["ge_s2"]["best_frames"]),
     dict(method="Go-Explore, first clear", compute="8.6 s wall-clock, 3.4M sim steps", outcome="clear", frames=3390),
     dict(method="Beam-search planner (no learning)", compute="beam 1500 per room, from rest",
-         outcome="clear", frames=sum(r["frames"] for r in D["beam"]) + 13 * 40),
+         outcome="clear", frames=sum(r["frames"] for r in D["beam"])),  # per-room frames already include the transitions
     dict(method="PPO from scratch", compute=f"{D['ppo']['steps'] / 1e6:.0f}M steps ({D['ppo']['minutes']:.0f} min)",
          outcome="stuck in room 5 / 14", frames=None),
     dict(method="PPO + count bonus", compute=f"{D['ppo_count']['steps'] / 1e6:.0f}M steps ({D['ppo_count']['minutes']:.0f} min)",
@@ -39,7 +39,7 @@ csvs = sorted(glob.glob("runs/sb3_bench/*.csv"))
 if csvs:
     cur = pd.concat([pd.read_csv(p) for p in csvs], ignore_index=True)
     names = {r["room"]: r["name"] for r in D["beam"]}
-    beam = {r["room"]: r["frames"] for r in D["beam"]}
+    beam = {r["room"]: r["in_room"] for r in D["beam"]}
     ge_room = {}
     for r in sorted(cur["room"].unique()):
         p = f"runs/ge_room{r}/best.json"
@@ -62,8 +62,8 @@ route = []
 for p in sorted(glob.glob("report/sb3_bench/route_eval*.json")):
     route += json.load(open(p))
 if route:
-    arm = {"shaped": "spawn starts", "shaped_restart": "uniform restarts, 150k",
-           "shaped_backward": "backward curriculum, 150k", "shaped_backward_1M": "backward curriculum, 1M"}
+    arm = {"shaped": "shaped, spawn starts", "shaped_restart": "shaped + uniform restarts, 150k",
+           "shaped_backward": "shaped + backward curriculum, 150k", "shaped_backward_1M": "shaped + backward curriculum, 1M"}
     out = []
     for m in arm:
         for algo in ("PPO", "DQN", "QR-DQN"):

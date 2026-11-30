@@ -121,12 +121,12 @@ a { color: var(--teal); }
 
 <section id="bench">
   <h2>Learner bench on single rooms</h2>
-  <p>This follows up your <code>algo_bench.ipynb</code>: the same Stable-Baselines3 PPO, DQN and QR-DQN, with the same settings and greedy evaluation, on real simulator rooms instead of MockRoom. The env is <code>celeste_rl/gym_env.py</code>, with MockRoom's interface. Each cell shows how many seeds ever cleared the room from its spawn, and the best clear time. On room 5, three more arms start training episodes from the 53 savestates of a 2.5-minute Go-Explore route through the room. <b>Restarts</b> pick a random route state for half the episodes. The <b>backward curriculum</b> (Salimans &amp; Chen, 2018) starts near the exit and moves the start window back toward the spawn as the learner succeeds. Evaluation always starts from the spawn. 127 runs in total.</p>
+  <p>This follows up your <code>algo_bench.ipynb</code>: the same Stable-Baselines3 PPO, DQN and QR-DQN, with the same settings and greedy evaluation, on real simulator rooms instead of MockRoom. The env is <code>celeste_rl/gym_env.py</code>, with MockRoom's interface. Each cell shows how many seeds ever cleared the room from its spawn, and the best clear time. On room 5, three more arms start training episodes from the 53 savestates on the route (85 frames) that a 2.5-minute Go-Explore run found through the room. <b>Restarts</b> pick a random route state for half the episodes. The <b>backward curriculum</b> (Salimans &amp; Chen, 2018) starts near the exit and moves the start window back toward the spawn as the learner succeeds. Evaluation always starts from the spawn. 127 runs in total.</p>
   <ul class="findings">
     <li><b>Shaping makes the rooms learnable.</b> With the shaped reward, DQN (5/5 seeds) and QR-DQN (3/3) clear rooms 1 and 4. None of the 26 pure-time runs on those rooms still clears at its last evaluation. At an equal 60k steps, shaped runs of DQN and QR-DQN had cleared on 8/8 seeds in room 1 and 7/8 in room 4. Pure time managed 5/8 and 3/8.</li>
     <li><b>Off-policy beats PPO here.</b> PPO clears room 1 but never room 4, which needs one precise jump-then-dash. A replay buffer keeps replaying the rare successes.</li>
-    <li><b>Once found, the line is fast.</b> QR-DQN's best times (75 f in room 1, 89 f in room 4) are close to Go-Explore's (68 and 74 f) and 2.4&ndash;2.9&times; faster than the beam planner's.</li>
-    <li><b>Room 5 stays unsolved.</b> 0 of 26 plain runs clear it, and 0 of 39 searched-state runs at 150k steps. One of the 10 backward-curriculum runs at 1M steps cleared it from the spawn on a single evaluation (480 f). Go-Explore first clears it after 134k simulator frames, under a quarter of one learner's 600k.</li>
+    <li><b>Once found, the line is fast.</b> QR-DQN's best times (75 f in room 1, 89 f in room 4) are 10&ndash;20&nbsp;% slower than the Go-Explore references (68 and 74 f) and 1.9&ndash;2.3&times; faster than the beam planner's (176 and 172 f).</li>
+    <li><b>Room 5 stays unsolved.</b> 0 of 26 plain runs clear it, and 0 of 39 searched-state runs at 150k steps. One of the 10 backward-curriculum runs at 1M steps cleared it from the spawn on a single evaluation (480 f). Go-Explore first clears it after 134k simulator frames, under a quarter of the 600k (150k steps) that each shaped-reward learner gets.</li>
   </ul>
   <div class="tablewrap"><table>
     <thead><tr><th>Room</th><th>Reward</th><th>Steps</th><th>PPO</th><th>DQN</th><th>QR-DQN</th><th style="text-align:right">Reference</th></tr></thead>
@@ -134,7 +134,7 @@ a { color: var(--teal); }
   </table></div>
   <p class="lede">The reference is the room-only Go-Explore clear from the spawn where available, otherwise the beam planner. Frames are in-game frames; one decision step is 4 frames. Notebook: <code>notebooks/celeste_sim_bench.ipynb</code>.</p>
   <h3>Room 5: which part of the route did the policies learn?</h3>
-  <p>Each saved room-5 policy was run greedily from each of the 53 states on Go-Explore's route; state 0 is the spawn. Starting episodes from searched states teaches the <i>end</i> of the room. <b>No policy, in any arm, clears from any of the first 12 states.</b> Those states cover a dash along the floor, a hyper, and a down-right dash into a 3-tile gap between spikes. The 1M-step curriculum stalls on that same opening, and its policies forget the rest of the room meanwhile. The full-chapter policy got past this room because it also imitated Go-Explore's <i>actions</i>, not only its states.</p>
+  <p>Policies were saved for the 46 shaped-reward runs on room 5: spawn starts (PPO and DQN), uniform restarts, and the backward curriculum at 150k and 1M steps. The time-reward arms and shaped QR-DQN with spawn starts were not saved. Each saved policy was run greedily from each of the 53 states on Go-Explore's route; state 0 is the spawn. Starting episodes from searched states teaches the <i>end</i> of the room. <b>No saved policy clears from any of the first 12 states.</b> Those states cover a dash along the floor, a hyper, and a down-right dash into a 3-tile gap between spikes. On 6 of the 10 runs the 1M-step curriculum stalls on that same opening. The other four stall further up the route. At 1M steps, 9 of the 10 final policies clear from only 2&ndash;10 route states. The full-chapter policy did get past this room. It also imitated Go-Explore's <i>actions</i>, which is a likely reason, but no run isolates that: it also differs in learner, budget and frameskip.</p>
   <div class="tablewrap"><table>
     <thead><tr><th>Training starts</th><th>Learner</th><th class="num">Policies</th><th class="num">Clear from spawn</th><th class="num">Route states cleared (mean, range)</th><th class="num">Earliest state cleared</th></tr></thead>
     <tbody id="route-rows"></tbody>
@@ -308,7 +308,7 @@ python -m celeste_rl.tools.render_run --run runs/polish_ge/best.json --out best.
     best.forEach(function (r, i) {
       var y = m.t + i * rowH;
       txt(svg, m.l - 8, y + 16, (i + 1) + '  ' + r.name.slice(4).replace(/_/g, ' '), 'end', 'lab');
-      var b = beam[i] && beam[i].frames ? beam[i].frames * IGT : null;
+      var b = beam[i] && beam[i].in_room ? beam[i].in_room * IGT : null;
       if (b) el('rect', {x: X(0), y: y + 3, width: X(b) - X(0), height: 20, fill: 'var(--grid)', rx: 2}, svg);
       if (pol && pol[i]) el('rect', {x: X(0), y: y + 7, width: X(pol[i].frames * IGT) - X(0), height: 12, fill: 'var(--teal)', opacity: 0.55, rx: 2}, svg);
       el('rect', {x: X(0), y: y + 10, width: X(r.frames * IGT) - X(0), height: 6, fill: 'var(--accent)', rx: 2}, svg);

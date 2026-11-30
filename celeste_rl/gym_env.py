@@ -9,7 +9,8 @@ Conventions (same as notebooks/algo_bench.ipynb):
   transitions (40 f) and deaths (~2 s respawn) cost what they cost in the game, so
   the episode return is minus the clear time in steps of `frameskip` frames.
 * reward_mode="shaped": the time reward plus Phi(next) - Phi(now) with
-  Phi = -(geodesic distance to the exit) / (dash distance per step): potential-based.
+  Phi = -(geodesic distance to the exit) / (dash distance per step): potential-based for the
+  undiscounted return; with a discount gamma, strict policy invariance would need gamma * Phi(next).
 * Death respawns at the room spawn while the clock keeps running (not terminal).
 * The episode ends at the exit of the room (single-room mode) or of the chapter.
 * get_state() / set_state(state): exact savestates (716 bytes), the primitive that

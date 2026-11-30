@@ -48,7 +48,10 @@ def main():
     out["splits_best"] = json.load(open("report/splits_best.json"))
     if os.path.exists("report/splits_policy.json"):
         out["splits_policy"] = json.load(open("report/splits_policy.json"))
-    out["beam"] = json.load(open("report/beam_reference.json"))
+    beam = json.load(open("report/beam_reference.json"))
+    # beam "frames" is the chapter clock on entering the next room, so it includes the 40-frame transition
+    # (the simulator charges it on the exit); the last room ends the chapter without one. in_room = time in the room.
+    out["beam"] = [dict(r, in_room=r["frames"] - (40 if i < len(beam) - 1 else 0)) for i, r in enumerate(beam)]
     for k in ("ge", "ge_s2"):
         b = json.load(open(f"runs/{k}/best.json"))
         out[k]["best_frames"] = b["best_frames"]
