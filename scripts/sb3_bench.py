@@ -15,8 +15,14 @@ from multiprocessing import get_context
 
 OUT = os.environ.get("SB3_BENCH_OUT", "runs/sb3_bench")
 SAVE_MODELS = os.environ.get("SB3_BENCH_SAVE_MODELS", "") == "1"
-STEPS = {"time": 60_000, "shaped": 150_000, "time_restart": 150_000, "shaped_restart": 150_000}
+STEPS = {"time": 60_000, "shaped": 150_000, "time_restart": 150_000, "shaped_restart": 150_000,
+         "shaped_backward": 150_000}
 RESTART_P = 0.5
+# backward curriculum (Salimans & Chen 2018, "Learning Montezuma's Revenge from a single demonstration"):
+# episodes start in a window of BACK_WINDOW route states beginning at index k; k starts BACK_INIT states
+# before the exit and moves back by BACK_STEP once BACK_THRESH of the last BACK_EPS such episodes cleared.
+# BACK_SPAWN_P of the episodes start at the spawn.
+BACK_INIT, BACK_WINDOW, BACK_STEP, BACK_EPS, BACK_THRESH, BACK_SPAWN_P = 5, 8, 3, 20, 0.5, 0.1
 N_EVALS = 20
 FRAMESKIP = 4
 
@@ -53,15 +59,17 @@ def run_one(job):
     from celeste_rl.gym_env import CelesteSimEnv
     torch.set_num_threads(1)
     steps = STEPS[mode]
-    base = CelesteSimEnv(room=room, reward_mode=mode.replace("_restart", ""), frameskip=FRAMESKIP)
-    if mode.endswith("_restart"):
-        # restart-from-searched-states arm: episodes start from a savestate on the
-        # Go-Explore route of this room with probability RESTART_P (else from the spawn)
+    base = CelesteSimEnv(room=room, reward_mode=mode.split("_")[0], frameskip=FRAMESKIP)
+    curriculum = None
+    if mode.endswith(("_restart", "_backward")):
         import gymnasium as gym
         d = np.load(f"runs/ge_room{room}/demo.npz")
         from celeste_rl.sim import IF, info_raw
-        st = d["states"][info_raw(d["states"])[:, IF["room"]] == room]
+        st = d["states"][info_raw(d["states"])[:, IF["room"]] == room]  # route savestates, in order
         rng = np.random.default_rng(seed)
+    if mode.endswith("_restart"):
+        # restart-from-searched-states arm: episodes start from a savestate on the
+        # Go-Explore route of this room with probability RESTART_P (else from the spawn)
 
         class Restart(gym.Wrapper):
             def reset(self, **kw):
@@ -70,6 +78,30 @@ def run_one(job):
                     obs = self.env.unwrapped.set_state((st[rng.integers(len(st))].copy(), 0))
                 return obs, info
         base = Restart(base)
+    elif mode.endswith("_backward"):
+        class Backward(gym.Wrapper):
+            def __init__(self, env):
+                super().__init__(env)
+                self.k, self.hist, self.cur = max(0, len(st) - BACK_INIT), [], None
+
+            def reset(self, **kw):
+                obs, info = self.env.reset(**kw)
+                self.cur = None
+                if rng.random() >= BACK_SPAWN_P:
+                    self.cur = int(rng.integers(self.k, min(len(st), self.k + BACK_WINDOW)))
+                    obs = self.env.unwrapped.set_state((st[self.cur].copy(), 0))
+                return obs, info
+
+            def step(self, action):
+                obs, r, term, trunc, info = self.env.step(action)
+                if (term or trunc) and self.cur is not None:
+                    self.hist.append(bool(term))
+                    if len(self.hist) >= BACK_EPS:
+                        if np.mean(self.hist) >= BACK_THRESH:
+                            self.k = max(0, self.k - BACK_STEP)
+                        self.hist = []
+                return obs, r, term, trunc, info
+        base = curriculum = Backward(base)
     env = Monitor(base)
     eval_env = CelesteSimEnv(room=room, reward_mode="time", frameskip=FRAMESKIP)
     model = make_model(algo, env, 0.995, seed)
@@ -89,7 +121,10 @@ def run_one(job):
         def _on_step(self):
             if self.num_timesteps % (steps // N_EVALS) == 0:
                 ret, ct = greedy()
-                rows.append(dict(steps=self.num_timesteps, eval_return=ret, clear_frames=ct))
+                row = dict(steps=self.num_timesteps, eval_return=ret, clear_frames=ct)
+                if curriculum is not None:  # how far back the start window has moved (1 = at the exit)
+                    row["curriculum_start"] = round(curriculum.k / len(st), 3)
+                rows.append(row)
             return True
 
     t0 = time.time()

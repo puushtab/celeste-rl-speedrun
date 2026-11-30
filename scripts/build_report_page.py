@@ -45,11 +45,11 @@ if csvs:
         p = f"runs/ge_room{r}/best.json"
         if os.path.exists(p):
             ge_room[int(r)] = json.load(open(p))["best_frames"] - 40
-    order = {"time": 0, "shaped": 1, "time_restart": 2, "shaped_restart": 3}
+    order = {"time": 0, "shaped": 1, "time_restart": 2, "shaped_restart": 3, "shaped_backward": 4}
     rows = []
     for (room, mode), g in sorted(cur.groupby(["room", "mode"]), key=lambda kv: (kv[0][0], order.get(kv[0][1], 9))):
         row = dict(room=f"{int(room) + 1} {names[int(room)][4:].replace('_', ' ')}",
-                   mode=mode.replace("_restart", " + restart"), steps=f"{int(g.steps.max()) // 1000}k",
+                   mode=mode.replace("_restart", " + restarts").replace("_backward", " + backward curriculum"), steps=f"{int(g.steps.max()) // 1000}k",
                    ref=ge_room.get(int(room), beam[int(room)]))
         for algo, ga in g.groupby("algo"):
             per_seed = ga.groupby("seed").clear_frames.min()
