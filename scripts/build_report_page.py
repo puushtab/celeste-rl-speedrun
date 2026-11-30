@@ -47,16 +47,37 @@ if csvs:
             ge_room[int(r)] = json.load(open(p))["best_frames"] - 40
     order = {"time": 0, "shaped": 1, "time_restart": 2, "shaped_restart": 3, "shaped_backward": 4, "shaped_backward_1M": 5}
     rows = []
-    for (room, mode), g in sorted(cur.groupby(["room", "mode"]), key=lambda kv: (kv[0][0], order.get(kv[0][1], 9))):
+    for (room, mode), grp in sorted(cur.groupby(["room", "mode"]), key=lambda kv: (kv[0][0], order.get(kv[0][1], 9))):
         row = dict(room=f"{int(room) + 1} {names[int(room)][4:].replace('_', ' ')}",
-                   mode=mode.replace("_restart", " + restarts").replace("_backward_1M", " + backward curriculum, 1M steps").replace("_backward", " + backward curriculum"), steps=f"{int(g.steps.max()) // 1000}k",
+                   mode=mode.replace("_restart", " + restarts").replace("_backward_1M", " + backward curriculum, 1M steps").replace("_backward", " + backward curriculum"), steps=f"{int(grp.steps.max()) // 1000}k",
                    ref=ge_room.get(int(room), beam[int(room)]))
-        for algo, ga in g.groupby("algo"):
+        for algo, ga in grp.groupby("algo"):
             per_seed = ga.groupby("seed").clear_frames.min()
             row[algo] = dict(seeds=int(per_seed.size), cleared=int(per_seed.notna().sum()),
                              best=(int(per_seed.min()) if per_seed.notna().any() else None))
         rows.append(row)
     D["bench"] = rows
+# route evaluation of the saved room-5 policies (scripts/sb3_route_eval.py)
+route = []
+for p in sorted(glob.glob("report/sb3_bench/route_eval*.json")):
+    route += json.load(open(p))
+if route:
+    arm = {"shaped": "spawn starts", "shaped_restart": "uniform restarts, 150k",
+           "shaped_backward": "backward curriculum, 150k", "shaped_backward_1M": "backward curriculum, 1M"}
+    out = []
+    for m in arm:
+        for algo in ("PPO", "DQN", "QR-DQN"):
+            rs = [r for r in route if r["mode"] == m and r["algo"] == algo]
+            if not rs:
+                continue
+            firsts = [min((i for i, c in enumerate(r["clears"]) if c is not None), default=None) for r in rs]
+            firsts = [f for f in firsts if f is not None]
+            out.append(dict(arm=arm[m], algo=algo, n=len(rs), spawn=sum(r["spawn_clear"] is not None for r in rs),
+                            states=rs[0]["route_states"],
+                            mean=round(sum(r["route_cleared"] for r in rs) / len(rs), 1),
+                            lo=min(r["route_cleared"] for r in rs), hi=max(r["route_cleared"] for r in rs),
+                            earliest=(min(firsts) if firsts else None)))
+    D["route"] = out
 html = open("scripts/report_template.html").read()
 html = (html.replace("__POLICY_S__", f"{g['frames'] * 0.017:.3f}").replace("__POLICY_F__", str(g["frames"]))
         .replace("__POLICY_D__", str(g["deaths"])).replace("__POLICY_SAMPLE__", f"{s['finished']}/{s['n']} sampled runs clear")

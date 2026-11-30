@@ -32,8 +32,10 @@ This repository contains:
   frames, death respawn with the clock running, and `get_state` / `set_state` savestates. Any Stable-Baselines3
   learner runs on it unchanged.
 * **Notebooks**: `notebooks/algo_bench.ipynb` (PPO / DQN / QR-DQN on CartPole and MockRoom) and
-  `notebooks/celeste_sim_bench.ipynb` (the same learners on simulator rooms, 5 seeds; runner:
-  `scripts/sb3_bench.py`).
+  `notebooks/celeste_sim_bench.ipynb` (the same learners on simulator rooms: 127 runs, including room-5 arms
+  that start episodes from Go-Explore's savestates with uniform restarts or a backward curriculum). The runner is
+  `scripts/sb3_bench.py`, and `scripts/sb3_route_eval.py` shows which part of a room a saved policy has learned.
+  The run CSVs are in `report/sb3_bench/`.
 
 ## Quick start
 

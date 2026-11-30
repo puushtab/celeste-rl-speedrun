@@ -6,7 +6,9 @@ Go-Explore (an RL exploration algorithm that exploits save-states) plus frame-le
 A **neural PPO policy** trained from Go-Explore's run with behaviour-cloning regularization
 completes the whole chapter by itself in **31.484 s (1852 frames), deathless**. In a final
 check of 64 *sampled* (stochastic) runs, 63 finished deathless and 62 were under 60 s. Pure RL from scratch (PPO, PQN, PPO with a count-based
-exploration bonus) never gets past room 5 in 20–25 M steps.
+exploration bonus) never gets past room 5 in 20–25 M steps. In a 127-run single-room bench (section 4b),
+Stable-Baselines3 DQN and QR-DQN learn rooms 1 and 4 with a shaped reward. Room 5 stays unsolved, even when
+training episodes start from Go-Explore's states.
 
 > Scope: this is **not** the commercial game. Celeste is a paid game that cannot be downloaded or
 > run in this Linux container (no copy, no Windows/.NET runtime, no display/GPU). We rebuilt the
@@ -87,6 +89,54 @@ together, and the progress reward leads into the spikes. This is the classic har
 failure seen on Montezuma's Revenge. Go-Explore's "return then explore" with exact save-states
 removes the problem. Its trajectory then lets PPO learn a robust closed-loop policy.
 
+## 4b. Learner bench on single rooms (Stable-Baselines3)
+
+`notebooks/celeste_sim_bench.ipynb` repeats the `algo_bench.ipynb` protocol on real rooms of the simulator. It
+uses Stable-Baselines3 PPO, DQN and QR-DQN with the notebook's settings ([128, 128] networks, γ 0.995), wrapped
+by `celeste_rl/gym_env.py`, frameskip 4. Every run has 20 greedy evaluations from the room's spawn. There are 5
+seeds for PPO and DQN and 3 for QR-DQN (about 180 steps/s on CPU). The runner is `scripts/sb3_bench.py`, with
+127 runs in total. The runs are deterministic: re-running 23 of them reproduced every evaluation exactly.
+
+| Room | Reward, budget | PPO | DQN | QR-DQN | Go-Explore / beam |
+|---|---|---|---|---|---|
+| 1 trailhead | pure time, 60k | 0/5 | 2/5 (196 f) | 3/3 (224 f) | 68 f split / 216 f |
+| 1 trailhead | shaped, 150k | 5/5 (87 f) | 5/5 (76 f) | 3/3 (75 f) | 68 f split / 216 f |
+| 4 windgap | pure time, 60k | 0/5 | 3/5 (185 f) | 0/3 | 74 f / 212 f |
+| 4 windgap | shaped, 150k | 0/5 | 5/5 (96 f) | 3/3 (89 f) | 74 f / 212 f |
+| 5 cinder span | pure time, 60k / shaped, 150k | 0/5, 0/5 | 0/5, 0/5 | 0/3, 0/3 | 85 f / 200 f |
+| 5 cinder span | + uniform restarts, 150k (both rewards) | 0/10 | 0/10 | 0/6 | |
+| 5 cinder span | + backward curriculum, 150k | 0/5 | 0/5 | 0/3 | |
+| 5 cinder span | + backward curriculum, 1M | 0/5 | 1/5 (480 f, once) | not run | |
+
+Cells give the seeds that ever cleared from the spawn, and the best clear time in frames. For rooms 4 and 5 the
+Go-Explore reference is a 150 s run on that room alone. For room 1 it is the room's split in the best chapter run,
+which also starts from rest.
+
+* **Shaping makes rooms 1 and 4 learnable at this budget.** With the shaped reward, DQN and QR-DQN clear both
+  rooms on every seed, and DQN 4/5 and QR-DQN 3/3 still clear at the last evaluation. None of the 26 pure-time
+  runs on those rooms still clears at its last evaluation. Pure time had 60k steps against 150k. Compared at an
+  equal 60k steps, shaped DQN and QR-DQN had cleared on 8/8 seeds in room 1 and 7/8 in room 4, against 5/8 and
+  3/8 for pure time.
+* **The off-policy learners beat PPO.** PPO clears room 1 later (median first clear at 67.5k steps, against 15k)
+  and never clears room 4, which needs one precise jump-then-dash. The replay buffer keeps replaying the rare
+  successes.
+* **Learned lines are fast.** QR-DQN's best clears (75 f in room 1, 89 f in room 4) are within 10-20 % of
+  Go-Explore and 2.4-2.9× faster than the beam planner.
+* **Room 5 is a wall for all three learners, even with Go-Explore's states.** Three arms start training episodes
+  from the 53 savestates on Go-Explore's route through the room. *Uniform restarts* pick a random route state for
+  half the episodes. The *backward curriculum* of Salimans & Chen (2018) starts near the exit and moves back as
+  the learner succeeds. At 150k steps, none of the 39 runs clears from the spawn. Run greedily from every route
+  state (`scripts/sb3_route_eval.py`), the policies show what they learned: the end of the room. QR-DQN with
+  backward starts clears from 32-37 of the 53 states, against 2-16 for spawn-only training. **No policy, in any
+  arm, clears from any of the first 12 route states.** Those states cover a floor dash, a hyper and a down-right
+  dash into a 3-tile gap between spikes. With 1M steps the curriculum window stalls on that opening on 6 of 10
+  runs, and the policies forget the rest of the room. One DQN seed clears once, in 480 frames. Go-Explore, by
+  contrast, first clears the room after 134k simulator frames, under a quarter of one learner's 600k.
+
+Start states alone are not enough: they give the learner every position on the route, but not the inputs that
+connect them. The full-chapter neural policy in section 4 got past room 5 because it also imitated Go-Explore's
+*actions*, through the BC warm start and the BC auxiliary loss.
+
 ## 5. How this maps onto the real Forsaken City
 
 Real-game reference numbers (community data, late 2026): 1A TAS **49.079 s** (2887 frames);
@@ -114,4 +164,13 @@ python -m celeste_rl.algos.polish --run runs/ge/best.json --out runs/polish_ge/b
 python -m celeste_rl.algos.ppo --run_dir runs/ppo_demo_bc --demo runs/ge/demo.npz --bc_steps 3000 \
     --bc_coef 1.0 --bc_min 0.05 --demo_prob 0.8 --lr 1e-4 --ent_coef 0.002 --total_steps 30000000
 python -m celeste_rl.tools.render_run --run runs/polish_ge/best.json --out best.mp4
+# single-room learner bench (section 4b); pip install stable-baselines3 sb3-contrib gymnasium pandas
+python -m celeste_rl.algos.goexplore --run_dir runs/ge_room4 --start_room 4 --target_room 5 --max_seconds 150 --threads 1
+python scripts/sb3_bench.py --workers 4
+python scripts/sb3_bench.py --rooms 4 --modes time_restart shaped_restart shaped_backward --workers 4
+python scripts/sb3_bench.py --rooms 4 --modes shaped_backward_1M --algos DQN PPO --workers 4 --out runs/sb3_1M --save_models
+# route evaluation: the runs are deterministic, so re-running with --save_models gives the same policies
+python scripts/sb3_bench.py --rooms 4 --modes shaped shaped_restart shaped_backward --out runs/sb3_route --save_models
+python scripts/sb3_route_eval.py --dir runs/sb3_route --room 4
+python scripts/sb3_route_eval.py --dir runs/sb3_1M --room 4
 ```
