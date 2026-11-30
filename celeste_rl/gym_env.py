@@ -5,9 +5,11 @@
 
 Conventions (same as notebooks/algo_bench.ipynb):
 * reward_mode="time": -1 per decision step, measured in in-game frames: the reward of a
-  step is -(in-game frames elapsed) / frameskip.  Freeze frames are free and room
-  transitions (40 f) and deaths (~2 s respawn) cost what they cost in the game, so
-  the episode return is minus the clear time in steps of `frameskip` frames.
+  step is -(in-game frames elapsed) / frameskip.  Freeze frames are free and deaths (~2 s
+  respawn) cost what they cost in the game.  Room transitions (40 f) are charged in chapter
+  mode; in single-room mode the transition into the next room is not charged, and
+  info["clear_time"] excludes it.  Either way the episode return is minus the clear time
+  in steps of `frameskip` frames.
 * reward_mode="shaped": the time reward plus Phi(next) - Phi(now) with
   Phi = -(geodesic distance to the exit) / (dash distance per step): potential-based for the
   undiscounted return; with a discount gamma, strict policy invariance would need gamma * Phi(next).

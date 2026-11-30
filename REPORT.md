@@ -131,10 +131,10 @@ it is the room's split in the best chapter run (Go-Explore + polish), which also
   from 2-3 to 12-25 for PPO. QR-DQN reaches 32-37 (its spawn-start policies were not saved). **None of the saved
   policies clears from any of the first 12 route states.** Those states cover a floor dash, a hyper and a
   down-right dash into a 3-tile gap between spikes. With 1M steps, the curriculum window stalls on that opening on
-  6 of 10 runs and further up the route on the others. At the end, 9 of the 10 policies clear from only 2-10
+  7 of 10 runs (at state 6 on six, state 9 on one) and further up the route on the other three. At the end, 9 of the 10 policies clear from only 2-10
   route states, fewer than at 150k. One DQN seed clears from the spawn once, in 480 frames. Go-Explore, by
   contrast, first clears the room after 134k simulator frames, under a quarter of the 600k (150k steps) each
-  shaped-reward learner gets.
+  150k-step shaped-reward run gets.
 
 At these budgets, start states alone were not enough for the bench learners: they give the learner every
 position on the route, but not the inputs that connect them. The full-chapter neural policy in section 4 did get
