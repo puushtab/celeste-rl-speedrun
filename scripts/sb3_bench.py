@@ -13,7 +13,8 @@ import os
 import time
 from multiprocessing import get_context
 
-OUT = "runs/sb3_bench"
+OUT = os.environ.get("SB3_BENCH_OUT", "runs/sb3_bench")
+SAVE_MODELS = os.environ.get("SB3_BENCH_SAVE_MODELS", "") == "1"
 STEPS = {"time": 60_000, "shaped": 150_000, "time_restart": 150_000, "shaped_restart": 150_000}
 RESTART_P = 0.5
 N_EVALS = 20
@@ -98,6 +99,8 @@ def run_one(job):
     os.makedirs(OUT, exist_ok=True)
     df.to_csv(path + ".tmp", index=False)
     os.replace(path + ".tmp", path)
+    if SAVE_MODELS:  # policy weights only (no replay buffer), for scripts/sb3_route_eval.py
+        model.save(path[:-4] + ".zip")
     best = df.clear_frames.dropna()
     print(f"room {room + 1} {mode:6s} {algo:6s} seed {seed}: best clear "
           f"{(int(best.min()) if len(best) else None)} f, final {df.eval_return.iloc[-1]:.1f}, {sps:.0f} steps/s",
@@ -112,10 +115,16 @@ def main():
     ap.add_argument("--algos", nargs="+", default=["PPO", "DQN", "QR-DQN"])
     ap.add_argument("--modes", nargs="+", default=["shaped", "time"])
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--out", default=None, help="output dir (default runs/sb3_bench)")
+    ap.add_argument("--save_models", action="store_true", help="also save each final model as .zip")
     ap.add_argument("--qr_seeds", type=int, nargs="+", default=[0, 1, 2],
                     help="QR-DQN is ~5x slower on CPU (50 quantiles x 72 actions); run fewer seeds")
     a = ap.parse_args()
-    os.makedirs(OUT, exist_ok=True)
+    out = a.out or OUT
+    os.environ["SB3_BENCH_OUT"] = out  # read by the spawned workers
+    if a.save_models:
+        os.environ["SB3_BENCH_SAVE_MODELS"] = "1"
+    os.makedirs(out, exist_ok=True)
     jobs = [j for j in itertools.product(a.rooms, a.modes, a.algos, a.seeds)
             if not (j[2] == "QR-DQN" and j[3] not in a.qr_seeds)]
     # longest first: QR-DQN shaped, then the rest
