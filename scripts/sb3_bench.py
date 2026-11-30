@@ -16,7 +16,7 @@ from multiprocessing import get_context
 OUT = os.environ.get("SB3_BENCH_OUT", "runs/sb3_bench")
 SAVE_MODELS = os.environ.get("SB3_BENCH_SAVE_MODELS", "") == "1"
 STEPS = {"time": 60_000, "shaped": 150_000, "time_restart": 150_000, "shaped_restart": 150_000,
-         "shaped_backward": 150_000}
+         "shaped_backward": 150_000, "shaped_backward_1M": 1_000_000}
 RESTART_P = 0.5
 # backward curriculum (Salimans & Chen 2018, "Learning Montezuma's Revenge from a single demonstration"):
 # episodes start in a window of BACK_WINDOW route states beginning at index k; k starts BACK_INIT states
@@ -61,13 +61,13 @@ def run_one(job):
     steps = STEPS[mode]
     base = CelesteSimEnv(room=room, reward_mode=mode.split("_")[0], frameskip=FRAMESKIP)
     curriculum = None
-    if mode.endswith(("_restart", "_backward")):
+    if "_restart" in mode or "_backward" in mode:
         import gymnasium as gym
         d = np.load(f"runs/ge_room{room}/demo.npz")
         from celeste_rl.sim import IF, info_raw
         st = d["states"][info_raw(d["states"])[:, IF["room"]] == room]  # route savestates, in order
         rng = np.random.default_rng(seed)
-    if mode.endswith("_restart"):
+    if "_restart" in mode:
         # restart-from-searched-states arm: episodes start from a savestate on the
         # Go-Explore route of this room with probability RESTART_P (else from the spawn)
 
@@ -78,7 +78,7 @@ def run_one(job):
                     obs = self.env.unwrapped.set_state((st[rng.integers(len(st))].copy(), 0))
                 return obs, info
         base = Restart(base)
-    elif mode.endswith("_backward"):
+    elif "_backward" in mode:
         class Backward(gym.Wrapper):
             def __init__(self, env):
                 super().__init__(env)
