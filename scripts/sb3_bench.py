@@ -121,7 +121,9 @@ def main():
     # longest first: QR-DQN shaped, then the rest
     cost = {"QR-DQN": 2.3, "DQN": 1.1, "PPO": 1.0}
     jobs.sort(key=lambda j: -STEPS[j[1]] * cost[j[2]])
-    with get_context("spawn").Pool(a.workers) as pool:
+    # one job per worker process: a replay buffer (~0.9 GB) is not always freed between
+    # jobs, and a long-lived worker grew to 6 GB and was OOM-killed (its job was lost)
+    with get_context("spawn").Pool(a.workers, maxtasksperchild=1) as pool:
         for _ in pool.imap_unordered(run_one, jobs):
             pass
 
