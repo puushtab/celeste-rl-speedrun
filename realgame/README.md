@@ -1,0 +1,70 @@
+# Real-game backend
+
+Trains and evaluates agents in the commercial game (your own copy), instead of the C simulator.
+
+```
+Python env (celeste_rl/realgame)  <-- TCP 127.0.0.1:32290 -->  CelesteRLBridge mod inside Celeste
+```
+
+The mod hooks the game loop. While a client is attached, the game only advances when the
+client asks: the client sends the held buttons and a frame count, the mod runs exactly that
+many game frames and replies with the player's state. The keyboard and the window focus are
+not used, so the game can sit in the background.
+
+## Setup (Windows)
+
+1. Celeste with [Everest](https://everestapi.github.io/) installed.
+2. Close the game, then build and install the mod. No .NET SDK is needed, the script uses the
+   C# compiler that ships with Windows:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File realgame\mod\build.ps1
+   ```
+   Pass `-Game <path>` if Celeste is not in the default Steam folder.
+3. Start Celeste and leave it on the title screen. `log.txt` in the game folder shows
+   `[RLBridge] Listening on 127.0.0.1:32290`.
+4. From the repo, with `PYTHONPATH` set to the repo root:
+   ```bash
+   python scripts/realgame_smoke.py          # connect, reset, determinism check, speed
+   python scripts/realgame_dqn.py --room 1   # SB3 DQN on Forsaken City room "1"
+   ```
+
+When the client disconnects, the game goes back to normal keyboard control. Runs use the
+debug save slot, not your save files.
+
+## Python API
+
+```python
+from celeste_rl.realgame.gym_env import CelesteRealEnv
+env = CelesteRealEnv(room="1", frameskip=2, reward_mode="shaped", draw_every=0)
+obs, info = env.reset()
+obs, reward, terminated, truncated, info = env.step(env.action_space.sample())
+```
+
+`draw_every=0` skips rendering (fastest), `1` draws every frame so you can watch. Actions are
+the simulator's `Discrete(72)` held-button set. See the module docstring for the reward and
+the observation.
+
+## Protocol
+
+One text line per request, one JSON line per reply.
+
+| Request | Effect |
+|---|---|
+| `hello` | take control; replies with the mod version and whether every button has a keyboard binding |
+| `step <mask> <n>` | hold the buttons in `mask` for `n` frames (L=1 R=2 U=4 D=8 Jump=16 Dash=32 Grab=64), reply with the state |
+| `reset <area> <room or -> [fast or full]` | `fast`: kill and respawn in the current room. `full`: reload the chapter at that room |
+| `state` | room, timer, deaths, completed flag, player position, speed, dashes, stamina, state |
+| `grid` | solid cells of the current room on the 8 px grid |
+| `entities` | type and hitbox of every collidable entity in the room |
+| `rooms` | name and bounds of every room of the chapter |
+| `draw <n>` / `budget <ms>` | rendering rate and time slice per window update |
+| `release` / `close` | give the inputs back to the player |
+
+## Known limits
+
+* No savestates yet, so every episode starts at a room's spawn point. Go-Explore and the
+  polish step need them; Speedrun Tool's savestates are the planned route.
+* The env reads a room's tiles and spikes once. Moving blocks are seen where they were at reset.
+* One game instance, so one env. Measured on a laptop CPU with rendering off: about 2,500 game
+  frames per second (about 45x real time). The C simulator is much faster and batched.
+* Inputs are injected as the first keyboard key bound to each action; Grab must be in Hold mode.
