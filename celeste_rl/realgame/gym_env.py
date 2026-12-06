@@ -17,6 +17,7 @@ episode starts from the room's spawn point.
 """
 from __future__ import annotations
 
+import time
 from collections import deque
 
 import gymnasium as gym
@@ -121,17 +122,20 @@ class CelesteRealEnv(gym.Env):
 
     def __init__(self, room: str | None = "1", area: int = 1, reward_mode: str = "shaped",
                  frameskip: int = 2, max_steps: int | None = None, host: str = "127.0.0.1",
-                 port: int = 32290, draw_every: int = 1, full_reset: bool = False):
+                 port: int = 32290, draw_every: int = 1, full_reset: bool = False,
+                 realtime: bool = False):
         assert reward_mode in ("time", "shaped")
         self.room, self.area = room, area
         self.reward_mode = reward_mode
         self.frameskip = frameskip
         self.max_steps = max_steps if max_steps is not None else 1200 // frameskip
         self.full_reset = full_reset
+        self.realtime = realtime   # pace steps at 60 frames per second, for watching
+        self._next_t = 0.0
         self.action_space = spaces.Discrete(N_ACTIONS)
         self.observation_space = spaces.Box(-np.inf, np.inf, shape=(OBS_DIM,), dtype=np.float32)
         self.bridge = Bridge(host, port)
-        self.bridge.set_draw_every(draw_every)
+        self.bridge.set_draw_every(1 if realtime else draw_every)
         self.phi_scale = 1.0 / (4.0 * frameskip)   # a dash moves about 4 px per frame
         self._maps: dict[str, RoomMap] = {}
         self._rooms = None
@@ -170,6 +174,11 @@ class CelesteRealEnv(gym.Env):
         ], dtype=np.float32)
         return np.concatenate([scal, m.window(p["x"], p["y"]).ravel()])
 
+    def _pace(self, frames):
+        if self.realtime:
+            self._next_t = max(self._next_t, time.perf_counter() - 0.1) + frames / 60.0
+            time.sleep(max(0.0, self._next_t - time.perf_counter()))
+
     # ---- gym API ------------------------------------------------------------
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
@@ -186,12 +195,20 @@ class CelesteRealEnv(gym.Env):
     def step(self, action):
         f0 = self._s["frames"]
         s = self.bridge.step(action_to_mask(int(action)), self.frameskip)
+        self._pace(self.frameskip)
         died = bool(s.get("died"))
         cleared = s.get("room") != self.start_room or bool(s.get("completed"))
         if died and not cleared:
             # play the death and respawn out; its frames are charged to this step
             self.deaths += 1
-            s = self.bridge.reset(self.area, self.start_room)
+            if self.realtime:   # let the death and respawn play at normal speed
+                for _ in range(600):
+                    s = self.bridge.step(0, 1)
+                    self._pace(1)
+                    if not s.get("died") and s.get("player", {}).get("in_control"):
+                        break
+            else:
+                s = self.bridge.reset(self.area, self.start_room)
         self.t += 1
         elapsed = s["frames"] - f0
         reward = -elapsed / self.frameskip
