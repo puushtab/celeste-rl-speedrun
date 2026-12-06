@@ -32,6 +32,8 @@ This repository contains:
   frames, death respawn with the clock running, and `get_state` / `set_state` savestates. Any discrete-action
   Stable-Baselines3 learner (PPO, A2C, DQN, sb3-contrib QR-DQN, ...) runs on it unchanged. It defaults to
   frameskip 4.
+* **Tutorial**: `notebooks/tutorial/` is a nine-notebook course, from Gymnasium basics through every method in
+  this repo to re-running its results, with exercises and answers (see its README).
 * **Notebooks**: `notebooks/algo_bench.ipynb` (PPO / DQN / QR-DQN on CartPole and MockRoom) and
   `notebooks/celeste_sim_bench.ipynb` (the same learners on simulator rooms: 127 runs, including room-5 arms
   that start episodes from Go-Explore's savestates with uniform restarts or a backward curriculum). The runner is
