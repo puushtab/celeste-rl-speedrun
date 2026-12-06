@@ -1,0 +1,30 @@
+Bootstrap: docker
+From: debian:bookworm-slim
+
+%post
+    export DEBIAN_FRONTEND=noninteractive
+    sed -i 's/Components: main/Components: main contrib non-free non-free-firmware/' /etc/apt/sources.list.d/debian.sources
+    dpkg --add-architecture i386
+    apt-get update
+    # headless display + software OpenGL + what Celeste/Everest (.NET 8) needs
+    apt-get install -y --no-install-recommends \
+        xvfb xauth libgl1 libglx-mesa0 libgl1-mesa-dri libegl1 mesa-utils \
+        libicu72 libssl3 ca-certificates libstdc++6 zlib1g procps
+    # libraries the Steam client needs (32 and 64 bit), from Debian's own metapackages
+    apt-get install -y --no-install-recommends steam-libs-amd64 steam-libs-i386 \
+        libgl1-mesa-dri:i386 libglx-mesa0:i386 libegl1:i386 \
+        curl file xz-utils zenity python3 pciutils lsb-release locales dbus-x11 \
+        xdotool x11-utils x11-apps imagemagick xterm bubblewrap libnss3 libxtst6 libxss1 fonts-liberation
+    echo 'en_US.UTF-8 UTF-8' > /etc/locale.gen && locale-gen
+    # Valve's official Steam launcher package: unpack only (no post-install scripts)
+    curl -sSfL -o /tmp/steam.deb https://repo.steampowered.com/steam/archive/stable/steam_latest.deb
+    mkdir -p /opt/steam-deb && dpkg -x /tmp/steam.deb /opt/steam-deb && cp -a /opt/steam-deb/usr/. /usr/ && rm -rf /opt/steam-deb
+    rm -f /tmp/steam.deb
+    apt-get clean
+    rm -rf /var/lib/apt/lists/*
+
+%environment
+    export LANG=en_US.UTF-8
+
+%labels
+    Purpose Headless Steam client + Celeste/Everest runtime (Xvfb, Mesa llvmpipe, glibc 2.36)

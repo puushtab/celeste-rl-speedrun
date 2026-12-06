@@ -39,6 +39,46 @@ not used, so the game can sit in the background.
 When the client disconnects, the game goes back to normal keyboard control. Runs use the
 debug save slot, not your save files.
 
+## Setup (Linux, Slurm cluster, headless)
+
+Tested on Rocky 8.10 compute nodes (glibc 2.28, no root, no GPU) with the Steam build of Celeste
+1.4.0.0, Everest stable 1.6722.0, CelesteTAS 3.47.1 and SpeedrunTool 3.29.7. A run found on
+Windows replays to the same chapter time on Linux. Everything lives in one folder, `~/celeste`
+(`CELESTE_ROOT`), so it is easy to remove.
+
+1. **Game.** SteamCMD is a 32-bit program; on nodes without 32-bit libraries run Valve's
+   `steamcmd_linux.tar.gz` inside a 32-bit container
+   (`apptainer pull --arch 386 debian-i386.sif docker://i386/debian:bookworm-slim`, bind the host's CA
+   bundle to `/etc/ssl/certs/ca-certificates.crt`). Then, typing the Steam login yourself:
+   `steamcmd +@sSteamCmdForcePlatformType linux +force_install_dir ~/celeste/game +login USER +app_update 504230 validate +quit`
+2. **Everest and mods.** Unzip `main.zip` of the Everest release into `~/celeste/game`, run
+   `./MiniInstaller-linux` there, and put `CelesteTAS.zip` and `SpeedrunTool.zip` in `Mods/`.
+3. **Bridge mod.** With a .NET 8 SDK (`dotnet-install.sh --channel 8.0 --install-dir ~/celeste/dotnet-sdk`):
+   `DOTNET=~/celeste/dotnet-sdk/dotnet realgame/mod/build.sh`
+4. **Container.** The game's libraries need glibc 2.34, and the Steam build quits unless a signed-in
+   Steam client runs next to it, so both run in one container with Xvfb and Mesa's software OpenGL:
+   `apptainer build ~/celeste/container/celeste-steam.sif realgame/linux/celeste-steam.def`
+5. **Run.** From the repo root:
+   ```bash
+   sbatch -p PARTITION -c 32 --mem=64G -t 12:00:00 --export=ALL,N=16,HOURS=8.5,OUT_BASE=/path/on/scratch \
+       realgame/linux/search_job.sh
+   ```
+   The job starts Xvfb and Steam, waits for Steam to be signed in, starts N game instances (ports
+   32290, 32291, ... through `CELESTE_RL_PORT`, one save folder each) and runs one
+   `scripts/realgame_chapter.py` per instance with a different seed. If its output says Steam is
+   waiting for a login, run `realgame/linux/steam_login.sh` on the login node: it asks for the account
+   name, the password (typed into the Steam window, never stored) and the Steam Guard code.
+   `python scripts/realgame_collect.py <out>` prints one line per instance and the best run.
+
+Files in `realgame/linux/`: `incontainer.sh` (runs a command in the container, with
+`~/celeste/steamhome` as home so Steam cannot read the real one), `steam_session.sh` (Xvfb + Steam),
+`game_instance.sh` (one game), `screenshot.sh` (PNG of the virtual display, for debugging).
+
+Limits: all instances of a job share one node, because a Steam account can run the game on one
+machine at a time. One instance uses a little over one core and 1.5 to 1.8 GB; give it 2 Slurm CPUs
+(hardware threads). Measured on a Xeon Gold 6230 node: about 1,800 game frames/s for the random agent
+of `realgame_smoke.py`, 4,500 frames/s when replaying a run, 23 search iterations/s (Windows laptop: 26).
+
 ## Python API
 
 ```python
@@ -75,7 +115,7 @@ One text line per request, one JSON line per reply.
 * No savestates yet, so every episode starts at a room's spawn point. Go-Explore and the
   polish step need them; Speedrun Tool's savestates are the planned route.
 * The env reads a room's tiles and spikes once. Moving blocks are seen where they were at reset.
-* One game instance, so one env. Measured on a laptop CPU with rendering off: about 2,500 game
+* One env per game instance (see the Linux setup for several instances). Measured on a laptop CPU with rendering off: about 2,500 game
   frames per second (about 45x real time). The C simulator is much faster and batched.
 * A CelesteTAS playback that is still active or paused at its end freezes the game for the
   bridge too. Stop it (Right Ctrl in the game) before connecting.
