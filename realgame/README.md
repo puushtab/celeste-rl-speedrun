@@ -26,7 +26,15 @@ not used, so the game can sit in the background.
    ```bash
    python scripts/realgame_smoke.py          # connect, reset, determinism check, speed
    python scripts/realgame_dqn.py --room 1   # SB3 DQN on Forsaken City room "1"
+
+   python scripts/realgame_search.py --room 1 --seconds 90 --out runs/realgame_search_room1
+   python scripts/realgame_watch.py --run runs/realgame_search_room1/best.json --video best_room1.mp4
+   python -m celeste_rl.realgame.export_tas --run runs/realgame_search_room1/best.json --out best_room1.tas
    ```
+   `realgame_search.py` is a small Go-Explore that restores states by replaying inputs (the game
+   is deterministic from a room reset). `realgame_watch.py` plays a run, a DQN policy or a random
+   agent at normal speed, and can film the 320x180 gameplay buffer to an mp4. The exported
+   `.tas` replays in CelesteTAS (checked for room "1").
 
 When the client disconnects, the game goes back to normal keyboard control. Runs use the
 debug save slot, not your save files.
@@ -58,6 +66,8 @@ One text line per request, one JSON line per reply.
 | `entities` | type and hitbox of every collidable entity in the room |
 | `rooms` | name and bounds of every room of the chapter |
 | `draw <n>` / `budget <ms>` | rendering rate and time slice per window update |
+| `pace <0 or 1>` | 1 = one game frame per window update: normal speed, every frame drawn |
+| `record <path or ->` | start or stop writing raw gameplay frames (use with `pace 1`) |
 | `release` / `close` | give the inputs back to the player |
 
 ## Known limits
@@ -67,4 +77,6 @@ One text line per request, one JSON line per reply.
 * The env reads a room's tiles and spikes once. Moving blocks are seen where they were at reset.
 * One game instance, so one env. Measured on a laptop CPU with rendering off: about 2,500 game
   frames per second (about 45x real time). The C simulator is much faster and batched.
+* A CelesteTAS playback that is still active or paused at its end freezes the game for the
+  bridge too. Stop it (Right Ctrl in the game) before connecting.
 * Inputs are injected as the first keyboard key bound to each action; Grab must be in Hold mode.

@@ -96,6 +96,15 @@ class Bridge:
     def set_budget_ms(self, ms: int):
         self.call(f"budget {ms}")
 
+    def set_paced(self, on: bool):
+        """Paced = one frame per window update: normal speed, every frame drawn. For watching."""
+        self.call(f"pace {1 if on else 0}")
+
+    def record(self, path: str | None):
+        """Start writing raw gameplay frames (320x180 RGB) to `path`; None stops.
+        Returns the number of frames written so far. Use with set_paced(True)."""
+        return self.call(f"record {path or '-'}")["frames"]
+
     def release(self):
         self.call("release")
 

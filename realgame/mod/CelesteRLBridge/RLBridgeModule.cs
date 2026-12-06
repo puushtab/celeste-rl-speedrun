@@ -46,6 +46,14 @@ namespace Celeste.Mod.RLBridge {
         int drawEvery = 1;        // draw 1 of every N Draw calls while controlled
         int drawCount;
         bool sawDeath;
+        bool paced;               // play one frame per window update (true 60 fps), for watching
+        int pendingFrames;        // paced step in progress
+        bool pendingReset;        // paced reset in progress
+        int resetGuard, resetStable;
+        FileStream recStream;     // raw gameplay frames while recording
+        Color[] recPixels;
+        byte[] recBytes;
+        int recFrames;
         Action updateVirtualInputs;
         FieldInfo onGroundField;
         GameTime lastGameTime;
@@ -129,6 +137,9 @@ namespace Celeste.Mod.RLBridge {
             client = null;
             controlled = false;
             mask = 0;
+            pendingFrames = 0;
+            pendingReset = false;
+            StopRecording();
             if (c != null) {
                 try { c.Close(); } catch (Exception) { }
             }
@@ -152,6 +163,46 @@ namespace Celeste.Mod.RLBridge {
                 }
             }
             orig(self, gameTime);
+            if (recStream != null && Engine.Scene is Level) {
+                Capture();
+            }
+        }
+
+        // Appends the 320x180 gameplay buffer (before the HUD and the upscale) to the recording.
+        void Capture() {
+            try {
+                Microsoft.Xna.Framework.Graphics.RenderTarget2D t = GameplayBuffers.Level.Target;
+                int n = t.Width * t.Height;
+                if (recPixels == null || recPixels.Length != n) {
+                    recPixels = new Color[n];
+                    recBytes = new byte[n * 3];
+                }
+                if (recFrames == 0) {
+                    byte[] head = new byte[8];
+                    BitConverter.GetBytes(t.Width).CopyTo(head, 0);
+                    BitConverter.GetBytes(t.Height).CopyTo(head, 4);
+                    recStream.Write(head, 0, 8);
+                }
+                t.GetData<Color>(recPixels);
+                for (int i = 0, j = 0; i < n; i++) {
+                    Color c = recPixels[i];
+                    recBytes[j++] = c.R;
+                    recBytes[j++] = c.G;
+                    recBytes[j++] = c.B;
+                }
+                recStream.Write(recBytes, 0, recBytes.Length);
+                recFrames++;
+            } catch (Exception e) {
+                Logger.Log(LogLevel.Warn, Tag, "Capture failed: " + e);
+                StopRecording();
+            }
+        }
+
+        void StopRecording() {
+            if (recStream != null) {
+                try { recStream.Close(); } catch (Exception) { }
+                recStream = null;
+            }
         }
 
         void OnInputUpdate(On.Monocle.MInput.orig_Update orig) {
@@ -199,6 +250,11 @@ namespace Celeste.Mod.RLBridge {
             engine = self;
             lastGameTime = gameTime;
 
+            if (pendingFrames > 0 || pendingReset) {
+                PacedTick();
+                return;
+            }
+
             Stopwatch sw = Stopwatch.StartNew();
             bool any = false;
             while (true) {
@@ -219,7 +275,7 @@ namespace Celeste.Mod.RLBridge {
                     Logger.Log(LogLevel.Warn, Tag, "Command failed: " + cmd + "\n" + e);
                     Reply("{\"error\":" + Str(e.GetType().Name + ": " + e.Message) + "}");
                 }
-                if (client == null || sw.ElapsedMilliseconds >= budgetMs) {
+                if (client == null || pendingFrames > 0 || pendingReset || sw.ElapsedMilliseconds >= budgetMs) {
                     break;
                 }
             }
@@ -228,6 +284,20 @@ namespace Celeste.Mod.RLBridge {
                 orig(self, gameTime);
             }
             // while controlled, the game only advances inside Handle()
+        }
+
+        // One game frame per window update, so the game's own 60 Hz loop sets the pace.
+        void PacedTick() {
+            Frame();
+            if (pendingReset) {
+                if (ResetSettled() || resetGuard++ > 3000) {
+                    pendingReset = false;
+                    sawDeath = false;
+                    Reply(State());
+                }
+            } else if (--pendingFrames <= 0) {
+                Reply(State());
+            }
         }
 
         void Frame() {
@@ -261,6 +331,10 @@ namespace Celeste.Mod.RLBridge {
                     mask = int.Parse(a[1], CultureInfo.InvariantCulture);
                     int n = a.Length > 2 ? int.Parse(a[2], CultureInfo.InvariantCulture) : 1;
                     sawDeath = false;
+                    if (paced) {
+                        pendingFrames = Math.Max(n, 1);   // PacedTick replies when they are done
+                        break;
+                    }
                     for (int i = 0; i < n; i++) {
                         Frame();
                     }
@@ -276,7 +350,22 @@ namespace Celeste.Mod.RLBridge {
                     int area = a.Length > 1 ? int.Parse(a[1], CultureInfo.InvariantCulture) : 1;
                     string room = a.Length > 2 && a[2] != "-" ? a[2] : null;
                     bool full = a.Length > 3 && a[3] == "full";
-                    Reset(area, room, full);
+                    ResetBegin(area, room, full);
+                    if (paced) {
+                        pendingReset = true;              // PacedTick replies when it has settled
+                        break;
+                    }
+                    int guard = 0;
+                    while (guard++ < 20000) {
+                        Frame();
+                        if (!(Engine.Scene is Level)) {
+                            Thread.Sleep(1);   // level data loads on a worker thread
+                        }
+                        if (ResetSettled()) {
+                            break;
+                        }
+                    }
+                    sawDeath = false;
                     Reply(State());
                     break;
                 }
@@ -298,6 +387,22 @@ namespace Celeste.Mod.RLBridge {
                     drawEvery = int.Parse(a[1], CultureInfo.InvariantCulture);
                     Reply("{\"ok\":true}");
                     break;
+                case "pace":
+                    // pace <0|1>: 1 = one frame per window update (normal speed, every frame drawn)
+                    paced = a[1] != "0";
+                    Reply("{\"ok\":true}");
+                    break;
+                case "record": {
+                    // record <path> starts writing raw gameplay frames; record - stops
+                    string path = line.Trim().Substring(6).Trim();
+                    StopRecording();
+                    if (path != "-" && path.Length > 0) {
+                        recFrames = 0;
+                        recStream = new FileStream(path, FileMode.Create, FileAccess.Write);
+                    }
+                    Reply("{\"ok\":true,\"frames\":" + recFrames + "}");
+                    break;
+                }
                 case "release":
                     controlled = false;
                     mask = 0;
@@ -321,7 +426,7 @@ namespace Celeste.Mod.RLBridge {
             return p != null && !p.Dead && p.InControl;
         }
 
-        void Reset(int area, string room, bool full) {
+        void ResetBegin(int area, string room, bool full) {
             mask = 0;
             Level level = Engine.Scene as Level;
             bool sameRoom = level != null && level.Session.Area.ID == area && !level.Completed
@@ -344,25 +449,17 @@ namespace Celeste.Mod.RLBridge {
                     p.Die(Vector2.Zero, true, false);
                 }
             }
-            // let the load / respawn play out with no buttons held
-            int guard = 0;
-            int stable = 0;
-            while (guard++ < 20000) {
-                Frame();
-                if (!(Engine.Scene is Level)) {
-                    Thread.Sleep(1);   // level data loads on a worker thread
-                    stable = 0;
-                    continue;
-                }
-                if (Ready()) {
-                    if (++stable >= 2) {
-                        break;
-                    }
-                } else {
-                    stable = 0;
-                }
+            resetGuard = 0;
+            resetStable = 0;
+        }
+
+        // True once the load / respawn has played out and the player has control.
+        bool ResetSettled() {
+            if (Engine.Scene is Level && Ready()) {
+                return ++resetStable >= 2;
             }
-            sawDeath = false;
+            resetStable = 0;
+            return false;
         }
 
         // ------------------------------------------------------------------ JSON
