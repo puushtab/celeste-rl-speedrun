@@ -60,19 +60,28 @@ Windows replays to the same chapter time on Linux. Everything lives in one folde
    `apptainer build ~/celeste/container/celeste-steam.sif realgame/linux/celeste-steam.def`
 5. **Run.** From the repo root:
    ```bash
-   sbatch -p PARTITION -c 32 --mem=64G -t 12:00:00 --export=ALL,N=16,HOURS=8.5,OUT_BASE=/path/on/scratch \
+   sbatch -p PARTITION -c 96 --mem=176G -t 24:00:00 --export=ALL,N=48,HOURS=22,COOP=16,16,16,OUT_BASE=/path/on/scratch \
        realgame/linux/search_job.sh
    ```
    The job starts Xvfb and Steam, waits for Steam to be signed in, starts N game instances (ports
-   32290, 32291, ... through `CELESTE_RL_PORT`, one save folder each) and runs one
-   `scripts/realgame_chapter.py` per instance with a different seed. If its output says Steam is
-   waiting for a login, run `realgame/linux/steam_login.sh` on the login node: it asks for the account
-   name, the password (typed into the Steam window, never stored) and the Steam Guard code.
-   `python scripts/realgame_collect.py <out>` prints one line per instance and the best run.
+   32290, 32291, ... through `CELESTE_RL_PORT`, one save folder each), then `strategy.sh` starts the
+   searches. By default all instances form one cooperative group (`scripts/realgame_parallel.py`):
+   they search the same room from the same entry state, share every faster exit, and move to the
+   next room together. `COOP=16,16,16` makes three groups; each pass of a group starts from the best
+   verified run of the whole job. Instances left over run independent `scripts/realgame_chapter.py`
+   searches. A preempted job is requeued and resumes from what it saved.
+   If the job's output says Steam is waiting for a login, run `realgame/linux/steam_login.sh` on the
+   login node: it asks for the account name, the password (typed into the Steam window, never stored)
+   and the Steam Guard code. The saved login was then reused on other nodes without asking again.
+   `python scripts/realgame_collect.py <out>` prints one line per search and the best run.
+
+   First run of this job (48 instances in three groups of 16, seeded from an 81.35 s run): the first
+   pass of one group gave a verified 68.63 s run after 35 minutes.
 
 Files in `realgame/linux/`: `incontainer.sh` (runs a command in the container, with
 `~/celeste/steamhome` as home so Steam cannot read the real one), `steam_session.sh` (Xvfb + Steam),
-`game_instance.sh` (one game), `screenshot.sh` (PNG of the virtual display, for debugging).
+`game_instance.sh` (one game), `strategy.sh` (which searches run on which instances),
+`screenshot.sh` (PNG of the virtual display, for debugging).
 
 Limits: all instances of a job share one node, because a Steam account can run the game on one
 machine at a time. One instance uses a little over one core and 1.5 to 1.8 GB; give it 2 Slurm CPUs
