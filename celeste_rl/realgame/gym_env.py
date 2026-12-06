@@ -23,7 +23,7 @@ import gymnasium as gym
 import numpy as np
 from gymnasium import spaces
 
-from .bridge import Bridge, action_to_mask
+from .bridge import DEFAULT_PORT, Bridge, action_to_mask
 
 N_ACTIONS = 72
 WIN_W, WIN_H = 15, 11
@@ -124,7 +124,7 @@ class CelesteRealEnv(gym.Env):
 
     def __init__(self, room: str | None = "1", area: int = 1, reward_mode: str = "shaped",
                  frameskip: int = 2, max_steps: int | None = None, host: str = "127.0.0.1",
-                 port: int = 32290, draw_every: int = 1, full_reset: bool = False,
+                 port: int = DEFAULT_PORT, draw_every: int = 1, full_reset: bool = False,
                  realtime: bool = False):
         assert reward_mode in ("time", "shaped")
         self.room, self.area = room, area

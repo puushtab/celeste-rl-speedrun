@@ -18,3 +18,4 @@ celeste_rl/levels/_preview/
 *.so
 *.mp4
 realgame/mod/bin/
+realgame/mod/obj/

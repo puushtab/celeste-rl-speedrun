@@ -4,7 +4,7 @@ The game must be running with the mod installed.  One text line per request, one
 per reply.  While a client is attached the game only advances when asked to, so stepping is
 lockstep and deterministic with respect to the inputs sent.
 
-    b = Bridge()                       # connects to 127.0.0.1:32290 and takes control
+    b = Bridge()                       # connects to 127.0.0.1:32290 (or $CELESTE_RL_PORT) and takes control
     s = b.reset(area=1, room="1")      # Forsaken City, first room
     s = b.step(buttons(mx=1, jump=1), frames=2)
     b.close()                          # hands the game back to the keyboard
@@ -12,10 +12,12 @@ lockstep and deterministic with respect to the inputs sent.
 from __future__ import annotations
 
 import json
+import os
 import socket
 
 L, R, U, D, J, X, G = 1, 2, 4, 8, 16, 32, 64
-DEFAULT_PORT = 32290
+# Same variable as the mod reads, so several game instances can run side by side on one machine.
+DEFAULT_PORT = int(os.environ.get("CELESTE_RL_PORT", "32290"))
 
 
 def buttons(mx=0, my=0, jump=0, dash=0, grab=0) -> int:

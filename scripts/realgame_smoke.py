@@ -1,6 +1,6 @@
 """Smoke test of the real-game bridge: connect, reset, step, check determinism, measure speed.
 
-    python scripts/realgame_smoke.py [--room 1] [--steps 2000]
+    python scripts/realgame_smoke.py [--room 1] [--steps 2000] [--loads 20]
 """
 import argparse
 import time
@@ -16,6 +16,7 @@ def main():
     ap.add_argument("--room", default="1")
     ap.add_argument("--steps", type=int, default=2000)
     ap.add_argument("--draw_every", type=int, default=0)
+    ap.add_argument("--loads", type=int, default=20, help="savestate loads in the determinism check (0 = skip)")
     a = ap.parse_args()
 
     with Bridge() as b:
@@ -50,6 +51,33 @@ def main():
         t = time.time()
         b.reset(1, a.room)
         print(f"fast reset: {time.time() - t:.3f} s")
+
+        # savestate determinism (Speedrun Tool): the same inputs after every load must give the
+        # same trajectory. The chapter search relies on this.
+        if a.loads:
+            for _ in range(600):   # wait until the respawn is over and a savestate can be taken
+                s = b.state()
+                p = s.get("player") or {}
+                if not s.get("transitioning") and p.get("in_control") and not s.get("died"):
+                    break
+                b.step(0, 1)
+            b.save_state("smoke")
+            ends, load_ms = [], []
+            for _ in range(a.loads):
+                t = time.time()
+                b.load_state("smoke")
+                load_ms.append(1000 * (time.time() - t))
+                traj = []
+                for m, n in seq:
+                    s = b.step(m, n)
+                    p = s.get("player") or {}
+                    traj.append((p.get("x"), p.get("y"), p.get("vx"), p.get("vy"), s["died"]))
+                ends.append(hash(tuple(traj)))
+            b.clear_state("smoke")
+            same = max(ends.count(e) for e in set(ends))
+            print(f"savestate determinism: {same} of {a.loads} loads gave the same 120-frame trajectory"
+                  f" -> {'OK' if same == a.loads else 'MISMATCH'}; load {np.median(load_ms):.1f} ms median,"
+                  f" first {load_ms[0]:.0f} ms, max {max(load_ms):.0f} ms")
 
     env = CelesteRealEnv(room=a.room, draw_every=a.draw_every)
     obs, info = env.reset()
