@@ -1,0 +1,28 @@
+# Real-game run found by celeste-rl-speedrun: area 1, room 1, 176 frames (2.93 s) from control to the room exit.
+#Start
+console load 1
+   1
+  87
+   4,L,U,G
+   6,U
+  12,R,U,J,X,G
+   4,D,J,G
+   6,J,X,G
+   4,L,U
+   8,R,U
+   8,R,U,J
+  18,R,U,J,X,G
+   4,U,J
+  12,R,D,X,G
+   4,R,U,X
+   8,U,J,G
+   4,R,U,X,G
+   6,X,G
+   2,U,J,G
+   6,R,U,J,G
+  12,R,D,J,X
+  12,L,U,J,G
+  16,R,U,J,X
+   8,R,X
+  12,L,U,J
+  60

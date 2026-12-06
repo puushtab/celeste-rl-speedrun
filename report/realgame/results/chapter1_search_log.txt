@@ -1,0 +1,663 @@
+[20:46:19] chapter 1: 38 rooms, start '1' is 19 rooms from 'end'
+[20:46:19] === pass 1 (seed 1, finding the route) ===
+[20:46:20]   room 1 '1' -> 2
+[20:46:27]     cleared in 457 frames (iteration 251)
+[20:46:27]     cleared in 442 frames (iteration 261)
+[20:46:27]     cleared in 439 frames (iteration 264)
+[20:46:50]     ...   30 s, 825 iterations, 536 cells, closest 0 px, best 359, ends {'died': 217, 'ok': 17}
+[20:47:07]     best: 340 frames (5.67 s), 1284 iterations, 47 s of search
+[20:47:07]   room 2 '2' -> 3
+[20:47:13]     cleared in 555 frames (iteration 166)
+[20:47:14]     cleared in 461 frames (iteration 182)
+[20:47:18]     cleared in 419 frames (iteration 259)
+[20:47:37]     ...   30 s, 695 iterations, 609 cells, closest 0 px, best 306, ends {'died': 87, 'ok': 17}
+[20:47:53]     best: 259 frames (4.32 s), 1139 iterations, 47 s of search
+[20:47:53]   room 3 '3' -> 4
+[20:48:12]     cleared in 375 frames (iteration 697)
+[20:48:24]     ...   30 s, 964 iterations, 664 cells, closest 0 px, best 317, ends {'died': 534, 'ok': 4}
+[20:48:52]     best: 251 frames (4.18 s), 1750 iterations, 59 s of search
+[20:48:52]   room 4 '4' -> 3b
+[20:49:04]     cleared in 404 frames (iteration 362)
+[20:49:22]     ...   30 s, 886 iterations, 708 cells, closest 0 px, best 302, ends {'died': 382, 'ok': 5}
+[20:49:44]     best: 297 frames (4.95 s), 1516 iterations, 52 s of search
+[20:49:44]   room 5 '3b' -> 5
+[20:49:47]     cleared in 557 frames (iteration 72)
+[20:50:14]     ...   30 s, 603 iterations, 587 cells, closest 0 px, best 369, ends {'died': 42, 'ok': 7}
+[20:50:27]     best: 339 frames (5.65 s), 898 iterations, 43 s of search
+[20:50:27]   room 6 '5' -> 6
+[20:50:37]     cleared in 489 frames (iteration 270)
+[20:50:39]     cleared in 451 frames (iteration 316)
+[20:50:57]     ...   30 s, 791 iterations, 793 cells, closest 0 px, best 330, ends {'room:5z': 35, 'died': 186, 'ok': 11}
+[20:51:17]     best: 288 frames (4.80 s), 1322 iterations, 49 s of search
+[20:51:17]   room 7 '6' -> 6a
+[20:51:36]     cleared in 586 frames (iteration 401)
+[20:51:47]     ...   30 s, 573 iterations, 658 cells, closest 0 px, best 557, ends {'room:6z': 25, 'died': 201, 'ok': 7}
+[20:52:16]     best: 437 frames (7.28 s), 1064 iterations, 60 s of search
+[20:52:16]   room 8 '6a' -> 6b
+[20:52:46]     ...   30 s, 811 iterations, 633 cells, closest 192 px, best None, ends {'room:6': 76, 'died': 652}
+[20:52:58]     cleared in 506 frames (iteration 1092)
+[20:53:16]     ...   60 s, 1485 iterations, 903 cells, closest 0 px, best 363, ends {'room:6': 86, 'died': 949, 'ok': 9}
+[20:53:38]     best: 306 frames (5.10 s), 1992 iterations, 82 s of search
+[20:53:38]   room 9 '6b' -> 6c
+[20:53:42]     cleared in 437 frames (iteration 103)
+[20:53:44]     cleared in 428 frames (iteration 147)
+[20:54:09]     ...   30 s, 704 iterations, 581 cells, closest 0 px, best 355, ends {'room:6a': 32, 'died': 78, 'ok': 18}
+[20:54:22]     best: 331 frames (5.52 s), 1030 iterations, 44 s of search
+[20:54:22]   room 10 '6c' -> 7
+[20:54:33]     cleared in 477 frames (iteration 404)
+[20:54:34]     cleared in 466 frames (iteration 418)
+[20:54:34]     cleared in 439 frames (iteration 429)
+[20:54:52]     ...   30 s, 895 iterations, 797 cells, closest 0 px, best 358, ends {'room:6b': 68, 'died': 299, 'room:7z': 1, 'ok': 9}
+[20:55:13]     best: 288 frames (4.80 s), 1515 iterations, 51 s of search
+[20:55:13]   room 11 '7' -> 8
+[20:55:24]     cleared in 409 frames (iteration 315)
+[20:55:25]     cleared in 391 frames (iteration 317)
+[20:55:25]     cleared in 383 frames (iteration 321)
+[20:55:25]     cleared in 381 frames (iteration 324)
+[20:55:43]     ...   30 s, 844 iterations, 663 cells, closest 0 px, best 313, ends {'died': 263, 'ok': 21}
+[20:56:05]     best: 280 frames (4.67 s), 1480 iterations, 51 s of search
+[20:56:05]   room 12 '8' -> 8b
+[20:56:13]     cleared in 469 frames (iteration 252)
+[20:56:35]     ...   30 s, 722 iterations, 466 cells, closest 0 px, best 341, ends {'died': 317, 'room:7a': 2, 'ok': 19}
+[20:56:53]     best: 290 frames (4.83 s), 1165 iterations, 48 s of search
+[20:56:53]   room 13 '8b' -> 9
+[20:57:01]     cleared in 256 frames (iteration 320)
+[20:57:23]     ...   30 s, 1107 iterations, 683 cells, closest 0 px, best 196, ends {'room:8': 33, 'died': 395, 'ok': 10}
+[20:57:41]     best: 168 frames (2.80 s), 1810 iterations, 48 s of search
+[20:57:41]   room 14 '9' -> 9b
+[20:57:48]     cleared in 328 frames (iteration 224)
+[20:58:11]     ...   30 s, 909 iterations, 446 cells, closest 0 px, best 205, ends {'died': 205, 'ok': 22}
+[20:58:28]     best: 174 frames (2.90 s), 1500 iterations, 47 s of search
+[20:58:28]   room 15 '9b' -> 10
+[20:58:40]     cleared in 393 frames (iteration 406)
+[20:58:58]     ...   30 s, 801 iterations, 754 cells, closest 0 px, best 295, ends {'died': 347, 'room:9': 15, 'room:9c': 2, 'ok': 10}
+[20:59:20]     best: 276 frames (4.60 s), 1360 iterations, 51 s of search
+[20:59:20]   room 16 '10' -> 11
+[20:59:36]     cleared in 364 frames (iteration 470)
+[20:59:50]     ...   30 s, 930 iterations, 613 cells, closest 0 px, best 287, ends {'room:9b': 47, 'died': 133, 'room:10z': 34, 'ok': 21}
+[21:00:16]     best: 221 frames (3.68 s), 1771 iterations, 56 s of search
+[21:00:16]   room 17 '11' -> 12
+[21:00:46]     ...   30 s, 1513 iterations, 428 cells, closest 72 px, best None, ends {'died': 1155, 'room:11z': 1, 'room:10': 15}
+[21:01:16]     ...   60 s, 3065 iterations, 486 cells, closest 72 px, best None, ends {'died': 2282, 'room:11z': 1, 'room:10': 66}
+[21:01:46]     ...   90 s, 4589 iterations, 570 cells, closest 72 px, best None, ends {'died': 3361, 'room:11z': 1, 'room:10': 134}
+[21:02:16]     ...  120 s, 6043 iterations, 630 cells, closest 72 px, best None, ends {'died': 4352, 'room:11z': 64, 'room:10': 184}
+[21:02:46]     ...  150 s, 7424 iterations, 663 cells, closest 72 px, best None, ends {'died': 5221, 'room:11z': 240, 'room:10': 230}
+[21:03:16]     ...  180 s, 8721 iterations, 697 cells, closest 72 px, best None, ends {'died': 6061, 'room:11z': 422, 'room:10': 257}
+[21:03:46]     ...  210 s, 10021 iterations, 726 cells, closest 72 px, best None, ends {'died': 6928, 'room:11z': 565, 'room:10': 302}
+[21:04:16]     ...  240 s, 11342 iterations, 740 cells, closest 72 px, best None, ends {'died': 7812, 'room:11z': 698, 'room:10': 342}
+[21:04:46]     ...  270 s, 12658 iterations, 743 cells, closest 72 px, best None, ends {'died': 8665, 'room:11z': 837, 'room:10': 386}
+[21:05:16]     ...  300 s, 14008 iterations, 743 cells, closest 72 px, best None, ends {'died': 9571, 'room:11z': 969, 'room:10': 431}
+[21:05:46]     ...  330 s, 15570 iterations, 744 cells, closest 72 px, best None, ends {'died': 10628, 'room:11z': 1135, 'room:10': 479}
+[21:06:16]     ...  360 s, 17148 iterations, 747 cells, closest 72 px, best None, ends {'died': 11663, 'room:11z': 1287, 'room:10': 535}
+[21:06:46]     ...  390 s, 18792 iterations, 748 cells, closest 72 px, best None, ends {'died': 12793, 'room:11z': 1426, 'room:10': 575}
+[21:07:16]     ...  420 s, 20459 iterations, 755 cells, closest 72 px, best None, ends {'died': 13944, 'room:11z': 1561, 'room:10': 625}
+[21:07:46]     ...  450 s, 22094 iterations, 757 cells, closest 72 px, best None, ends {'died': 15028, 'room:11z': 1707, 'room:10': 665}
+[21:08:16]     ...  480 s, 23791 iterations, 758 cells, closest 72 px, best None, ends {'died': 16184, 'room:11z': 1850, 'room:10': 717}
+[21:08:46]     ...  510 s, 25499 iterations, 765 cells, closest 72 px, best None, ends {'died': 17374, 'room:11z': 1975, 'room:10': 759}
+[21:09:16]     ...  540 s, 27175 iterations, 769 cells, closest 72 px, best None, ends {'died': 18499, 'room:11z': 2144, 'room:10': 807}
+[21:09:46]     ...  570 s, 28750 iterations, 772 cells, closest 72 px, best None, ends {'died': 19562, 'room:11z': 2289, 'room:10': 858}
+[21:10:16]     ...  600 s, 30392 iterations, 772 cells, closest 72 px, best None, ends {'died': 20669, 'room:11z': 2426, 'room:10': 910}
+[21:10:46]     ...  630 s, 32032 iterations, 785 cells, closest 72 px, best None, ends {'died': 21756, 'room:11z': 2561, 'room:10': 968}
+[21:11:16]     ...  660 s, 33670 iterations, 796 cells, closest 72 px, best None, ends {'died': 22869, 'room:11z': 2694, 'room:10': 1026}
+[21:11:46]     ...  690 s, 35325 iterations, 799 cells, closest 72 px, best None, ends {'died': 23986, 'room:11z': 2823, 'room:10': 1076}
+[21:12:16]     ...  720 s, 36976 iterations, 801 cells, closest 72 px, best None, ends {'died': 25104, 'room:11z': 2948, 'room:10': 1140}
+[21:12:46]     ...  750 s, 38634 iterations, 802 cells, closest 72 px, best None, ends {'died': 26211, 'room:11z': 3101, 'room:10': 1206}
+[21:13:16]     ...  780 s, 40278 iterations, 803 cells, closest 72 px, best None, ends {'died': 27330, 'room:11z': 3243, 'room:10': 1258}
+[21:13:46]     ...  810 s, 41905 iterations, 803 cells, closest 72 px, best None, ends {'died': 28405, 'room:11z': 3377, 'room:10': 1318}
+[21:14:16]     ...  840 s, 43556 iterations, 805 cells, closest 72 px, best None, ends {'died': 29527, 'room:11z': 3514, 'room:10': 1381}
+[21:14:46]     ...  870 s, 45245 iterations, 805 cells, closest 72 px, best None, ends {'died': 30693, 'room:11z': 3639, 'room:10': 1435}
+[21:15:16]     no way found to 12 in 900 s
+[21:15:16]   room 17 '11' -> 10a
+[21:15:46]     ...   30 s, 1383 iterations, 469 cells, closest 88 px, best None, ends {'died': 796, 'room:10': 154}
+[21:16:02] chapter 1: 38 rooms, start '1' is 19 rooms from 'end'
+[21:16:02] === pass 2 (seed 2, fixed route) ===
+[21:16:02]   room 1 '1' -> 2
+[21:16:02]     previous best still works here: 340 frames
+[21:16:14]     cleared in 208 frames (iteration 523)
+[21:16:32]     ...   30 s, 1559 iterations, 580 cells, closest 0 px, best 156, ends {'died': 275, 'ok': 15}
+[21:17:02]     best: 130 frames (2.17 s), 3614 iterations, 60 s of search
+[21:17:02]   room 2 '2' -> 3
+[21:17:05]     cleared in 631 frames (iteration 106)
+[21:17:32]     ...   30 s, 910 iterations, 569 cells, closest 0 px, best 369, ends {'died': 72, 'ok': 15}
+[21:18:02]     ...   60 s, 1934 iterations, 639 cells, closest 0 px, best 331, ends {'died': 128, 'ok': 33}
+[21:18:05]     best: 331 frames (5.52 s), 2043 iterations, 63 s of search
+[21:18:05]   room 3 '3' -> 4
+[21:18:33]     cleared in 657 frames (iteration 871)
+[21:18:33]     cleared in 630 frames (iteration 877)
+[21:18:35]     ...   30 s, 921 iterations, 857 cells, closest 0 px, best 622, ends {'died': 637, 'ok': 2}
+[21:18:38]     cleared in 590 frames (iteration 987)
+[21:19:05]     ...   60 s, 1671 iterations, 895 cells, closest 0 px, best 456, ends {'died': 717, 'ok': 13}
+[21:19:33]     best: 392 frames (6.53 s), 2448 iterations, 88 s of search
+[21:19:33]   room 4 '4' -> 3b
+[21:19:35]     cleared in 242 frames (iteration 73)
+[21:19:35]     cleared in 241 frames (iteration 88)
+[21:19:35]     cleared in 238 frames (iteration 102)
+[21:19:36]     cleared in 237 frames (iteration 118)
+[21:19:40]     cleared in 224 frames (iteration 344)
+[21:20:03]     ...   30 s, 1650 iterations, 554 cells, closest 0 px, best 167, ends {'died': 141, 'ok': 44}
+[21:20:33]     ...   60 s, 3494 iterations, 572 cells, closest 0 px, best 152, ends {'died': 272, 'ok': 78}
+[21:20:35]     best: 152 frames (2.53 s), 3583 iterations, 62 s of search
+[21:20:35]   room 5 '3b' -> 5
+[21:20:35]     previous best still works here: 339 frames
+[21:21:05]     ...   30 s, 1095 iterations, 511 cells, closest 8 px, best 280, ends {'died': 9, 'ok': 3}
+[21:21:35]     best: 252 frames (4.20 s), 2285 iterations, 60 s of search
+[21:21:35]   room 6 '5' -> 6
+[21:21:44]     cleared in 532 frames (iteration 339)
+[21:21:44]     cleared in 438 frames (iteration 346)
+[21:22:05]     ...   30 s, 1022 iterations, 987 cells, closest 0 px, best 338, ends {'died': 314, 'room:5z': 15, 'room:5a': 3, 'ok': 27}
+[21:22:35]     ...   60 s, 2082 iterations, 1134 cells, closest 0 px, best 317, ends {'died': 458, 'room:5z': 20, 'room:5a': 4, 'ok': 45}
+[21:22:44]     best: 314 frames (5.23 s), 2405 iterations, 69 s of search
+[21:22:44]   room 7 '6' -> 6a
+[21:22:44]     previous best still works here: 437 frames
+[21:23:14]     ...   30 s, 988 iterations, 338 cells, closest 200 px, best 364, ends {'room:6z': 37, 'died': 48}
+[21:23:44]     best: 320 frames (5.33 s), 2065 iterations, 60 s of search
+[21:23:44]   room 8 '6a' -> 6b
+[21:24:08]     cleared in 352 frames (iteration 1151)
+[21:24:08]     cleared in 345 frames (iteration 1153)
+[21:24:09]     cleared in 330 frames (iteration 1164)
+[21:24:09]     cleared in 327 frames (iteration 1167)
+[21:24:14]     ...   30 s, 1374 iterations, 862 cells, closest 0 px, best 247, ends {'room:6': 81, 'died': 1015, 'ok': 16}
+[21:24:44]     ...   60 s, 2751 iterations, 897 cells, closest 0 px, best 201, ends {'room:6': 84, 'died': 1144, 'ok': 56}
+[21:25:08]     best: 193 frames (3.22 s), 4028 iterations, 84 s of search
+[21:25:08]   room 9 '6b' -> 6c
+[21:25:12]     cleared in 441 frames (iteration 173)
+[21:25:13]     cleared in 412 frames (iteration 193)
+[21:25:39]     ...   30 s, 1089 iterations, 628 cells, closest 0 px, best 199, ends {'room:6a': 19, 'died': 153, 'ok': 15}
+[21:26:09]     ...   60 s, 2351 iterations, 755 cells, closest 0 px, best 188, ends {'room:6a': 23, 'died': 209, 'ok': 34}
+[21:26:12]     best: 187 frames (3.12 s), 2515 iterations, 64 s of search
+[21:26:12]   room 10 '6c' -> 7
+[21:26:19]     cleared in 608 frames (iteration 240)
+[21:26:20]     cleared in 599 frames (iteration 261)
+[21:26:21]     cleared in 586 frames (iteration 285)
+[21:26:22]     cleared in 574 frames (iteration 319)
+[21:26:25]     cleared in 563 frames (iteration 378)
+[21:26:26]     cleared in 556 frames (iteration 409)
+[21:26:29]     cleared in 504 frames (iteration 485)
+[21:26:31]     cleared in 495 frames (iteration 537)
+[21:26:42]     ...   30 s, 841 iterations, 765 cells, closest 0 px, best 475, ends {'room:6b': 46, 'died': 221, 'room:7z': 2, 'ok': 20}
+[21:26:52]     cleared in 462 frames (iteration 1104)
+[21:26:59]     cleared in 433 frames (iteration 1305)
+[21:27:12]     ...   60 s, 1736 iterations, 808 cells, closest 0 px, best 400, ends {'room:6b': 58, 'died': 307, 'room:7z': 2, 'ok': 53}
+[21:27:19]     best: 381 frames (6.35 s), 1926 iterations, 66 s of search
+[21:27:19]   room 11 '7' -> 8
+[21:27:19]     previous best still works here: 280 frames
+[21:27:49]     ...   30 s, 1372 iterations, 642 cells, closest 0 px, best 260, ends {'died': 294}
+[21:27:52]     cleared in 259 frames (iteration 1515)
+[21:28:19]     best: 191 frames (3.18 s), 2862 iterations, 60 s of search
+[21:28:19]   room 12 '8' -> 8b
+[21:28:19]     previous best still works here: 290 frames
+[21:28:33]     cleared in 214 frames (iteration 697)
+[21:28:37]     cleared in 194 frames (iteration 916)
+[21:28:49]     ...   30 s, 1592 iterations, 492 cells, closest 8 px, best 166, ends {'died': 348, 'room:7a': 2, 'ok': 9}
+[21:29:19]     best: 152 frames (2.53 s), 3393 iterations, 60 s of search
+[21:29:19]   room 13 '8b' -> 9
+[21:29:31]     cleared in 417 frames (iteration 559)
+[21:29:32]     cleared in 315 frames (iteration 578)
+[21:29:49]     ...   30 s, 1245 iterations, 842 cells, closest 0 px, best 273, ends {'died': 563, 'room:8': 23, 'ok': 20}
+[21:30:19]     ...   60 s, 2496 iterations, 932 cells, closest 0 px, best 249, ends {'died': 777, 'room:8': 27, 'ok': 40}
+[21:30:31]     best: 232 frames (3.87 s), 3050 iterations, 72 s of search
+[21:30:31]   room 14 '9' -> 9b
+[21:30:31]     previous best still works here: 174 frames
+[21:31:02]     ...   30 s, 1815 iterations, 441 cells, closest 128 px, best 158, ends {'died': 297}
+[21:31:31]     best: 144 frames (2.40 s), 3767 iterations, 60 s of search
+[21:31:32]   room 15 '9b' -> 10a
+[21:31:41]     cleared in 381 frames (iteration 404)
+[21:32:02]     ...   30 s, 1198 iterations, 797 cells, closest 0 px, best 234, ends {'room:9': 21, 'died': 455, 'room:9c': 16, 'ok': 14}
+[21:53:24] chapter 1: 38 rooms, start '1' is 19 rooms from 'end'
+[21:53:24] === pass 3 (seed 3, fixed route) ===
+[21:53:24]   room 1 '1' -> 2
+[21:53:24]     previous best still works here: 130 frames
+[21:53:54]     ...   30 s, 2048 iterations, 367 cells, closest 80 px, best 125, ends {'died': 219}
+[21:54:24]     ...   60 s, 4086 iterations, 475 cells, closest 64 px, best 123, ends {'died': 403}
+[21:54:44]     best: 123 frames (2.05 s), 5402 iterations, 80 s of search
+[21:54:44]   room 2 '2' -> 3
+[21:54:44]     previous best still works here: 331 frames
+[21:55:14]     ...   30 s, 998 iterations, 517 cells, closest 120 px, best 320, ends {'died': 93}
+[21:55:44]     ...   60 s, 2014 iterations, 606 cells, closest 88 px, best 317, ends {'died': 210}
+[21:56:04]     best: 299 frames (4.98 s), 2691 iterations, 80 s of search
+[21:56:04]   room 3 '3' -> 4
+[21:56:24]     cleared in 442 frames (iteration 698)
+[21:56:31]     cleared in 385 frames (iteration 868)
+[21:56:35]     ...   30 s, 975 iterations, 788 cells, closest 0 px, best 364, ends {'died': 533, 'ok': 5}
+[21:57:05]     ...   60 s, 1919 iterations, 820 cells, closest 0 px, best 309, ends {'died': 651, 'ok': 25}
+[21:57:35]     ...   90 s, 2934 iterations, 842 cells, closest 0 px, best 265, ends {'died': 760, 'ok': 41}
+[21:57:44]     best: 259 frames (4.32 s), 3281 iterations, 100 s of search
+[21:57:44]   room 4 '4' -> 3b
+[21:57:51]     cleared in 502 frames (iteration 296)
+[21:57:52]     cleared in 477 frames (iteration 312)
+[21:58:15]     ...   30 s, 1024 iterations, 550 cells, closest 8 px, best 277, ends {'died': 366, 'ok': 4}
+[21:58:45]     ...   60 s, 2130 iterations, 564 cells, closest 8 px, best 203, ends {'died': 455, 'ok': 4}
+[21:59:11]     best: 193 frames (3.22 s), 3141 iterations, 87 s of search
+[21:59:11]   room 5 '3b' -> 5
+[21:59:18]     cleared in 633 frames (iteration 176)
+[21:59:19]     cleared in 611 frames (iteration 186)
+[21:59:41]     ...   30 s, 586 iterations, 772 cells, closest 16 px, best 520, ends {'died': 57, 'ok': 2}
+[21:59:50]     cleared in 437 frames (iteration 754)
+[22:00:11]     ...   60 s, 1208 iterations, 853 cells, closest 0 px, best 368, ends {'died': 89, 'ok': 5}
+[22:00:38]     best: 319 frames (5.32 s), 1858 iterations, 87 s of search
+[22:00:38]   room 6 '5' -> 6
+[22:00:55]     cleared in 409 frames (iteration 553)
+[22:00:55]     cleared in 404 frames (iteration 559)
+[22:01:08]     ...   30 s, 921 iterations, 1064 cells, closest 0 px, best 329, ends {'died': 442, 'room:5z': 16, 'ok': 3, 'room:5a': 1}
+[22:01:38]     ...   60 s, 1816 iterations, 1151 cells, closest 0 px, best 296, ends {'died': 584, 'room:5z': 20, 'ok': 14, 'room:5a': 1}
+[22:02:08]     ...   90 s, 2783 iterations, 1211 cells, closest 0 px, best 265, ends {'died': 740, 'room:5z': 25, 'ok': 16, 'room:5a': 1}
+[22:02:15]     best: 265 frames (4.42 s), 3010 iterations, 97 s of search
+[22:02:15]   room 7 '6' -> 6a
+[22:02:26]     cleared in 722 frames (iteration 306)
+[22:02:26]     cleared in 703 frames (iteration 307)
+[22:02:26]     cleared in 699 frames (iteration 308)
+[22:02:27]     cleared in 620 frames (iteration 311)
+[22:02:29]     cleared in 619 frames (iteration 355)
+[22:02:45]     ...   30 s, 639 iterations, 570 cells, closest 0 px, best 524, ends {'room:6z': 12, 'died': 160, 'ok': 12}
+[22:03:15]     ...   60 s, 1237 iterations, 613 cells, closest 0 px, best 401, ends {'room:6z': 15, 'died': 195, 'ok': 22}
+[22:03:45]     ...   90 s, 1906 iterations, 656 cells, closest 0 px, best 384, ends {'room:6z': 20, 'died': 216, 'ok': 32}
+[22:03:46]     best: 384 frames (6.40 s), 1927 iterations, 91 s of search
+[22:03:46]   room 8 '6a' -> 6b
+[22:04:16]     ...   30 s, 1118 iterations, 574 cells, closest 232 px, best None, ends {'room:6': 74, 'died': 966}
+[22:04:25]     cleared in 554 frames (iteration 1411)
+[22:04:46]     ...   60 s, 1919 iterations, 779 cells, closest 8 px, best 343, ends {'room:6': 88, 'died': 1254, 'ok': 5}
+[22:05:16]     ...   90 s, 2719 iterations, 795 cells, closest 8 px, best 314, ends {'room:6': 94, 'died': 1318, 'ok': 11}
+[22:05:45]     best: 266 frames (4.43 s), 3523 iterations, 119 s of search
+[22:05:45]   room 9 '6b' -> 6c
+[22:05:50]     cleared in 423 frames (iteration 188)
+[22:05:58]     cleared in 393 frames (iteration 385)
+[22:06:15]     cleared in 266 frames (iteration 869)
+[22:06:15]     ...   30 s, 873 iterations, 761 cells, closest 0 px, best 266, ends {'room:6a': 28, 'died': 144, 'ok': 31}
+[22:06:15]     cleared in 262 frames (iteration 874)
+[22:06:45]     ...   60 s, 1929 iterations, 826 cells, closest 0 px, best 236, ends {'room:6a': 34, 'died': 186, 'ok': 52}
+[22:07:10]     best: 236 frames (3.93 s), 2842 iterations, 85 s of search
+[22:07:10]   room 10 '6c' -> 7
+[22:07:17]     cleared in 499 frames (iteration 266)
+[22:07:17]     cleared in 489 frames (iteration 272)
+[22:07:17]     cleared in 423 frames (iteration 279)
+[22:07:19]     cleared in 401 frames (iteration 319)
+[22:07:41]     ...   30 s, 945 iterations, 717 cells, closest 0 px, best 325, ends {'room:6b': 56, 'died': 224, 'ok': 16}
+[22:08:11]     ...   60 s, 1874 iterations, 756 cells, closest 0 px, best 286, ends {'room:6b': 62, 'died': 283, 'ok': 37}
+[22:08:37]     best: 284 frames (4.73 s), 2734 iterations, 86 s of search
+[22:08:37]   room 11 '7' -> 8
+[22:08:37]     previous best still works here: 191 frames
+[22:09:07]     ...   30 s, 1483 iterations, 537 cells, closest 64 px, best 158, ends {'died': 144}
+[22:09:37]     ...   60 s, 3112 iterations, 665 cells, closest 64 px, best 154, ends {'died': 354}
+[22:09:57]     best: 152 frames (2.53 s), 4202 iterations, 80 s of search
+[22:09:57]   room 12 '8' -> 8b
+[22:10:27]     ...   30 s, 1319 iterations, 545 cells, closest 192 px, best None, ends {'died': 1078}
+[22:10:55]     cleared in 427 frames (iteration 2279)
+[22:10:56]     cleared in 407 frames (iteration 2281)
+[22:10:57]     ...   60 s, 2317 iterations, 748 cells, closest 0 px, best 395, ends {'died': 1922, 'room:7a': 2, 'ok': 4}
+[22:11:27]     ...   90 s, 3167 iterations, 777 cells, closest 0 px, best 290, ends {'died': 2035, 'room:7a': 2, 'ok': 24}
+[22:11:57]     ...  120 s, 4109 iterations, 791 cells, closest 0 px, best 265, ends {'died': 2129, 'room:7a': 2, 'ok': 38}
+[22:12:15]     best: 257 frames (4.28 s), 4712 iterations, 139 s of search
+[22:12:16]   room 13 '8b' -> 9
+[22:12:16]     previous best still works here: 232 frames
+[22:12:46]     ...   30 s, 1340 iterations, 605 cells, closest 40 px, best 202, ends {'died': 362, 'room:8': 38}
+[22:13:12]     cleared in 191 frames (iteration 2573)
+[22:13:16]     ...   60 s, 2737 iterations, 809 cells, closest 0 px, best 179, ends {'died': 674, 'room:8': 48, 'ok': 10}
+[22:13:36]     best: 160 frames (2.67 s), 3737 iterations, 80 s of search
+[22:13:36]   room 14 '9' -> 9b
+[22:13:49]     cleared in 336 frames (iteration 534)
+[22:13:49]     cleared in 327 frames (iteration 544)
+[22:14:06]     ...   30 s, 1080 iterations, 528 cells, closest 0 px, best 256, ends {'died': 461, 'ok': 10}
+[22:14:36]     ...   60 s, 2218 iterations, 545 cells, closest 0 px, best 200, ends {'died': 574, 'ok': 23}
+[22:15:06]     ...   90 s, 3393 iterations, 560 cells, closest 0 px, best 179, ends {'died': 701, 'ok': 35}
+[22:15:09]     best: 161 frames (2.68 s), 3542 iterations, 93 s of search
+[22:15:09]   room 15 '9b' -> 10a
+[22:15:13]     cleared in 490 frames (iteration 129)
+[22:15:39]     ...   30 s, 726 iterations, 627 cells, closest 8 px, best 386, ends {'died': 239, 'room:9': 4, 'ok': 4, 'room:9c': 5}
+[22:16:09]     ...   60 s, 1467 iterations, 723 cells, closest 8 px, best 323, ends {'died': 321, 'room:9': 6, 'ok': 9, 'room:9c': 6}
+[22:16:33]     best: 281 frames (4.68 s), 2133 iterations, 84 s of search
+[22:16:33]   room 16 '10a' -> 11
+[22:17:03]     ...   30 s, 1487 iterations, 591 cells, closest 360 px, best None, ends {'died': 1251, 'room:9b': 50}
+[22:18:18]     ...  105 s, 2229 iterations, 836 cells, closest 168 px, best None, ends {'died': 1910, 'room:9b': 58}
+[22:18:48]     ...  135 s, 3022 iterations, 931 cells, closest 128 px, best None, ends {'died': 2615, 'room:9b': 67}
+[22:18:51]     cleared in 819 frames (iteration 3114)
+[22:18:52]     cleared in 745 frames (iteration 3124)
+[22:19:18]     ...  165 s, 3695 iterations, 1011 cells, closest 0 px, best 449, ends {'died': 2769, 'room:9b': 68, 'ok': 19}
+[22:19:48]     ...  195 s, 4448 iterations, 1018 cells, closest 0 px, best 418, ends {'died': 2863, 'room:9b': 68, 'ok': 36}
+[22:20:11]     best: 399 frames (6.65 s), 5091 iterations, 218 s of search
+[22:20:11]   room 17 '11' -> 12
+[22:20:25]     cleared in 696 frames (iteration 485)
+[22:20:25]     cleared in 678 frames (iteration 488)
+[22:20:25]     cleared in 675 frames (iteration 494)
+[22:20:41]     ...   30 s, 809 iterations, 595 cells, closest 0 px, best 583, ends {'died': 297, 'ok': 15}
+[22:21:11]     ...   60 s, 1466 iterations, 644 cells, closest 0 px, best 523, ends {'died': 326, 'ok': 34}
+[22:21:41]     ...   90 s, 2133 iterations, 663 cells, closest 0 px, best 502, ends {'died': 365, 'ok': 41}
+[22:21:45]     best: 500 frames (8.33 s), 2208 iterations, 94 s of search
+[22:21:45]   room 18 '12' -> 12a
+[22:22:15]     ...   30 s, 1560 iterations, 484 cells, closest 128 px, best None, ends {'died': 1364}
+[22:22:45]     ...   60 s, 2687 iterations, 919 cells, closest 128 px, best None, ends {'died': 2295, 'room:12z': 22}
+[22:23:15]     ...   90 s, 3637 iterations, 1037 cells, closest 112 px, best None, ends {'died': 3033, 'room:12z': 61}
+[22:23:45]     ...  120 s, 4564 iterations, 1091 cells, closest 112 px, best None, ends {'died': 3766, 'room:12z': 95}
+[22:24:15]     ...  150 s, 5533 iterations, 1120 cells, closest 112 px, best None, ends {'died': 4543, 'room:12z': 126}
+[22:24:45]     ...  180 s, 6553 iterations, 1131 cells, closest 112 px, best None, ends {'died': 5344, 'room:12z': 170}
+[22:25:11]     cleared in 576 frames (iteration 7454)
+[22:25:12]     cleared in 550 frames (iteration 7486)
+[22:25:15]     ...  210 s, 7561 iterations, 1239 cells, closest 0 px, best 479, ends {'died': 6080, 'room:12z': 193, 'ok': 10}
+[22:25:45]     ...  240 s, 8341 iterations, 1274 cells, closest 0 px, best 448, ends {'died': 6153, 'room:12z': 195, 'ok': 25}
+[22:26:15]     ...  270 s, 9147 iterations, 1285 cells, closest 0 px, best 438, ends {'died': 6242, 'room:12z': 200, 'ok': 46}
+[22:26:45]     ...  300 s, 10000 iterations, 1293 cells, closest 0 px, best 430, ends {'died': 6343, 'room:12z': 202, 'ok': 61}
+[22:26:54]     best: 429 frames (7.15 s), 10236 iterations, 309 s of search
+[22:26:54]   room 19 '12a' -> end
+[22:27:24]     ...   30 s, 1718 iterations, 913 cells, closest 160 px, best None, ends {'room:12': 218, 'died': 1362}
+[22:27:54]     ...   60 s, 3174 iterations, 1152 cells, closest 144 px, best None, ends {'room:12': 344, 'died': 2568}
+[22:28:24]     ...   90 s, 4533 iterations, 1293 cells, closest 104 px, best None, ends {'room:12': 437, 'died': 3691}
+[22:28:54]     ...  120 s, 5755 iterations, 1459 cells, closest 104 px, best None, ends {'room:12': 524, 'died': 4708}
+[22:29:24]     ...  150 s, 6934 iterations, 1551 cells, closest 104 px, best None, ends {'room:12': 595, 'died': 5688}
+[22:29:54]     ...  180 s, 8089 iterations, 1688 cells, closest 104 px, best None, ends {'room:12': 666, 'died': 6617}
+[22:30:09]     cleared in 630 frames (iteration 8639)
+[22:30:10]     cleared in 603 frames (iteration 8649)
+[22:30:22]     cleared in 519 frames (iteration 8907)
+[22:30:24]     cleared in 509 frames (iteration 8947)
+[22:30:24]     ...  210 s, 8950 iterations, 2030 cells, closest 0 px, best 506, ends {'room:12': 690, 'died': 7087, 'ok': 4}
+[22:30:54]     ...  240 s, 9731 iterations, 2072 cells, closest 0 px, best 423, ends {'room:12': 693, 'died': 7162, 'ok': 15}
+[22:31:24]     ...  270 s, 10540 iterations, 2104 cells, closest 0 px, best 397, ends {'room:12': 697, 'died': 7247, 'ok': 25}
+[22:31:47]     best: 352 frames (5.87 s), 11234 iterations, 294 s of search
+[22:31:47]   room 20 'end' -> chapter end
+[22:31:50]     cleared in 217 frames (iteration 82)
+[22:31:50]     cleared in 197 frames (iteration 98)
+[22:31:50]     cleared in 152 frames (iteration 99)
+[22:32:17]     ...   30 s, 2452 iterations, 320 cells, closest 0 px, best 69, ends {'ok': 6}
+[22:32:47]     ...   60 s, 5492 iterations, 349 cells, closest 0 px, best 69, ends {'ok': 14}
+[22:33:10]     best: 69 frames (1.15 s), 7569 iterations, 82 s of search
+[22:33:11] pass 3: 6125 frames, replay from a fresh load: chapter completed, chapter timer 98.26 s, deaths 0
+[22:33:11] NEW BEST: 6125 frames, chapter timer 98.26 s -> best.json, best.tas
+[22:35:46] filmed best.mp4
+[22:35:46] === pass 4 (seed 4, fixed route) ===
+[22:35:47]   room 1 '1' -> 2
+[22:35:47]     previous best still works here: 123 frames
+[22:36:17]     ...   30 s, 1859 iterations, 413 cells, closest 72 px, best 113, ends {'died': 159}
+[22:36:47]     ...   60 s, 3239 iterations, 460 cells, closest 64 px, best 113, ends {'died': 244}
+[22:37:17]     ...   90 s, 5538 iterations, 500 cells, closest 64 px, best 112, ends {'died': 394}
+[22:37:27]     best: 111 frames (1.85 s), 6310 iterations, 100 s of search
+[22:37:27]   room 2 '2' -> 3
+[22:37:31]     cleared in 543 frames (iteration 194)
+[22:37:35]     cleared in 464 frames (iteration 300)
+[22:37:57]     ...   30 s, 1095 iterations, 660 cells, closest 0 px, best 282, ends {'died': 134, 'ok': 7}
+[22:38:27]     ...   60 s, 2324 iterations, 713 cells, closest 0 px, best 239, ends {'died': 199, 'ok': 9}
+[22:38:57]     ...   90 s, 3664 iterations, 746 cells, closest 0 px, best 236, ends {'died': 295, 'ok': 9}
+[22:39:11]     best: 235 frames (3.92 s), 4267 iterations, 105 s of search
+[22:39:11]   room 3 '3' -> 4
+[22:39:28]     cleared in 424 frames (iteration 642)
+[22:39:31]     cleared in 393 frames (iteration 728)
+[22:39:31]     cleared in 389 frames (iteration 734)
+[22:39:31]     cleared in 386 frames (iteration 741)
+[22:39:41]     ...   30 s, 1069 iterations, 829 cells, closest 0 px, best 338, ends {'died': 526, 'ok': 13}
+[22:40:11]     ...   60 s, 2142 iterations, 869 cells, closest 0 px, best 298, ends {'died': 627, 'ok': 29}
+[22:40:42]     ...   90 s, 3285 iterations, 896 cells, closest 0 px, best 295, ends {'died': 754, 'ok': 36}
+[22:41:03]     cleared in 282 frames (iteration 4112)
+[22:41:08]     best: 278 frames (4.63 s), 4333 iterations, 117 s of search
+[22:41:08]   room 4 '4' -> 3b
+[22:41:12]     cleared in 425 frames (iteration 145)
+[22:41:12]     cleared in 357 frames (iteration 152)
+[22:41:12]     cleared in 327 frames (iteration 155)
+[22:41:38]     ...   30 s, 1185 iterations, 568 cells, closest 0 px, best 267, ends {'died': 183, 'ok': 14}
+[22:42:05]     cleared in 216 frames (iteration 2345)
+[22:42:08]     ...   60 s, 2512 iterations, 667 cells, closest 0 px, best 205, ends {'died': 312, 'ok': 20}
+[22:42:38]     ...   90 s, 4088 iterations, 747 cells, closest 0 px, best 192, ends {'died': 460, 'ok': 36}
+[22:42:52]     best: 184 frames (3.07 s), 4808 iterations, 104 s of search
+[22:42:52]   room 5 '3b' -> 5
+[22:42:52]     previous best still works here: 319 frames
+[22:43:22]     ...   30 s, 1177 iterations, 569 cells, closest 80 px, best 242, ends {'died': 37}
+[22:43:52]     ...   60 s, 2440 iterations, 741 cells, closest 24 px, best 239, ends {'died': 100}
+[22:44:22]     ...   90 s, 3723 iterations, 811 cells, closest 16 px, best 229, ends {'died': 202}
+[22:44:32]     best: 210 frames (3.50 s), 4183 iterations, 100 s of search
+[22:44:32]   room 6 '5' -> 6
+[22:44:49]     cleared in 540 frames (iteration 465)
+[22:44:49]     cleared in 534 frames (iteration 472)
+[22:44:58]     cleared in 446 frames (iteration 688)
+[22:44:59]     cleared in 428 frames (iteration 720)
+[22:45:02]     ...   30 s, 806 iterations, 1026 cells, closest 0 px, best 398, ends {'died': 348, 'room:5z': 16, 'ok': 14}
+[22:45:32]     ...   60 s, 1774 iterations, 1070 cells, closest 0 px, best 283, ends {'died': 433, 'room:5z': 16, 'ok': 30}
+[22:46:02]     ...   90 s, 2895 iterations, 1093 cells, closest 0 px, best 264, ends {'died': 492, 'room:5z': 21, 'ok': 42}
+[22:46:29]     best: 242 frames (4.03 s), 3893 iterations, 116 s of search
+[22:46:29]   room 7 '6' -> 6a
+[22:46:29]     previous best still works here: 384 frames
+[22:46:59]     ...   30 s, 955 iterations, 314 cells, closest 200 px, best 380, ends {'died': 48, 'room:6z': 34}
+[22:47:29]     ...   60 s, 1910 iterations, 490 cells, closest 120 px, best 375, ends {'died': 158, 'room:6z': 63}
+[22:47:59]     ...   90 s, 2897 iterations, 584 cells, closest 104 px, best 375, ends {'died': 267, 'room:6z': 78}
+[22:48:09]     best: 374 frames (6.23 s), 3213 iterations, 100 s of search
+[22:48:09]   room 8 '6a' -> 6b
+[22:48:37]     cleared in 729 frames (iteration 991)
+[22:48:39]     ...   30 s, 1024 iterations, 784 cells, closest 8 px, best 690, ends {'died': 828, 'room:6': 76, 'ok': 1}
+[22:48:44]     cleared in 632 frames (iteration 1117)
+[22:49:09]     ...   60 s, 1611 iterations, 895 cells, closest 8 px, best 536, ends {'died': 858, 'room:6': 78, 'ok': 8}
+[22:49:39]     ...   90 s, 2314 iterations, 921 cells, closest 8 px, best 417, ends {'died': 914, 'room:6': 85, 'ok': 21}
+[22:50:09]     ...  120 s, 3089 iterations, 922 cells, closest 8 px, best 346, ends {'died': 952, 'room:6': 92, 'ok': 29}
+[22:50:17]     best: 334 frames (5.57 s), 3314 iterations, 128 s of search
+[22:50:17]   room 9 '6b' -> 6c
+[22:50:20]     cleared in 692 frames (iteration 162)
+[22:50:22]     cleared in 671 frames (iteration 183)
+[22:50:47]     ...   30 s, 804 iterations, 729 cells, closest 0 px, best 383, ends {'room:6a': 35, 'died': 136, 'ok': 27}
+[22:50:56]     cleared in 380 frames (iteration 987)
+[22:51:17]     ...   60 s, 1675 iterations, 825 cells, closest 0 px, best 296, ends {'room:6a': 41, 'died': 198, 'ok': 49}
+[22:51:47]     ...   90 s, 2753 iterations, 918 cells, closest 0 px, best 262, ends {'room:6a': 46, 'died': 308, 'ok': 86}
+[22:52:00]     best: 256 frames (4.27 s), 3250 iterations, 103 s of search
+[22:52:01]   room 10 '6c' -> 7
+[22:52:01]     previous best still works here: 284 frames
+[22:52:31]     ...   30 s, 1365 iterations, 639 cells, closest 72 px, best 255, ends {'room:6b': 70, 'died': 260, 'room:7z': 1}
+[22:53:01]     ...   60 s, 2727 iterations, 810 cells, closest 24 px, best 238, ends {'room:6b': 93, 'died': 458, 'room:7z': 3}
+[22:53:31]     ...   90 s, 4089 iterations, 884 cells, closest 16 px, best 234, ends {'room:6b': 118, 'died': 627, 'room:7z': 3}
+[22:53:41]     best: 234 frames (3.90 s), 4573 iterations, 100 s of search
+[22:53:41]   room 11 '7' -> 8
+[22:53:44]     cleared in 288 frames (iteration 150)
+[22:53:44]     cleared in 278 frames (iteration 162)
+[22:54:11]     ...   30 s, 1367 iterations, 585 cells, closest 0 px, best 210, ends {'died': 254, 'ok': 49}
+[22:54:41]     ...   60 s, 2890 iterations, 638 cells, closest 0 px, best 195, ends {'died': 451, 'ok': 76}
+[22:55:11]     ...   90 s, 4450 iterations, 697 cells, closest 0 px, best 189, ends {'died': 711, 'ok': 96}
+[22:55:24]     best: 189 frames (3.15 s), 5131 iterations, 103 s of search
+[22:55:24]   room 12 '8' -> 8b
+[22:55:24]     previous best still works here: 257 frames
+[22:55:54]     ...   30 s, 1297 iterations, 426 cells, closest 176 px, best 251, ends {'died': 406, 'room:7': 3}
+[22:56:24]     ...   60 s, 2626 iterations, 665 cells, closest 56 px, best 235, ends {'died': 864, 'room:7': 3}
+[22:56:27]     cleared in 225 frames (iteration 2734)
+[22:56:31]     cleared in 185 frames (iteration 2954)
+[22:56:54]     ...   90 s, 4162 iterations, 751 cells, closest 0 px, best 164, ends {'died': 1108, 'room:7': 4, 'ok': 24}
+[22:57:04]     best: 146 frames (2.43 s), 4679 iterations, 100 s of search
+[22:57:04]   room 13 '8b' -> 9
+[22:57:06]     cleared in 410 frames (iteration 95)
+[22:57:34]     ...   30 s, 813 iterations, 477 cells, closest 0 px, best 360, ends {'died': 196, 'room:8': 17, 'ok': 17}
+[22:58:04]     ...   60 s, 1800 iterations, 771 cells, closest 0 px, best 322, ends {'died': 406, 'room:8': 26, 'ok': 28}
+[22:58:34]     ...   90 s, 2783 iterations, 867 cells, closest 0 px, best 311, ends {'died': 625, 'room:8': 34, 'ok': 40}
+[22:58:46]     best: 310 frames (5.17 s), 3214 iterations, 102 s of search
+[22:58:46]   room 14 '9' -> 9b
+[22:58:59]     cleared in 474 frames (iteration 571)
+[22:59:16]     ...   30 s, 1239 iterations, 538 cells, closest 0 px, best 214, ends {'died': 476, 'ok': 15}
+[22:59:46]     ...   60 s, 2623 iterations, 551 cells, closest 0 px, best 206, ends {'died': 648, 'ok': 36}
+[23:00:16]     ...   90 s, 4035 iterations, 568 cells, closest 0 px, best 186, ends {'died': 831, 'ok': 59}
+[23:00:39]     best: 186 frames (3.10 s), 5120 iterations, 113 s of search
+[23:00:39]   room 15 '9b' -> 10a
+[23:00:48]     cleared in 435 frames (iteration 301)
+[23:01:09]     ...   30 s, 1000 iterations, 702 cells, closest 0 px, best 297, ends {'room:9': 18, 'died': 311, 'room:10': 2, 'ok': 13}
+[23:01:39]     ...   60 s, 2037 iterations, 730 cells, closest 0 px, best 271, ends {'room:9': 25, 'died': 368, 'room:10': 2, 'ok': 27}
+[23:02:09]     ...   90 s, 2902 iterations, 751 cells, closest 0 px, best 264, ends {'room:9': 31, 'died': 444, 'room:10': 2, 'ok': 35}
+[23:02:28]     best: 254 frames (4.23 s), 3560 iterations, 109 s of search
+[23:02:28]   room 16 '10a' -> 11
+[23:02:51]     cleared in 839 frames (iteration 1044)
+[23:02:51]     cleared in 750 frames (iteration 1045)
+[23:02:51]     cleared in 720 frames (iteration 1052)
+[23:02:54]     cleared in 625 frames (iteration 1108)
+[23:02:57]     cleared in 612 frames (iteration 1163)
+[23:02:58]     ...   30 s, 1173 iterations, 782 cells, closest 0 px, best 611, ends {'died': 893, 'room:9b': 48, 'ok': 19}
+[23:03:02]     cleared in 534 frames (iteration 1257)
+[23:03:28]     ...   60 s, 1815 iterations, 825 cells, closest 0 px, best 462, ends {'died': 942, 'room:9b': 48, 'ok': 50}
+[23:03:58]     ...   90 s, 2575 iterations, 860 cells, closest 0 px, best 420, ends {'died': 1038, 'room:9b': 49, 'ok': 80}
+[23:04:28]     ...  120 s, 3340 iterations, 883 cells, closest 0 px, best 407, ends {'died': 1108, 'room:9b': 49, 'ok': 110}
+[23:04:31]     best: 407 frames (6.78 s), 3416 iterations, 123 s of search
+[23:04:31]   room 17 '11' -> 12
+[23:04:39]     cleared in 848 frames (iteration 205)
+[23:04:44]     cleared in 796 frames (iteration 277)
+[23:04:51]     cleared in 758 frames (iteration 384)
+[23:04:53]     cleared in 740 frames (iteration 412)
+[23:05:01]     ...   30 s, 529 iterations, 541 cells, closest 0 px, best 718, ends {'died': 112, 'ok': 19}
+[23:05:06]     cleared in 693 frames (iteration 616)
+[23:05:07]     cleared in 672 frames (iteration 622)
+[23:05:31]     ...   60 s, 1072 iterations, 577 cells, closest 0 px, best 566, ends {'died': 140, 'ok': 35}
+[23:06:01]     ...   90 s, 1681 iterations, 583 cells, closest 0 px, best 427, ends {'died': 154, 'ok': 52}
+[23:06:19]     best: 397 frames (6.62 s), 1955 iterations, 108 s of search
+[23:06:19]   room 18 '12' -> 12a
+[23:06:19]     previous best still works here: 429 frames
+[23:06:49]     ...   30 s, 487 iterations, 183 cells, closest 280 px, best 429, ends {'died': 161}
+[23:07:19]     ...   60 s, 989 iterations, 242 cells, closest 232 px, best 426, ends {'died': 330}
+[23:07:49]     ...   90 s, 1821 iterations, 339 cells, closest 176 px, best 418, ends {'died': 626}
+[23:07:59]     best: 417 frames (6.95 s), 2205 iterations, 100 s of search
+[23:07:59]   room 19 '12a' -> end
+[23:08:29]     ...   30 s, 1425 iterations, 898 cells, closest 136 px, best None, ends {'room:12': 138, 'died': 1147}
+[23:08:59]     ...   60 s, 2893 iterations, 1041 cells, closest 128 px, best None, ends {'room:12': 270, 'died': 2360}
+[23:09:29]     ...   90 s, 4390 iterations, 1138 cells, closest 128 px, best None, ends {'room:12': 402, 'died': 3612}
+[23:09:59]     ...  120 s, 5798 iterations, 1231 cells, closest 104 px, best None, ends {'room:12': 528, 'died': 4763}
+[23:10:29]     ...  150 s, 7157 iterations, 1299 cells, closest 104 px, best None, ends {'room:12': 626, 'died': 5871}
+[23:10:59]     ...  180 s, 8507 iterations, 1327 cells, closest 104 px, best None, ends {'room:12': 737, 'died': 6985}
+[23:11:29]     ...  210 s, 10004 iterations, 1348 cells, closest 104 px, best None, ends {'room:12': 837, 'died': 8225}
+[23:11:59]     ...  240 s, 11558 iterations, 1355 cells, closest 104 px, best None, ends {'room:12': 955, 'died': 9527}
+[23:12:29]     ...  270 s, 13102 iterations, 1357 cells, closest 104 px, best None, ends {'room:12': 1059, 'died': 10812}
+[23:12:59]     ...  300 s, 14645 iterations, 1364 cells, closest 104 px, best None, ends {'room:12': 1166, 'died': 12100}
+[23:13:29]     ...  330 s, 16246 iterations, 1372 cells, closest 104 px, best None, ends {'room:12': 1275, 'died': 13464}
+[23:13:59]     ...  360 s, 17834 iterations, 1401 cells, closest 104 px, best None, ends {'room:12': 1390, 'died': 14783}
+[23:14:29]     ...  390 s, 19396 iterations, 1469 cells, closest 104 px, best None, ends {'room:12': 1480, 'died': 16096}
+[23:14:37]     cleared in 796 frames (iteration 19680)
+[23:14:39]     cleared in 732 frames (iteration 19706)
+[23:14:41]     cleared in 672 frames (iteration 19751)
+[23:14:41]     cleared in 669 frames (iteration 19754)
+[23:14:42]     cleared in 660 frames (iteration 19763)
+[23:14:42]     cleared in 584 frames (iteration 19770)
+[23:14:59]     ...  420 s, 20158 iterations, 1981 cells, closest 0 px, best 508, ends {'room:12': 1493, 'died': 16320, 'ok': 18}
+[23:15:30]     ...  450 s, 20914 iterations, 2033 cells, closest 0 px, best 445, ends {'room:12': 1495, 'died': 16383, 'ok': 29}
+[23:15:59]     ...  480 s, 21690 iterations, 2082 cells, closest 0 px, best 417, ends {'room:12': 1500, 'died': 16470, 'ok': 33}
+[23:16:29]     cleared in 380 frames (iteration 22462)
+[23:16:30]     ...  510 s, 22489 iterations, 2132 cells, closest 0 px, best 377, ends {'room:12': 1503, 'died': 16569, 'ok': 47}
+[23:17:00]     ...  540 s, 23450 iterations, 2202 cells, closest 0 px, best 343, ends {'room:12': 1505, 'died': 16658, 'ok': 64}
+[23:17:30]     ...  570 s, 24441 iterations, 2237 cells, closest 0 px, best 339, ends {'room:12': 1506, 'died': 16739, 'ok': 78}
+[23:17:56]     best: 324 frames (5.40 s), 25355 iterations, 597 s of search
+[23:17:56]   room 20 'end' -> chapter end
+[23:17:56]     cleared in 358 frames (iteration 20)
+[23:18:26]     ...   30 s, 3065 iterations, 336 cells, closest 0 px, best 66, ends {'ok': 11}
+[23:18:56]     ...   60 s, 6457 iterations, 357 cells, closest 0 px, best 66, ends {'ok': 16}
+[23:19:26]     ...   90 s, 9458 iterations, 374 cells, closest 0 px, best 66, ends {'ok': 23}
+[23:19:36]     best: 66 frames (1.10 s), 10604 iterations, 100 s of search
+[23:19:37] pass 4: 5883 frames, replay from a fresh load: chapter completed, chapter timer 94.401 s, deaths 0
+[23:19:37] NEW BEST: 5883 frames, chapter timer 94.401 s -> best.json, best.tas
+[23:22:10] filmed best.mp4
+[23:22:10] === pass 5 (seed 5, fixed route) ===
+[23:22:10]   room 1 '1' -> 2
+[23:22:10]     previous best still works here: 111 frames
+[23:22:40]     ...   30 s, 1977 iterations, 362 cells, closest 88 px, best 111, ends {'died': 221}
+[23:23:10]     ...   60 s, 4120 iterations, 441 cells, closest 72 px, best 111, ends {'died': 383}
+[23:23:40]     ...   90 s, 6173 iterations, 473 cells, closest 72 px, best 111, ends {'died': 502}
+[23:24:10]     best: 111 frames (1.85 s), 7862 iterations, 120 s of search
+[23:24:10]   room 2 '2' -> 3
+[23:24:10]     previous best still works here: 235 frames
+[23:24:40]     ...   30 s, 1214 iterations, 475 cells, closest 152 px, best 217, ends {'died': 121}
+[23:25:10]     ...   60 s, 2476 iterations, 589 cells, closest 112 px, best 192, ends {'died': 251}
+[23:25:40]     ...   90 s, 3748 iterations, 651 cells, closest 104 px, best 186, ends {'died': 354}
+[23:26:10]     best: 182 frames (3.03 s), 5129 iterations, 120 s of search
+[23:26:10]   room 3 '3' -> 4
+[23:26:23]     cleared in 459 frames (iteration 436)
+[23:26:26]     cleared in 391 frames (iteration 509)
+[23:26:40]     ...   30 s, 931 iterations, 821 cells, closest 0 px, best 306, ends {'died': 380, 'ok': 5}
+[23:27:10]     ...   60 s, 2123 iterations, 883 cells, closest 0 px, best 249, ends {'died': 494, 'ok': 10}
+[23:27:40]     ...   90 s, 3416 iterations, 913 cells, closest 0 px, best 239, ends {'died': 590, 'ok': 15}
+[23:28:10]     ...  120 s, 4574 iterations, 955 cells, closest 0 px, best 238, ends {'died': 691, 'ok': 18}
+[23:28:23]     best: 236 frames (3.93 s), 5036 iterations, 133 s of search
+[23:28:23]   room 4 '4' -> 3b
+[23:28:23]     previous best still works here: 184 frames
+[23:28:53]     ...   30 s, 1751 iterations, 506 cells, closest 56 px, best 148, ends {'died': 524}
+[23:29:23]     ...   60 s, 3707 iterations, 661 cells, closest 32 px, best 146, ends {'died': 897}
+[23:29:53]     ...   90 s, 5609 iterations, 742 cells, closest 16 px, best 146, ends {'died': 1211}
+[23:30:23]     best: 144 frames (2.40 s), 7430 iterations, 120 s of search
+[23:30:23]   room 5 '3b' -> 5
+[23:30:25]     cleared in 496 frames (iteration 44)
+[23:30:28]     cleared in 441 frames (iteration 116)
+[23:30:53]     ...   30 s, 872 iterations, 475 cells, closest 0 px, best 263, ends {'died': 31, 'ok': 20}
+[23:31:23]     ...   60 s, 1850 iterations, 571 cells, closest 0 px, best 207, ends {'died': 43, 'ok': 38}
+[23:31:53]     ...   90 s, 2975 iterations, 589 cells, closest 0 px, best 174, ends {'died': 49, 'ok': 53}
+[23:32:23]     ...  120 s, 4143 iterations, 598 cells, closest 0 px, best 149, ends {'died': 58, 'ok': 66}
+[23:32:25]     best: 149 frames (2.48 s), 4203 iterations, 121 s of search
+[23:32:25]   room 6 '5' -> 6
+[23:32:25]     previous best still works here: 242 frames
+[23:32:55]     ...   30 s, 1247 iterations, 653 cells, closest 152 px, best 240, ends {'room:5z': 31, 'died': 263}
+[23:33:25]     ...   60 s, 2474 iterations, 945 cells, closest 136 px, best 240, ends {'room:5z': 50, 'died': 521}
+[23:33:55]     ...   90 s, 3753 iterations, 1215 cells, closest 16 px, best 230, ends {'room:5z': 69, 'died': 726}
+[23:34:25]     best: 228 frames (3.80 s), 4926 iterations, 120 s of search
+[23:34:25]   room 7 '6' -> 6a
+[23:34:34]     cleared in 577 frames (iteration 262)
+[23:34:34]     cleared in 576 frames (iteration 265)
+[23:34:39]     cleared in 523 frames (iteration 364)
+[23:34:55]     ...   30 s, 733 iterations, 590 cells, closest 0 px, best 419, ends {'room:6z': 28, 'died': 86, 'ok': 14}
+[23:35:25]     ...   60 s, 1512 iterations, 601 cells, closest 0 px, best 344, ends {'room:6z': 33, 'died': 99, 'ok': 26}
+[23:35:55]     ...   90 s, 2332 iterations, 607 cells, closest 0 px, best 324, ends {'room:6z': 41, 'died': 119, 'ok': 39}
+[23:36:25]     ...  120 s, 3198 iterations, 616 cells, closest 0 px, best 306, ends {'room:6z': 50, 'died': 139, 'ok': 52}
+[23:36:34]     best: 301 frames (5.02 s), 3469 iterations, 129 s of search
+[23:36:34]   room 8 '6a' -> 6b
+[23:36:34]     previous best still works here: 334 frames
+[23:37:04]     ...   30 s, 1332 iterations, 552 cells, closest 192 px, best 302, ends {'room:6': 81, 'died': 391}
+[23:37:34]     ...   60 s, 2634 iterations, 699 cells, closest 192 px, best 279, ends {'room:6': 105, 'died': 820}
+[23:38:04]     ...   90 s, 3924 iterations, 954 cells, closest 96 px, best 273, ends {'room:6': 124, 'died': 1129}
+[23:38:34]     best: 251 frames (4.18 s), 5190 iterations, 120 s of search
+[23:38:34]   room 9 '6b' -> 6c
+[23:38:38]     cleared in 541 frames (iteration 134)
+[23:38:38]     cleared in 537 frames (iteration 140)
+[23:38:38]     cleared in 535 frames (iteration 143)
+[23:38:44]     cleared in 416 frames (iteration 262)
+[23:39:04]     ...   30 s, 859 iterations, 688 cells, closest 0 px, best 306, ends {'died': 135, 'room:6a': 25, 'ok': 25}
+[23:39:34]     ...   60 s, 1782 iterations, 767 cells, closest 0 px, best 267, ends {'died': 194, 'room:6a': 30, 'ok': 54}
+[23:40:04]     ...   90 s, 2788 iterations, 845 cells, closest 0 px, best 263, ends {'died': 292, 'room:6a': 39, 'ok': 76}
+[23:40:34]     ...  120 s, 3832 iterations, 899 cells, closest 0 px, best 263, ends {'died': 389, 'room:6a': 49, 'ok': 100}
+[23:40:38]     best: 263 frames (4.38 s), 3950 iterations, 124 s of search
+[23:40:38]   room 10 '6c' -> 7
+[23:40:44]     cleared in 425 frames (iteration 272)
+[23:41:08]     ...   30 s, 1011 iterations, 678 cells, closest 0 px, best 320, ends {'room:6b': 54, 'died': 275, 'ok': 10}
+[23:41:38]     ...   60 s, 2052 iterations, 720 cells, closest 0 px, best 290, ends {'room:6b': 66, 'died': 391, 'ok': 19}
+[23:42:08]     ...   90 s, 3287 iterations, 749 cells, closest 0 px, best 288, ends {'room:6b': 88, 'died': 542, 'ok': 28}
+[23:42:33]     cleared in 274 frames (iteration 4322)
+[23:42:38]     ...  120 s, 4542 iterations, 828 cells, closest 0 px, best 252, ends {'room:6b': 102, 'died': 703, 'ok': 42}
+[23:42:44]     best: 236 frames (3.93 s), 4856 iterations, 127 s of search
+[23:42:44]   room 11 '7' -> 8
+[23:42:54]     cleared in 391 frames (iteration 429)
+[23:43:02]     cleared in 261 frames (iteration 714)
+[23:43:14]     ...   30 s, 1279 iterations, 692 cells, closest 0 px, best 223, ends {'died': 399, 'ok': 35}
+[23:43:44]     ...   60 s, 2828 iterations, 731 cells, closest 0 px, best 174, ends {'died': 560, 'ok': 71}
+[23:44:14]     ...   90 s, 4457 iterations, 751 cells, closest 0 px, best 158, ends {'died': 724, 'ok': 115}
+[23:44:44]     ...  120 s, 6245 iterations, 770 cells, closest 0 px, best 144, ends {'died': 877, 'ok': 161}
+[23:44:54]     best: 144 frames (2.40 s), 6851 iterations, 130 s of search
+[23:44:54]   room 12 '8' -> 8b
+[23:45:18]     cleared in 302 frames (iteration 1259)
+[23:45:24]     ...   30 s, 1508 iterations, 716 cells, closest 0 px, best 203, ends {'died': 1133, 'room:7': 3, 'room:7a': 5, 'ok': 5}
+[23:45:54]     ...   60 s, 3081 iterations, 727 cells, closest 0 px, best 164, ends {'died': 1232, 'room:7': 3, 'room:7a': 6, 'ok': 33}
+[23:46:24]     ...   90 s, 4764 iterations, 739 cells, closest 0 px, best 164, ends {'died': 1362, 'room:7': 3, 'room:7a': 6, 'ok': 44, 'room:9z': 3}
+[23:46:54]     ...  120 s, 6446 iterations, 752 cells, closest 0 px, best 156, ends {'died': 1510, 'room:7': 3, 'room:7a': 6, 'ok': 63, 'room:9z': 4}
+[23:47:18]     best: 156 frames (2.60 s), 7813 iterations, 144 s of search
+[23:47:18]   room 13 '8b' -> 9
+[23:47:24]     cleared in 307 frames (iteration 277)
+[23:47:27]     cleared in 238 frames (iteration 447)
+[23:47:29]     cleared in 235 frames (iteration 528)
+[23:47:48]     cleared in 186 frames (iteration 1444)
+[23:47:48]     ...   30 s, 1445 iterations, 737 cells, closest 0 px, best 186, ends {'room:8': 23, 'died': 356, 'ok': 64}
+[23:47:49]     cleared in 184 frames (iteration 1452)
+[23:48:18]     ...   60 s, 3096 iterations, 835 cells, closest 0 px, best 159, ends {'room:8': 29, 'died': 539, 'ok': 125}
+[23:48:48]     ...   90 s, 4720 iterations, 915 cells, closest 0 px, best 158, ends {'room:8': 34, 'died': 744, 'ok': 177}
+[23:49:18]     ...  120 s, 6300 iterations, 962 cells, closest 0 px, best 157, ends {'room:8': 37, 'died': 995, 'ok': 215}
+[23:49:24]     best: 157 frames (2.62 s), 6581 iterations, 125 s of search
+[23:49:24]   room 14 '9' -> 9b
+[23:49:27]     cleared in 225 frames (iteration 150)
+[23:49:27]     cleared in 222 frames (iteration 154)
+[23:49:31]     cleared in 204 frames (iteration 358)
+[23:49:31]     cleared in 203 frames (iteration 368)
+[23:49:54]     ...   30 s, 1520 iterations, 421 cells, closest 0 px, best 165, ends {'died': 162, 'ok': 92}
+[23:50:24]     ...   60 s, 3143 iterations, 448 cells, closest 0 px, best 157, ends {'died': 269, 'ok': 161}
+[23:50:54]     ...   90 s, 4878 iterations, 507 cells, closest 0 px, best 155, ends {'died': 430, 'ok': 230}
+[23:51:24]     ...  120 s, 6570 iterations, 536 cells, closest 0 px, best 151, ends {'died': 593, 'ok': 292}
+[23:51:27]     best: 151 frames (2.52 s), 6749 iterations, 123 s of search
+[23:51:27]   room 15 '9b' -> 10a
+[23:51:57]     ...   30 s, 1451 iterations, 838 cells, closest 80 px, best None, ends {'died': 1266, 'room:9': 64}
+[23:52:03]     cleared in 318 frames (iteration 1714)
+[23:52:27]     ...   60 s, 2701 iterations, 1003 cells, closest 0 px, best 201, ends {'died': 1624, 'room:9': 70, 'room:9c': 7, 'ok': 6}
+[23:52:57]     ...   90 s, 4083 iterations, 1021 cells, closest 0 px, best 192, ends {'died': 1787, 'room:9': 76, 'room:9c': 10, 'ok': 12}
+[23:53:27]     ...  120 s, 5542 iterations, 1036 cells, closest 0 px, best 191, ends {'died': 1965, 'room:9': 86, 'room:9c': 13, 'ok': 18}
+[23:53:57]     ...  150 s, 6993 iterations, 1051 cells, closest 0 px, best 188, ends {'died': 2157, 'room:9': 97, 'room:9c': 18, 'ok': 22}
+[23:54:03]     best: 188 frames (3.13 s), 7282 iterations, 157 s of search
+[23:54:03]   room 16 '10a' -> 11
+[23:54:34]     ...   30 s, 1395 iterations, 771 cells, closest 176 px, best None, ends {'died': 1208, 'room:9b': 52}
+[23:54:45]     cleared in 604 frames (iteration 1755)
+[23:54:46]     cleared in 597 frames (iteration 1777)
+[23:54:53]     cleared in 508 frames (iteration 1941)
+[23:55:04]     ...   60 s, 2226 iterations, 924 cells, closest 0 px, best 449, ends {'died': 1573, 'room:9b': 57, 'ok': 13}
+[23:55:34]     ...   90 s, 3021 iterations, 928 cells, closest 0 px, best 397, ends {'died': 1653, 'room:9b': 58, 'ok': 29}
