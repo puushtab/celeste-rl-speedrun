@@ -20,12 +20,15 @@ def raw_to_mp4(raw_path, out_path, scale=4, fps=60):
     import imageio
     with open(raw_path, "rb") as f:
         w, h = (int(v) for v in np.frombuffer(f.read(8), dtype=np.int32))
-        n = 0
+        n, prev = 0, None
         with imageio.get_writer(out_path, fps=fps, codec="libx264", quality=8, macro_block_size=1) as wr:
             while True:
                 buf = f.read(w * h * 3)
                 if len(buf) < w * h * 3:
                     break
+                if buf == prev:   # the window redrew without a new game frame
+                    continue
+                prev = buf
                 img = np.frombuffer(buf, dtype=np.uint8).reshape(h, w, 3)
                 wr.append_data(img.repeat(scale, 0).repeat(scale, 1))
                 n += 1

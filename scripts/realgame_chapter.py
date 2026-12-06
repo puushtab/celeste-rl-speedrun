@@ -338,6 +338,8 @@ def main():
     ap.add_argument("--max_noclear", type=float, default=900, help="seconds to try one exit before giving up")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--no_video", action="store_true")
+    ap.add_argument("--route", default=None, help="comma-separated room names to follow, e.g. 1,2,3,4,3b,...,end")
+    ap.add_argument("--seed_from", default=None, help="run.json or partial.json whose per-room inputs seed the search")
     ap.add_argument("--out", default="realgame/runs/chapter1")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
@@ -345,6 +347,7 @@ def main():
     t_end = time.time() + a.hours * 3600
 
     b = Bridge(timeout=300)
+    b.sock.settimeout(None)   # a sleeping PC must pause the search, not kill it
     b.set_draw_every(0)
     b.set_paced(False)
     b.reset(a.area, a.start, full=True)
@@ -355,15 +358,18 @@ def main():
     best_path = os.path.join(a.out, "best.json")
     best = json.load(open(best_path)) if os.path.exists(best_path) else None
     fixed_route = [r["room"] for r in best["rooms"]] if best else None
+    if a.route:
+        fixed_route = a.route.split(",")
+    seed = best or (json.load(open(a.seed_from)) if a.seed_from else None)
     p = 1
-    while os.path.exists(os.path.join(a.out, f"pass{p}", "run.json")):
+    while os.path.exists(os.path.join(a.out, f"pass{p}")):
         p += 1
     while time.time() < t_end:
         rng = np.random.default_rng(a.seed + p)
         scale = min(4.0, 1.0 + 0.5 * (p - 1)) if fixed_route else 1.0
         budget = dict(max_noclear=a.max_noclear, extra_min=40 * scale, extra_max=150 * scale)
         log(f"=== pass {p} (seed {a.seed + p}, {'fixed route' if fixed_route else 'finding the route'}) ===")
-        run = chapter_pass(b, a, rng, rooms, gdist, fixed_route, os.path.join(a.out, f"pass{p}"), budget, best)
+        run = chapter_pass(b, a, rng, rooms, gdist, fixed_route, os.path.join(a.out, f"pass{p}"), budget, best or seed)
         ok, igt, deaths, room = verify(b, a, run)
         run.update(verified=ok, chapter_time=igt, deaths=deaths)
         json.dump(run, open(os.path.join(a.out, f"pass{p}", "run.json"), "w"))
