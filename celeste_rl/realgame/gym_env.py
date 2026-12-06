@@ -66,7 +66,8 @@ class RoomMap:
             self.cost[np.isin(self.kind, list(FREE_KINDS)) & ~self.solid] = 8.0
             for k, extra in PASS_COST.items():
                 self.cost[self.kind == k] = 8.0 + extra
-            # a solid cell the mod could not class (should not happen) stays a wall
+            # an entity solid that is switched off right now (cassette blocks): passable, at a cost
+            self.cost[(self.kind == "E") & ~self.solid] = 8.0 + 16.0
         else:
             self.cost[~self.solid] = 8.0
         self.hazard = np.zeros_like(self.solid)
