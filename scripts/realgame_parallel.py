@@ -729,6 +729,8 @@ def main():
     ap.add_argument("--max_time", type=float, default=240, help="most search time per room after the first exit (first pass)")
     ap.add_argument("--max_scale", type=float, default=4.0,
                     help="the per-room times grow by half their first-pass value at every pass, up to this many times")
+    ap.add_argument("--first_scale", type=float, default=1.0,
+                    help="scale of the per-room times in the first pass of this start (to restart a search at the depth it had reached)")
     ap.add_argument("--lookahead", type=int, default=2,
                     help="prefer exits after which the known inputs of this many next rooms still work (0 = off)")
     ap.add_argument("--break_gain", type=int, default=24,
@@ -758,7 +760,7 @@ def main():
         p += 1
     first = p
     while time.time() < t_end and pool.alive():
-        scale = min(a.max_scale, 1.0 + 0.5 * (p - first))
+        scale = min(a.max_scale, a.first_scale + 0.5 * (p - first))
         budget = dict(min=a.min_time * scale, patience=a.patience * scale, max=a.max_time * scale)
         rc.log(f"=== pass {p} (seed {a.seed + p}, per room: at least {budget['min']:.0f} s, stop after "
                f"{budget['patience']:.0f} s without improvement, at most {budget['max']:.0f} s) ===")
