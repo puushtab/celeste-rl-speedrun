@@ -2,29 +2,35 @@
 #SBATCH --job-name=celeste-search
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=24
-#SBATCH --mem=48G
+#SBATCH --cpus-per-task=32
+#SBATCH --mem=64G
 #SBATCH --time=12:00:00
+#SBATCH --requeue
 #
 # Parallel chapter search on ONE node: one Steam client, N headless Celeste instances (each with
-# its own port and save folder) and N independent searches with different seeds.
+# its own port and save folder), then the searches chosen by strategy.sh.
 # One node only, because a Steam account can run the game on one machine at a time.
 #
-#   cd <repo> && sbatch -p PARTITION [-c CORES --mem=MEM -t TIME] realgame/linux/search_job.sh
+#   cd <repo> && sbatch -p PARTITION [-c CPUS --mem=MEM -t TIME] realgame/linux/search_job.sh
+#
+# The job can be preempted and requeued: it then starts again from the top and the searches resume
+# from what they saved in the output folder.
 #
 # Settings, passed with --export=ALL,N=16,HOURS=10,...
-#   N               game instances (default: 2/3 of the cores; one instance uses about 1.3 cores)
-#   HOURS           search time per instance (default 10). The search only checks the clock between
-#                   passes, so keep the job's time limit about 1.5 h above this.
+#   N               game instances (default: half of the Slurm CPUs, i.e. one per physical core)
+#   HOURS           search time (default 10). Searches only check the clock between passes, so keep
+#                   the job's time limit about 1.5 h above this.
 #   OUT             output folder (default $OUT_BASE/<job id>, with OUT_BASE = $CELESTE_ROOT/runs)
-#   SEARCH_ARGS     arguments for scripts/realgame_chapter.py (default: fixed chapter 1 route,
-#                   seeded from report/realgame/results/chapter1_best.json)
-#   SEED0           seed of instance 0 (default 1000); instance i uses SEED0 + 1000 * i
 #   BASE_PORT       port of instance 0 (default 32290); instance i uses BASE_PORT + i
 #   LOGIN_WAIT_MIN  how long to wait for the Steam sign-in (default 30)
 #   CELESTE_ROOT, CELESTE_BIND, CELESTE_DISPLAY   see incontainer.sh
 #   CELESTE_REPO    repo folder (default: the folder sbatch was called from)
 #   PY              Python to use (default <repo>/.venv/bin/python)
+#   plus the settings of strategy.sh (COOP, SEARCH_ARGS, COOP_ARGS, SEED0)
+#
+# While the job runs:
+#   touch <out>/stop-job         ends it cleanly (summary, Steam shutdown)
+#   a script saved as <out>/next.sh is picked up within 20 s and run on the node, once
 
 repo="${CELESTE_REPO:-${SLURM_SUBMIT_DIR:-$PWD}}"
 lin="$repo/realgame/linux"
@@ -33,19 +39,16 @@ root="${CELESTE_ROOT:-$HOME/celeste}"
 out="${OUT:-${OUT_BASE:-$root/runs}/${SLURM_JOB_ID:-manual}}"
 mkdir -p "$out/logs"
 cpus="${SLURM_CPUS_PER_TASK:-4}"
-N="${N:-$(( cpus * 2 / 3 ))}"
+N="${N:-$(( cpus / 2 ))}"
 [ "$N" -ge 1 ] || N=1
-HOURS="${HOURS:-10}"
-SEED0="${SEED0:-1000}"
-BASE_PORT="${BASE_PORT:-32290}"
-py="${PY:-$repo/.venv/bin/python}"
-route="1,2,3,4,3b,5,6,6a,6b,6c,7,8,8b,9,9b,10a,11,12,12a,end"
-SEARCH_ARGS="${SEARCH_ARGS:---route $route --seed_from report/realgame/results/chapter1_best.json}"
+export HOURS="${HOURS:-10}" BASE_PORT="${BASE_PORT:-32290}" PY="${PY:-$repo/.venv/bin/python}"
+export CELESTE_REPO="$repo" CELESTE_OUT="$out"
 say() { echo "[$(date +%T)] $*"; }
 finish() { touch "$root/steamhome/stop-session"; sleep 15; }
 
-say "node $(hostname), $cpus cores, $N instances, $HOURS h of search each, output in $out"
+say "node $(hostname), $cpus CPUs, $N instances, $HOURS h of search, output in $out (start ${SLURM_RESTART_COUNT:-0})"
 cd "$repo" || exit 1
+[ -f "$out/stop-job" ] && mv "$out/stop-job" "$out/stop-job.old"
 
 # 1. virtual display + Steam client
 loginlog="$root/steamhome/.local/share/Steam/logs/steamui_login.txt"
@@ -75,29 +78,40 @@ sleep 10
 for i in $(seq 0 $((N - 1))); do
     CELESTE_RL_PORT=$((BASE_PORT + i)) CELESTE_DATA="$root/instances/$i" \
         "$lin/incontainer.sh" "$lin/game_instance.sh" > "$out/logs/game_$i.txt" 2>&1 &
-    sleep "${STAGGER:-6}"
+    sleep "${STAGGER:-5}"
 done
-up=""
+: > "$out/instances.txt"
 for i in $(seq 0 $((N - 1))); do
     for t in $(seq 1 60); do
-        grep -q "Listening on 127.0.0.1:$((BASE_PORT + i))" "$out/logs/game_$i.txt" 2>/dev/null && { up="$up $i"; break; }
+        if grep -q "Listening on 127.0.0.1:$((BASE_PORT + i))" "$out/logs/game_$i.txt" 2>/dev/null; then
+            echo $((BASE_PORT + i)) >> "$out/instances.txt"
+            break
+        fi
         sleep 3
     done
 done
-say "instances with the bridge listening:${up:- none}"
-[ -n "$up" ] || { say "no instance started; see $out/logs/game_*.txt"; finish; exit 1; }
+nup=$(wc -l < "$out/instances.txt")
+say "$nup of $N instances have the bridge listening"
+[ "$nup" -ge 1 ] || { say "no instance started; see $out/logs/game_*.txt"; finish; exit 1; }
 sleep 20
 
-# 3. one search per instance
-pids=""
-for i in $up; do
-    CELESTE_RL_PORT=$((BASE_PORT + i)) PYTHONPATH="$repo" "$py" scripts/realgame_chapter.py --no_video \
-        --hours "$HOURS" --seed $((SEED0 + 1000 * i)) --out "$out/inst_$i" $SEARCH_ARGS \
-        > "$out/logs/search_$i.txt" 2>&1 &
-    pids="$pids $!"
+# 3. the searches
+bash "$lin/strategy.sh" >> "$out/logs/strategy.txt" 2>&1 &
+say "searches started by strategy.sh; follow them with:  $PY scripts/realgame_collect.py $out"
+
+# 4. stay up until the searches are over (or <out>/stop-job appears); run <out>/next.sh when it shows up
+idle=0
+while [ ! -f "$out/stop-job" ]; do
+    if [ -f "$out/next.sh" ]; then
+        ran="$out/logs/ran_$(date +%H%M%S).sh"
+        mv "$out/next.sh" "$ran"
+        say "running $ran"
+        bash "$ran" >> "$out/logs/next.txt" 2>&1 &
+    fi
+    if pgrep -u "$USER" -f 'scripts/realgame_(chapter|parallel)\.py' > /dev/null; then idle=0; else idle=$((idle + 1)); fi
+    [ "$idle" -ge 9 ] && { say "no search has been running for 3 minutes"; break; }
+    sleep 20
 done
-say "searches running; follow them with:  tail -n 3 $out/inst_*/log.txt"
-wait $pids
-say "all searches ended"
-PYTHONPATH="$repo" "$py" scripts/realgame_collect.py "$out" | tee "$out/summary.txt"
+say "ending"
+PYTHONPATH="$repo" "$PY" scripts/realgame_collect.py "$out" | tee "$out/summary.txt"
 finish
