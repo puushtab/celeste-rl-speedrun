@@ -244,14 +244,20 @@ def chapter_pass(b, a, rng, rooms, gdist, fixed_route, out_dir, budget, seed_run
                 log(f"  room {room} -> {tname}: no opening on that side, skipped")
                 continue
             extra = rs.rmap.summary()
+            seeded = None
             log(f"  room {k + 1} '{room}' -> {tname}" + (f"  (special solids: {extra})" if extra else ""))
             if seed_run and k < len(seed_run["rooms"]) and seed_run["rooms"][k]["room"] == room:
                 # start from the best known inputs for this room, if they still work from this entry state
                 o, frames, _ = rs.play(seed_run["rooms"][k]["segs"])
                 if o == "ok":
                     rs.offer(seed_run["rooms"][k]["segs"], frames)
+                    seeded = dict(frames=frames, segs=[list(x) for x in seed_run["rooms"][k]["segs"]])
                     log(f"    previous best still works here: {frames} frames")
             res = rs.run(budget["max_noclear"], budget["extra_min"], budget["extra_max"], a.explore)
+            if seeded and res["best"] and res["best"]["frames"] >= seeded["frames"]:
+                # no gain: keep the seed's exact inputs, so the next room is entered in the same
+                # state and its own seed inputs still work (an equal-time variant would break them)
+                res["best"] = seeded
             json.dump(res, open(os.path.join(out_dir, "rooms", f"{k:02d}_{room}_to_{tname.replace(' ', '_')}.json"), "w"))
             if res["best"]:
                 break
