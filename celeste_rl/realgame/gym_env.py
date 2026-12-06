@@ -17,7 +17,7 @@ episode starts from the room's spawn point.
 """
 from __future__ import annotations
 
-from collections import deque
+import heapq
 
 import gymnasium as gym
 import numpy as np
@@ -32,15 +32,43 @@ OBS_DIM = N_SCALARS + 2 * WIN_W * WIN_H
 IGT_PER_FRAME = 0.017
 
 
-class RoomMap:
-    """Static view of one room: solid cells, spike cells, geodesic distance to the exits."""
+# Cell kinds reported by the bridge (mod 0.2+), see Grid() in RLBridgeModule.cs.
+WALL_KINDS = "#E"          # never passable
+FREE_KINDS = ".WJ"         # free, fake wall, jump-through ledge
+# Solids the player can get through or that get out of the way, with the extra cost (in px)
+# of crossing one of their cells: dash blocks break on a dash, crumble platforms crumble,
+# falling blocks fall, moving blocks move, dream blocks are dashed through.
+PASS_COST = {"D": 8.0, "C": 16.0, "F": 16.0, "M": 24.0, "R": 4.0}
 
-    def __init__(self, bridge: Bridge, rooms: list[dict], exclude: set[str]):
+
+class RoomMap:
+    """Static view of one room: solid cells, spike cells, geodesic distance to the exits.
+
+    `solid` is what blocks the player at load time (as the observation sees it).  `kind` says
+    what each cell is; the distance to the exits goes through fake walls, and through breakable,
+    falling and moving solids at an extra cost, so the search is pulled towards hidden shortcuts
+    instead of treating them as walls.  `passable=False` restores the old all-solids-are-walls map.
+    """
+
+    def __init__(self, bridge: Bridge, rooms: list[dict], exclude: set[str], passable: bool = True):
         g = bridge.grid()
         self.name = g["room"]
         self.x0, self.y0, self.pw, self.ph = g["bounds"]
         self.solid = np.array([[c == "#" for c in row] for row in g["rows"]], dtype=bool)
         self.h, self.w = self.solid.shape
+        if "kinds" in g:
+            self.kind = np.array([list(row) for row in g["kinds"]], dtype="<U1")
+        else:   # old mod: every solid is a wall
+            self.kind = np.where(self.solid, "#", ".")
+        # cost of entering each cell; inf = wall
+        self.cost = np.full(self.solid.shape, np.inf, dtype=np.float32)
+        if passable:
+            self.cost[np.isin(self.kind, list(FREE_KINDS)) & ~self.solid] = 8.0
+            for k, extra in PASS_COST.items():
+                self.cost[self.kind == k] = 8.0 + extra
+            # a solid cell the mod could not class (should not happen) stays a wall
+        else:
+            self.cost[~self.solid] = 8.0
         self.hazard = np.zeros_like(self.solid)
         for e in bridge.entities():
             if "Spikes" in e["type"]:
@@ -74,22 +102,32 @@ class RoomMap:
                 cells += [(cx, 0) for cx in cols]
             elif 0 <= ry - y1 <= gap and ox1 > ox0:          # below
                 cells += [(cx, self.h - 1) for cx in cols]
-        return [(cx, cy) for cx, cy in cells if not self.solid[cy, cx]]
+        return [(cx, cy) for cx, cy in cells if np.isfinite(self.cost[cy, cx])]
 
     def _geodesic(self, rooms, exclude):
+        """Dijkstra from the exit cells; stepping into a cell costs self.cost of that cell."""
         dist = np.full(self.solid.shape, np.inf, dtype=np.float32)
-        q = deque()
+        q = []
         for cx, cy in self._exit_cells(rooms, exclude):
             dist[cy, cx] = 0.0
-            q.append((cx, cy))
+            q.append((0.0, cx, cy))
+        heapq.heapify(q)
         while q:
-            cx, cy = q.popleft()
-            d = dist[cy, cx] + 8.0
+            d0, cx, cy = heapq.heappop(q)
+            if d0 > dist[cy, cx]:
+                continue
             for nx, ny in ((cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)):
-                if 0 <= nx < self.w and 0 <= ny < self.h and not self.solid[ny, nx] and dist[ny, nx] > d:
-                    dist[ny, nx] = d
-                    q.append((nx, ny))
+                if 0 <= nx < self.w and 0 <= ny < self.h:
+                    d = d0 + float(self.cost[ny, nx])   # inf for walls
+                    if d < dist[ny, nx]:
+                        dist[ny, nx] = d
+                        heapq.heappush(q, (d, nx, ny))
         return dist
+
+    def summary(self) -> dict:
+        """How many cells of each kind the room has, e.g. {'D': 12, 'W': 6}."""
+        ks, ns = np.unique(self.kind, return_counts=True)
+        return {str(k): int(n) for k, n in zip(ks, ns) if k not in ".#"}
 
     def cell(self, x, y):
         cx = int(np.clip((x - self.x0) // 8, 0, self.w - 1))
