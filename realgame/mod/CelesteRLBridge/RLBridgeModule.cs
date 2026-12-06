@@ -1,0 +1,531 @@
+// CelesteRLBridge: lets an external process (the Python env in celeste_rl/realgame)
+// drive the real game frame by frame over a local TCP socket.
+//
+// Written in C# 5 on purpose: it builds with the csc.exe that ships with Windows
+// (see build.ps1), so no .NET SDK is needed.
+//
+// Protocol: one text line per request, one JSON line per reply. See README.md.
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Net;
+using System.Net.Sockets;
+using System.Reflection;
+using System.Text;
+using System.Threading;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Input;
+using Monocle;
+
+namespace Celeste.Mod.RLBridge {
+    public class RLBridgeModule : EverestModule {
+        public static RLBridgeModule Instance;
+
+        const int DefaultPort = 32290;
+        const string Tag = "RLBridge";
+
+        // button bits, shared with the Python side
+        const int BL = 1, BR = 2, BU = 4, BD = 8, BJ = 16, BX = 32, BG = 64;
+
+        TcpListener listener;
+        Thread netThread;
+        volatile bool running;
+        volatile TcpClient client;
+        volatile int connId;      // commands carry the id of the connection that sent them
+        StreamWriter writer;
+        readonly BlockingCollection<string> commands = new BlockingCollection<string>();
+
+        // game-thread state
+        bool controlled;          // a client is attached and owns the inputs
+        int mask;                 // buttons held for the frame being simulated
+        long frames;              // frames simulated under control
+        int budgetMs = 30;        // max time spent serving requests per outer Update
+        int drawEvery = 1;        // draw 1 of every N Draw calls while controlled
+        int drawCount;
+        bool sawDeath;
+        Action updateVirtualInputs;
+        FieldInfo onGroundField;
+        GameTime lastGameTime;
+        On.Monocle.Engine.orig_Update origUpdate;
+        Engine engine;
+
+        public RLBridgeModule() {
+            Instance = this;
+        }
+
+        public override void Load() {
+            MethodInfo m = typeof(MInput).GetMethod("UpdateVirtualInputs", BindingFlags.NonPublic | BindingFlags.Static);
+            updateVirtualInputs = (Action) Delegate.CreateDelegate(typeof(Action), m);
+            onGroundField = typeof(Player).GetField("onGround", BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance);
+
+            On.Monocle.Engine.Update += OnEngineUpdate;
+            On.Monocle.Engine.Draw += OnEngineDraw;
+            On.Monocle.MInput.Update += OnInputUpdate;
+
+            int port = DefaultPort;
+            string env = Environment.GetEnvironmentVariable("CELESTE_RL_PORT");
+            if (!string.IsNullOrEmpty(env)) {
+                int.TryParse(env, out port);
+            }
+            running = true;
+            listener = new TcpListener(IPAddress.Loopback, port);
+            listener.Start();
+            netThread = new Thread(NetLoop);
+            netThread.IsBackground = true;
+            netThread.Name = "RLBridge";
+            netThread.Start();
+            Logger.Log(LogLevel.Info, Tag, "Listening on 127.0.0.1:" + port);
+        }
+
+        public override void Unload() {
+            running = false;
+            On.Monocle.Engine.Update -= OnEngineUpdate;
+            On.Monocle.Engine.Draw -= OnEngineDraw;
+            On.Monocle.MInput.Update -= OnInputUpdate;
+            try { listener.Stop(); } catch (Exception) { }
+            DropClient();
+        }
+
+        // ------------------------------------------------------------------ network thread
+
+        void NetLoop() {
+            while (running) {
+                TcpClient c;
+                try {
+                    c = listener.AcceptTcpClient();
+                } catch (Exception) {
+                    return;
+                }
+                try {
+                    c.NoDelay = true;
+                    NetworkStream s = c.GetStream();
+                    writer = new StreamWriter(s, new UTF8Encoding(false));
+                    writer.NewLine = "\n";
+                    int id = connId + 1;
+                    connId = id;
+                    client = c;
+                    Logger.Log(LogLevel.Info, Tag, "Client connected");
+                    StreamReader reader = new StreamReader(s, new UTF8Encoding(false));
+                    string line;
+                    while ((line = reader.ReadLine()) != null) {
+                        commands.Add(id + " " + line);
+                    }
+                } catch (Exception) {
+                }
+                commands.Add(connId + " close");
+                Logger.Log(LogLevel.Info, Tag, "Client disconnected");
+                // wait until the game thread has dropped this client before accepting another
+                while (running && client != null) {
+                    Thread.Sleep(10);
+                }
+            }
+        }
+
+        void DropClient() {
+            TcpClient c = client;
+            client = null;
+            controlled = false;
+            mask = 0;
+            if (c != null) {
+                try { c.Close(); } catch (Exception) { }
+            }
+        }
+
+        void Reply(string json) {
+            try {
+                writer.WriteLine(json);
+                writer.Flush();
+            } catch (Exception) {
+            }
+        }
+
+        // ------------------------------------------------------------------ hooks
+
+        void OnEngineDraw(On.Monocle.Engine.orig_Draw orig, Engine self, GameTime gameTime) {
+            if (controlled && drawEvery != 1) {
+                drawCount++;
+                if (drawEvery <= 0 || drawCount % drawEvery != 0) {
+                    return;
+                }
+            }
+            orig(self, gameTime);
+        }
+
+        void OnInputUpdate(On.Monocle.MInput.orig_Update orig) {
+            if (!controlled) {
+                orig();
+                return;
+            }
+            // Replace the real devices by our held-button set. Buffers and press edges are
+            // then computed by the game's own virtual inputs, exactly as for a human.
+            Settings st = Settings.Instance;
+            List<Keys> keys = new List<Keys>(7);
+            if ((mask & BL) != 0) AddKey(keys, st.Left);
+            if ((mask & BR) != 0) AddKey(keys, st.Right);
+            if ((mask & BU) != 0) AddKey(keys, st.Up);
+            if ((mask & BD) != 0) AddKey(keys, st.Down);
+            if ((mask & BJ) != 0) AddKey(keys, st.Jump);
+            if ((mask & BX) != 0) AddKey(keys, st.Dash);
+            if ((mask & BG) != 0) AddKey(keys, st.Grab);
+            MInput.KeyboardData kb = MInput.Keyboard;
+            kb.PreviousState = kb.CurrentState;
+            kb.CurrentState = new KeyboardState(keys.ToArray());
+            MInput.GamePadData[] pads = MInput.GamePads;
+            for (int i = 0; i < pads.Length; i++) {
+                pads[i].PreviousState = pads[i].CurrentState;
+                pads[i].CurrentState = new GamePadState();
+            }
+            updateVirtualInputs();
+        }
+
+        static void AddKey(List<Keys> keys, Binding b) {
+            if (b != null && b.Keyboard != null && b.Keyboard.Count > 0) {
+                keys.Add(b.Keyboard[0]);
+            }
+        }
+
+        void OnEngineUpdate(On.Monocle.Engine.orig_Update orig, Engine self, GameTime gameTime) {
+            if (client == null) {
+                if (controlled) {
+                    DropClient();
+                }
+                orig(self, gameTime);
+                return;
+            }
+            origUpdate = orig;
+            engine = self;
+            lastGameTime = gameTime;
+
+            Stopwatch sw = Stopwatch.StartNew();
+            bool any = false;
+            while (true) {
+                string cmd;
+                int wait = controlled ? (any ? 2 : 50) : 0;
+                if (!commands.TryTake(out cmd, wait)) {
+                    break;
+                }
+                int sp = cmd.IndexOf(' ');
+                if (sp < 0 || cmd.Substring(0, sp) != connId.ToString(CultureInfo.InvariantCulture)) {
+                    continue;   // left over from an earlier connection
+                }
+                cmd = cmd.Substring(sp + 1);
+                any = true;
+                try {
+                    Handle(cmd);
+                } catch (Exception e) {
+                    Logger.Log(LogLevel.Warn, Tag, "Command failed: " + cmd + "\n" + e);
+                    Reply("{\"error\":" + Str(e.GetType().Name + ": " + e.Message) + "}");
+                }
+                if (client == null || sw.ElapsedMilliseconds >= budgetMs) {
+                    break;
+                }
+            }
+            if (!controlled) {
+                // not attached (or just released): the game runs normally
+                orig(self, gameTime);
+            }
+            // while controlled, the game only advances inside Handle()
+        }
+
+        void Frame() {
+            origUpdate(engine, lastGameTime);
+            frames++;
+            Level level = Engine.Scene as Level;
+            if (level != null) {
+                Player p = level.Tracker.GetEntity<Player>();
+                if (p != null && p.Dead) {
+                    sawDeath = true;
+                }
+            }
+        }
+
+        // ------------------------------------------------------------------ commands
+
+        void Handle(string line) {
+            string[] a = line.Trim().Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            if (a.Length == 0) {
+                return;
+            }
+            switch (a[0]) {
+                case "hello":
+                    controlled = true;
+                    mask = 0;
+                    Reply(Hello());
+                    break;
+                case "step": {
+                    // step <mask> <frames>
+                    controlled = true;
+                    mask = int.Parse(a[1], CultureInfo.InvariantCulture);
+                    int n = a.Length > 2 ? int.Parse(a[2], CultureInfo.InvariantCulture) : 1;
+                    sawDeath = false;
+                    for (int i = 0; i < n; i++) {
+                        Frame();
+                    }
+                    Reply(State());
+                    break;
+                }
+                case "state":
+                    Reply(State());
+                    break;
+                case "reset": {
+                    // reset [area] [room|-] [mode]   mode: fast (default) | full
+                    controlled = true;
+                    int area = a.Length > 1 ? int.Parse(a[1], CultureInfo.InvariantCulture) : 1;
+                    string room = a.Length > 2 && a[2] != "-" ? a[2] : null;
+                    bool full = a.Length > 3 && a[3] == "full";
+                    Reset(area, room, full);
+                    Reply(State());
+                    break;
+                }
+                case "grid":
+                    Reply(Grid());
+                    break;
+                case "entities":
+                    Reply(Entities());
+                    break;
+                case "rooms":
+                    Reply(Rooms());
+                    break;
+                case "budget":
+                    budgetMs = int.Parse(a[1], CultureInfo.InvariantCulture);
+                    Reply("{\"ok\":true}");
+                    break;
+                case "draw":
+                    // draw <n>: draw 1 of every n frames while controlled (0 = never)
+                    drawEvery = int.Parse(a[1], CultureInfo.InvariantCulture);
+                    Reply("{\"ok\":true}");
+                    break;
+                case "release":
+                    controlled = false;
+                    mask = 0;
+                    Reply("{\"ok\":true}");
+                    break;
+                case "close":
+                    DropClient();
+                    break;
+                default:
+                    Reply("{\"error\":" + Str("unknown command " + a[0]) + "}");
+                    break;
+            }
+        }
+
+        bool Ready() {
+            Level level = Engine.Scene as Level;
+            if (level == null || level.Transitioning || level.Paused) {
+                return false;
+            }
+            Player p = level.Tracker.GetEntity<Player>();
+            return p != null && !p.Dead && p.InControl;
+        }
+
+        void Reset(int area, string room, bool full) {
+            mask = 0;
+            Level level = Engine.Scene as Level;
+            bool sameRoom = level != null && level.Session.Area.ID == area && !level.Completed
+                && (room == null || level.Session.Level == room);
+            if (full || !sameRoom) {
+                if (SaveData.Instance == null) {
+                    SaveData.InitializeDebugMode();
+                }
+                AreaKey key = new AreaKey(area);
+                SaveData.Instance.LastArea = key;
+                Session session = new Session(key);
+                if (room != null && session.MapData.Get(room) != null) {
+                    session.Level = room;
+                    session.FirstLevel = false;
+                }
+                Engine.Scene = new LevelLoader(session);
+            } else {
+                Player p = level.Tracker.GetEntity<Player>();
+                if (p != null && !p.Dead) {
+                    p.Die(Vector2.Zero, true, false);
+                }
+            }
+            // let the load / respawn play out with no buttons held
+            int guard = 0;
+            int stable = 0;
+            while (guard++ < 20000) {
+                Frame();
+                if (!(Engine.Scene is Level)) {
+                    Thread.Sleep(1);   // level data loads on a worker thread
+                    stable = 0;
+                    continue;
+                }
+                if (Ready()) {
+                    if (++stable >= 2) {
+                        break;
+                    }
+                } else {
+                    stable = 0;
+                }
+            }
+            sawDeath = false;
+        }
+
+        // ------------------------------------------------------------------ JSON
+
+        static string F(float v) {
+            if (float.IsNaN(v) || float.IsInfinity(v)) {
+                return "0";
+            }
+            return v.ToString("R", CultureInfo.InvariantCulture);
+        }
+
+        static string B(bool v) {
+            return v ? "true" : "false";
+        }
+
+        static string Str(string s) {
+            if (s == null) {
+                return "null";
+            }
+            StringBuilder sb = new StringBuilder("\"");
+            foreach (char c in s) {
+                if (c == '"' || c == '\\') {
+                    sb.Append('\\').Append(c);
+                } else if (c < ' ') {
+                    sb.Append(' ');
+                } else {
+                    sb.Append(c);
+                }
+            }
+            return sb.Append('"').ToString();
+        }
+
+        string Hello() {
+            Settings st = Settings.Instance;
+            bool keysOk = st.Left.Keyboard.Count > 0 && st.Right.Keyboard.Count > 0 && st.Up.Keyboard.Count > 0
+                && st.Down.Keyboard.Count > 0 && st.Jump.Keyboard.Count > 0 && st.Dash.Keyboard.Count > 0
+                && st.Grab.Keyboard.Count > 0;
+            return "{\"bridge\":\"CelesteRLBridge\",\"version\":\"0.1.0\",\"keys_ok\":" + B(keysOk)
+                + ",\"grab_mode\":" + Str(st.GrabMode.ToString()) + "}";
+        }
+
+        string State() {
+            StringBuilder sb = new StringBuilder(512);
+            sb.Append("{\"frames\":").Append(frames);
+            Scene scene = Engine.Scene;
+            sb.Append(",\"scene\":").Append(Str(scene == null ? "null" : scene.GetType().Name));
+            Level level = scene as Level;
+            if (level != null) {
+                Session s = level.Session;
+                Rectangle b = level.Bounds;
+                sb.Append(",\"area\":").Append(s.Area.ID);
+                sb.Append(",\"room\":").Append(Str(s.Level));
+                sb.Append(",\"time\":").Append((s.Time / 10000000.0).ToString("R", CultureInfo.InvariantCulture));
+                sb.Append(",\"deaths\":").Append(s.Deaths);
+                sb.Append(",\"completed\":").Append(B(level.Completed));
+                sb.Append(",\"transitioning\":").Append(B(level.Transitioning));
+                sb.Append(",\"cutscene\":").Append(B(level.InCutscene));
+                sb.Append(",\"bounds\":[").Append(b.X).Append(',').Append(b.Y).Append(',')
+                    .Append(b.Width).Append(',').Append(b.Height).Append(']');
+                Player p = level.Tracker.GetEntity<Player>();
+                sb.Append(",\"died\":").Append(B(sawDeath || (p != null && p.Dead)));
+                if (p != null) {
+                    Vector2 pos = p.ExactPosition;
+                    bool onGround = onGroundField != null && (bool) onGroundField.GetValue(p);
+                    sb.Append(",\"player\":{");
+                    sb.Append("\"x\":").Append(F(pos.X));
+                    sb.Append(",\"y\":").Append(F(pos.Y));
+                    sb.Append(",\"vx\":").Append(F(p.Speed.X));
+                    sb.Append(",\"vy\":").Append(F(p.Speed.Y));
+                    sb.Append(",\"dashes\":").Append(p.Dashes);
+                    sb.Append(",\"max_dashes\":").Append(p.MaxDashes);
+                    sb.Append(",\"stamina\":").Append(F(p.Stamina));
+                    sb.Append(",\"state\":").Append(p.StateMachine.State);
+                    sb.Append(",\"facing\":").Append((int) p.Facing);
+                    sb.Append(",\"on_ground\":").Append(B(onGround));
+                    sb.Append(",\"ducking\":").Append(B(p.Ducking));
+                    sb.Append(",\"dead\":").Append(B(p.Dead));
+                    sb.Append(",\"in_control\":").Append(B(p.InControl));
+                    sb.Append('}');
+                }
+            }
+            return sb.Append('}').ToString();
+        }
+
+        // Solid cells of the current room on the 8 px tile grid, one string per row.
+        // '#' = a Solid covers the cell centre (tiles, crumble blocks, movers...), '.' = free.
+        string Grid() {
+            Level level = Engine.Scene as Level;
+            if (level == null) {
+                return "{\"error\":\"not in a level\"}";
+            }
+            Rectangle b = level.Bounds;
+            int w = (b.Width + 7) / 8, h = (b.Height + 7) / 8;
+            StringBuilder sb = new StringBuilder(w * h + 4 * h + 64);
+            sb.Append("{\"room\":").Append(Str(level.Session.Level));
+            sb.Append(",\"bounds\":[").Append(b.X).Append(',').Append(b.Y).Append(',')
+                .Append(b.Width).Append(',').Append(b.Height).Append("],\"rows\":[");
+            for (int y = 0; y < h; y++) {
+                if (y > 0) {
+                    sb.Append(',');
+                }
+                sb.Append('"');
+                for (int x = 0; x < w; x++) {
+                    Vector2 c = new Vector2(b.X + x * 8 + 4, b.Y + y * 8 + 4);
+                    sb.Append(level.CollideCheck<Solid>(c) ? '#' : '.');
+                }
+                sb.Append('"');
+            }
+            return sb.Append("]}").ToString();
+        }
+
+        // Every collidable entity of the current room except the player and the tile grids.
+        string Entities() {
+            Level level = Engine.Scene as Level;
+            if (level == null) {
+                return "{\"error\":\"not in a level\"}";
+            }
+            StringBuilder sb = new StringBuilder(4096);
+            sb.Append("{\"room\":").Append(Str(level.Session.Level)).Append(",\"entities\":[");
+            int n = 0;
+            foreach (Entity e in level.Entities) {
+                if (e.Collider == null || e is Player || e is SolidTiles || e is BackgroundTiles) {
+                    continue;
+                }
+                if (n++ > 0) {
+                    sb.Append(',');
+                }
+                sb.Append("{\"type\":").Append(Str(e.GetType().Name));
+                sb.Append(",\"x\":").Append(F(e.Left));
+                sb.Append(",\"y\":").Append(F(e.Top));
+                sb.Append(",\"w\":").Append(F(e.Width));
+                sb.Append(",\"h\":").Append(F(e.Height));
+                sb.Append(",\"collidable\":").Append(B(e.Collidable));
+                Spikes sp = e as Spikes;
+                if (sp != null) {
+                    sb.Append(",\"dir\":").Append(Str(sp.Direction.ToString()));
+                }
+                sb.Append('}');
+                if (n >= 1000) {
+                    break;
+                }
+            }
+            return sb.Append("]}").ToString();
+        }
+
+        string Rooms() {
+            Level level = Engine.Scene as Level;
+            if (level == null) {
+                return "{\"error\":\"not in a level\"}";
+            }
+            StringBuilder sb = new StringBuilder(4096);
+            sb.Append("{\"rooms\":[");
+            int n = 0;
+            foreach (LevelData ld in level.Session.MapData.Levels) {
+                if (n++ > 0) {
+                    sb.Append(',');
+                }
+                Rectangle b = ld.Bounds;
+                sb.Append("{\"name\":").Append(Str(ld.Name));
+                sb.Append(",\"bounds\":[").Append(b.X).Append(',').Append(b.Y).Append(',')
+                    .Append(b.Width).Append(',').Append(b.Height).Append("]}");
+            }
+            return sb.Append("]}").ToString();
+        }
+    }
+}
