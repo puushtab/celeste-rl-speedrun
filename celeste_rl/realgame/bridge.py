@@ -105,6 +105,22 @@ class Bridge:
         Returns the number of frames written so far. Use with set_paced(True)."""
         return self.call(f"record {path or '-'}")["frames"]
 
+    def save_state(self, slot: str = "rl") -> dict:
+        """Speedrun Tool savestate into a named slot (kept in the game's memory)."""
+        out = self.call(f"save {slot}")
+        if not out.get("ok"):
+            raise BridgeError(f"savestate '{slot}' was refused (player dead, transition or cutscene?)")
+        return out
+
+    def load_state(self, slot: str = "rl") -> dict:
+        out = self.call(f"load {slot}")
+        if not out.get("ok"):
+            raise BridgeError(f"no savestate in slot '{slot}'")
+        return out
+
+    def clear_state(self, slot: str = "rl"):
+        self.call(f"clear {slot}")
+
     def release(self):
         self.call("release")
 

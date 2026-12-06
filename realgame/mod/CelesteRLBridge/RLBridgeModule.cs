@@ -403,6 +403,50 @@ namespace Celeste.Mod.RLBridge {
                     Reply("{\"ok\":true,\"frames\":" + recFrames + "}");
                     break;
                 }
+                case "save":
+                case "load":
+                case "clear": {
+                    // save|load|clear <slot>: Speedrun Tool savestates (its TAS entry points, no freeze)
+                    string slot = a.Length > 1 ? a[1] : "rl";
+                    object r = SpeedrunTool(a[0] == "save" ? "SaveStateTas" : a[0] == "load" ? "LoadStateTas" : "ClearStateTas", slot);
+                    bool ok = !(r is bool) || (bool) r;
+                    if (a[0] == "load") {
+                        sawDeath = false;
+                    }
+                    string st = State();
+                    Reply("{\"ok\":" + B(ok) + "," + st.Substring(1));
+                    break;
+                }
+                case "reflect": {
+                    // reflect <assembly substring> <type substring>: list matching types and methods
+                    StringBuilder sb = new StringBuilder("{\"types\":[");
+                    int nt = 0;
+                    foreach (Assembly asm in AppDomain.CurrentDomain.GetAssemblies()) {
+                        if (asm.GetName().Name.IndexOf(a[1], StringComparison.OrdinalIgnoreCase) < 0) {
+                            continue;
+                        }
+                        Type[] types;
+                        try { types = asm.GetTypes(); } catch (ReflectionTypeLoadException e) { types = e.Types; }
+                        foreach (Type t in types) {
+                            if (t == null || t.FullName == null || t.FullName.IndexOf(a[2], StringComparison.OrdinalIgnoreCase) < 0) {
+                                continue;
+                            }
+                            if (nt++ > 0) sb.Append(',');
+                            sb.Append("{\"type\":").Append(Str(t.FullName)).Append(",\"members\":[");
+                            int nm = 0;
+                            foreach (MemberInfo m in t.GetMembers(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly)) {
+                                if (nm++ > 0) sb.Append(',');
+                                MethodBase mb = m as MethodBase;
+                                FieldInfo fi = m as FieldInfo;
+                                string pre = (mb != null && mb.IsStatic) || (fi != null && fi.IsStatic) ? "static " : "";
+                                sb.Append(Str(pre + m.ToString()));
+                            }
+                            sb.Append("]}");
+                        }
+                    }
+                    Reply(sb.Append("]}").ToString());
+                    break;
+                }
                 case "release":
                     controlled = false;
                     mask = 0;
@@ -415,6 +459,27 @@ namespace Celeste.Mod.RLBridge {
                     Reply("{\"error\":" + Str("unknown command " + a[0]) + "}");
                     break;
             }
+        }
+
+        Type srtSlots;
+
+        object SpeedrunTool(string method, string slot) {
+            if (srtSlots == null) {
+                foreach (Assembly asm in AppDomain.CurrentDomain.GetAssemblies()) {
+                    if (asm.GetName().Name == "SpeedrunTool") {
+                        srtSlots = asm.GetType("Celeste.Mod.SpeedrunTool.SaveLoad.SaveSlotsManager");
+                    }
+                }
+                if (srtSlots == null) {
+                    throw new InvalidOperationException("Speedrun Tool is not installed");
+                }
+            }
+            MethodInfo m = srtSlots.GetMethod(method, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static,
+                null, new Type[] { typeof(string) }, null);
+            if (m == null) {
+                throw new InvalidOperationException("Speedrun Tool has no " + method + "(string)");
+            }
+            return m.Invoke(null, new object[] { slot });
         }
 
         bool Ready() {
