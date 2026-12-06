@@ -8,6 +8,11 @@ time per room, and the best full run is kept.
 
     python scripts/realgame_chapter.py --area 1 --final end --hours 3 --out realgame/runs/chapter1
 
+With --window 2 the rooms are searched two at a time (rooms k and k+1 as one episode, then room k
+is fixed and the window slides on), so the way a room is left -- position, speed, dash -- is chosen
+for what it buys in the next room and not only for leaving early.  A faster line is taken when the
+rest of the known run still finishes after it, or when it gains at least --min_break frames.
+
 Everything is saved under --out as it goes: log.txt, pass<N>/rooms/*.json (best inputs per room
 and search statistics), pass<N>/run.json (chained run), best.json and best.tas (best full run).
 """
@@ -220,6 +225,296 @@ def settle(b, final_room):
     return idle, s
 
 
+STAGE_GAP = 600.0   # px added to the distance while still in the first room of a window
+
+
+class WindowSearch:
+    """Search two consecutive rooms as one episode: from the entry state of `room`, through
+    `mid`, into `target` (or to the chapter end when `mid` is the last room).
+
+    A candidate is two input lists: `a` played in the first room until the room changes, then the
+    transition is idled out exactly as the chain does, then `b` in the second room.  The score is
+    the frames to leave the second room, so how the first room is left (position, speed, dash)
+    is optimised for what it buys in the second one, not only for leaving early.
+
+    `tail`: the inputs of the best known run after the window.  A faster candidate after which
+    the tail still finishes the chapter is a sure gain for the whole run (`best`).  A faster one
+    that breaks the tail is kept apart (`alt`): taking it means searching the next rooms again.
+    """
+
+    def __init__(self, b, slot, room, mid, target, final, rng, tail=None):
+        self.b, self.slot, self.room, self.mid, self.target, self.final, self.rng = b, slot, room, mid, target, final, rng
+        self.tail = tail
+        s = b.load_state(slot)
+        self.maps = [RoomMap(b, [mid], exclude=set()), None]
+        self.archive = {self.key(s, 0): dict(frames=0, a=[], b=None, idle=0, dist=self.dist(s, 0), visits=0)}
+        self.best = self.alt = None
+        self.iters = self.clears = self.polish_ok = self.tail_checks = 0
+        self.outcomes = {}
+
+    @staticmethod
+    def key(s, stage):
+        p = s["player"]
+        return (stage, int(p["x"]) // 8, int(p["y"]) // 8, int(p["dashes"] > 0), int(s.get("breakables", 0)))
+
+    def dist(self, s, stage):
+        p = s["player"]
+        return self.maps[stage].distance(p["x"], p["y"]) + (STAGE_GAP if stage == 0 else 0.0)
+
+    def start(self):
+        self.b.load_state(self.slot)
+        return dict(stage=0, frames=0, idle=0, a=[], b=None, s=None)
+
+    def advance(self, st, m, n):
+        """Hold mask m for n frames. Returns None while the window is being played, else how it ended."""
+        b = self.b
+        s = b.step(m, n)
+        st["frames"] += n
+        (st["a"] if st["stage"] == 0 else st["b"]).append([m, n])
+        st["s"] = s
+        room = s.get("room")
+        if st["stage"] == 0:
+            if room == self.mid["name"]:
+                # same wait as between rooms of the chain: no input until the player has control
+                idle = 0
+                while idle < 600:
+                    p = s.get("player") or {}
+                    if s.get("died") or "player" not in s or s.get("room") != room:
+                        return "died"
+                    if not s.get("transitioning") and p.get("in_control"):
+                        break
+                    s = b.step(0, 1)
+                    idle += 1
+                st.update(stage=1, idle=idle, b=[], s=s)
+                st["frames"] += idle
+                if self.maps[1] is None:
+                    self.maps[1] = RoomMap(b, [self.target] if self.target else [], exclude=set())
+                return None
+            if room != self.room:
+                return "room:" + str(room)
+            return "died" if (s.get("died") or "player" not in s) else None
+        if self.target is None and (s.get("completed") or (s.get("cutscene") and room == self.mid["name"])):
+            return "ok"
+        if room != self.mid["name"]:
+            return "ok" if self.target and room == self.target["name"] else "room:" + str(room)
+        return "died" if (s.get("died") or "player" not in s) else None
+
+    def play(self, a, bsegs):
+        """Replay a candidate from the entry state. Returns (outcome, state dict)."""
+        st = self.start()
+        for m, n in a:
+            o = self.advance(st, m, n)
+            if o:
+                return o, st
+            if st["stage"] == 1:
+                break
+        if st["stage"] == 1:
+            for m, n in bsegs or []:
+                o = self.advance(st, m, n)
+                if o:
+                    return o, st
+        return None, st
+
+    def tail_ok(self):
+        """Right after a candidate reached the target room: does the rest of the known run still finish?"""
+        self.tail_checks += 1
+        s = None
+        for m, n in self.tail:
+            s = self.b.step(m, n)
+        return bool(s and (s.get("completed") or (s.get("cutscene") and s.get("room") == self.final)))
+
+    def offer(self, st, checked=None):
+        """Called right after `st` cleared the window (the game is still in that state)."""
+        cand = dict(frames=st["frames"], a=[list(x) for x in st["a"]], b=[list(x) for x in st["b"]], idle=st["idle"])
+        if self.best is not None and cand["frames"] >= self.best["frames"]:
+            return False
+        ok = checked if checked is not None else (self.tail is None or self.tail_ok())
+        if ok:
+            self.best = cand
+            if self.alt is not None and self.alt["frames"] >= cand["frames"]:
+                self.alt = None
+            return True
+        if self.alt is None or cand["frames"] < self.alt["frames"]:
+            self.alt = cand
+        return False
+
+    def seed(self, a, bsegs):
+        """Start from known inputs. Returns what they give: 'ok', 'mid' (only the first room) or None."""
+        if not a:
+            return None
+        o, st = self.play(a, bsegs)
+        if o == "ok":
+            self.offer(st, checked=True)
+            return "ok"
+        if st["stage"] == 1:
+            # the first room still works: keep its end as a cell, so the second room is explored from there
+            o1, st1 = self.play(a, None)
+            if o1 is None and st1["stage"] == 1:
+                self.archive[self.key(st1["s"], 1)] = dict(frames=st1["frames"], a=st1["a"], b=[], idle=st1["idle"],
+                                                           dist=self.dist(st1["s"], 1), visits=0)
+                return "mid"
+        return None
+
+    def limit(self):
+        f = [c["frames"] for c in (self.best, self.alt) if c]
+        return min(f) if f else None
+
+    def explore(self, n_explore):
+        rng = self.rng
+        cells = list(self.archive.values())
+        w = np.array([1.0 / np.sqrt(c["visits"] + 1) / (1.0 + c["dist"] / 24.0) ** 2 for c in cells])
+        c = cells[rng.choice(len(cells), p=w / w.sum())]
+        c["visits"] += 1
+        o, st = self.play(c["a"], c["b"])
+        if o:   # should not happen: archived prefixes are alive
+            return
+        prev = None
+        for _ in range(n_explore):
+            m = prev if (prev is not None and rng.random() < 0.5) else action_to_mask(int(rng.integers(72)))
+            n = int(rng.choice([1, 2, 2, 3, 4, 4, 6, 8, 12]))
+            prev = m
+            o = self.advance(st, m, n)
+            if o:
+                self.outcomes[o] = self.outcomes.get(o, 0) + 1
+                if o == "ok":
+                    self.clears += 1
+                    if self.offer(st):
+                        log(f"    cleared both rooms in {st['frames']} frames (iteration {self.iters})")
+                return
+            lim = self.limit()
+            if lim is not None and st["frames"] >= lim:
+                return
+            k = self.key(st["s"], st["stage"])
+            old = self.archive.get(k)
+            if old is None or st["frames"] < old["frames"]:
+                self.archive[k] = dict(frames=st["frames"], a=[list(x) for x in st["a"]],
+                                       b=None if st["b"] is None else [list(x) for x in st["b"]], idle=st["idle"],
+                                       dist=self.dist(st["s"], st["stage"]), visits=0 if old is None else old["visits"])
+
+    def polish(self):
+        base = self.alt if (self.alt is not None and (self.best is None or self.rng.random() < 0.3)) else self.best
+        a, bsegs = base["a"], base["b"]
+        # mutate one of the two rooms, in proportion to their number of segments
+        if bsegs and self.rng.random() < len(bsegs) / (len(a) + len(bsegs)):
+            bsegs = mutate(self.rng, bsegs)
+        else:
+            a = mutate(self.rng, a)
+        o, st = self.play(a, bsegs)
+        if o == "ok" and st["frames"] < base["frames"]:
+            was = self.best
+            self.offer(st)
+            if self.best is not was:
+                self.polish_ok += 1
+
+    def run(self, max_noclear, extra_min, extra_max, n_explore):
+        t0, t_first, last = time.time(), None, time.time()
+        while True:
+            now = time.time()
+            have = self.best or self.alt
+            if have is None:
+                if now - t0 > max_noclear:
+                    break
+            else:
+                if t_first is None:
+                    t_first = now - t0
+                if now - t0 > t_first + min(extra_max, max(extra_min, 0.5 * t_first)):
+                    break
+            self.iters += 1
+            if have is not None and self.rng.random() < 0.6:
+                self.polish()
+            else:
+                self.explore(n_explore)
+            if now - last > 30:
+                last = now
+                log(f"    ... {now - t0:4.0f} s, {self.iters} iterations, {len(self.archive)} cells, best "
+                    f"{self.best['frames'] if self.best else None}, breaking the rest "
+                    f"{self.alt['frames'] if self.alt else None}, ends {self.outcomes}")
+        return dict(room=self.room, mid=self.mid["name"], target=self.target["name"] if self.target else None,
+                    seconds=round(time.time() - t0, 1), first_clear_s=None if t_first is None else round(t_first, 1),
+                    iterations=self.iters, cells=len(self.archive), clears=self.clears, polish_gains=self.polish_ok,
+                    tail_checks=self.tail_checks, outcomes=self.outcomes, best=self.best, alt=self.alt)
+
+
+def window_pass(b, a, rng, rooms, fixed_route, out_dir, budget, seed_run=None):
+    """One pass over the chapter with a two-room sliding window (rooms k and k+1 searched together,
+    then room k is fixed and the window moves on)."""
+    os.makedirs(os.path.join(out_dir, "rooms"), exist_ok=True)
+    by = {r["name"]: r for r in rooms}
+    n = len(fixed_route)
+    seeds = {}
+    if seed_run and [r["room"] for r in seed_run["rooms"]] == fixed_route:
+        seeds = {i: r for i, r in enumerate(seed_run["rooms"])}
+    s = b.reset(a.area, a.start, full=True)
+    assert s["room"] == fixed_route[0], s["room"]
+    b.save_state("r0")
+    route, carry = [], None
+    for k in range(n - 1):
+        room, mid = fixed_route[k], by[fixed_route[k + 1]]
+        target = by[fixed_route[k + 2]] if k + 2 < n else None
+        tail = None
+        if target is not None and all(j in seeds for j in range(k + 1, n)):
+            tail = [[0, seeds[k + 1]["idle"]]] if seeds[k + 1]["idle"] else []
+            for j in range(k + 2, n):
+                tail += seeds[j]["segs"]
+                if seeds[j]["idle"]:
+                    tail.append([0, seeds[j]["idle"]])
+        ws = WindowSearch(b, f"r{k}", room, mid, target, a.final, rng, tail=tail)
+        log(f"  rooms {k + 1}-{k + 2} '{room}' + '{mid['name']}' -> {target['name'] if target else 'chapter end'}"
+            + (f"  (special solids: {ws.maps[0].summary()})" if ws.maps[0].summary() else ""))
+        a_seed = carry if carry is not None else (seeds[k]["segs"] if k in seeds else None)
+        b_seed = seeds[k + 1]["segs"] if k + 1 in seeds else None
+        got = ws.seed(a_seed, b_seed)
+        seeded = ws.best
+        if got == "ok":
+            if tail is not None:
+                # is the rest of the known run still reachable from here? if not, nothing to protect
+                ws.play(seeded["a"], seeded["b"])
+                if not ws.tail_ok():
+                    ws.tail = None
+            log(f"    known inputs work here: {seeded['frames']} frames for the two rooms"
+                + ("" if ws.tail is not None or target is None else ", but the rooms after need a new search"))
+        else:
+            ws.tail = None
+            log("    known inputs do not get through both rooms from here" + (", the first room is kept" if got == "mid" else ""))
+        res = ws.run(budget["max_noclear"], budget["extra_min"], budget["extra_max"], a.explore)
+        json.dump(res, open(os.path.join(out_dir, "rooms", f"{k:02d}_{room}_{mid['name']}.json"), "w"))
+        pick = ws.best
+        if ws.alt is not None and (pick is None or pick["frames"] - ws.alt["frames"] >= a.min_break):
+            log(f"    taking a line {('%d frames faster' % (pick['frames'] - ws.alt['frames'])) if pick else 'found'}"
+                " that breaks the known inputs of the rooms after: they will be searched again")
+            pick = ws.alt
+        if pick is None:
+            raise SystemExit(f"no way found through '{room}' and '{mid['name']}'")
+        gain = (seeded["frames"] - pick["frames"]) if seeded else None
+        log(f"    best: {pick['frames']} frames for the two rooms" + (f" ({gain} gained)" if gain else "")
+            + f", {res['iterations']} iterations, {res['seconds']:.0f} s of search"
+            + (f"; a line of {ws.alt['frames']} frames was left out (it breaks the rooms after)" if ws.alt and pick is not ws.alt else ""))
+        # fix room k: play it, wait out the transition, take the entry savestate of room k+1
+        o, st = ws.play(pick["a"], None)
+        assert o is None and st["stage"] == 1, (o, st["stage"])
+        entry = dict(room=room, target=mid["name"], frames=sum(x[1] for x in st["a"]), segs=st["a"], idle=st["idle"])
+        for _ in range(30):
+            try:
+                b.save_state(f"r{k + 1}")
+                break
+            except BridgeError:
+                b.step(0, 1)
+                entry["idle"] += 1
+        else:
+            raise SystemExit("could not take a savestate in room " + mid["name"])
+        route.append(entry)
+        carry = pick["b"]
+        if target is None:   # last window: the second room is the last of the chapter
+            b.load_state(f"r{k + 1}")
+            frames = 0
+            for m, nf in carry:
+                s = b.step(m, nf)
+                frames += nf
+            route.append(dict(room=mid["name"], target=None, frames=frames, segs=carry, idle=0))
+        dump_run(a, route, os.path.join(out_dir, "partial.json"))
+    return dump_run(a, route, os.path.join(out_dir, "run.json"))
+
+
 def chapter_pass(b, a, rng, rooms, gdist, fixed_route, out_dir, budget, seed_run=None):
     os.makedirs(os.path.join(out_dir, "rooms"), exist_ok=True)
     by = {r["name"]: r for r in rooms}
@@ -349,6 +644,12 @@ def main():
     ap.add_argument("--no_video", action="store_true")
     ap.add_argument("--route", default=None, help="comma-separated room names to follow, e.g. 1,2,3,4,3b,...,end")
     ap.add_argument("--seed_from", default=None, help="run.json or partial.json whose per-room inputs seed the search")
+    ap.add_argument("--window", type=int, default=1, choices=[1, 2],
+                    help="2 = search rooms two at a time (sliding window), so that the way a room is left "
+                         "is optimised for the next room too")
+    ap.add_argument("--min_break", type=int, default=20,
+                    help="with --window 2: frames a line must gain to be taken although it breaks the known "
+                         "inputs of the rooms after it")
     ap.add_argument("--out", default="realgame/runs/chapter1")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
@@ -377,8 +678,14 @@ def main():
         rng = np.random.default_rng(a.seed + p)
         scale = min(4.0, 1.0 + 0.5 * (p - 1)) if fixed_route else 1.0
         budget = dict(max_noclear=a.max_noclear, extra_min=40 * scale, extra_max=150 * scale)
-        log(f"=== pass {p} (seed {a.seed + p}, {'fixed route' if fixed_route else 'finding the route'}) ===")
-        run = chapter_pass(b, a, rng, rooms, gdist, fixed_route, os.path.join(a.out, f"pass{p}"), budget, best or seed)
+        log(f"=== pass {p} (seed {a.seed + p}, {'fixed route' if fixed_route else 'finding the route'}"
+            f"{', two-room window' if a.window == 2 else ''}) ===")
+        if a.window == 2:
+            if not fixed_route:
+                raise SystemExit("--window 2 needs a room route: pass --route or start from a best.json")
+            run = window_pass(b, a, rng, rooms, fixed_route, os.path.join(a.out, f"pass{p}"), budget, best or seed)
+        else:
+            run = chapter_pass(b, a, rng, rooms, gdist, fixed_route, os.path.join(a.out, f"pass{p}"), budget, best or seed)
         ok, igt, deaths, room = verify(b, a, run)
         run.update(verified=ok, chapter_time=igt, deaths=deaths)
         json.dump(run, open(os.path.join(a.out, f"pass{p}", "run.json"), "w"))
