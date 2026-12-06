@@ -76,7 +76,9 @@ Windows replays to the same chapter time on Linux. Everything lives in one folde
    `python scripts/realgame_collect.py <out>` prints one line per search and the best run.
 
    First run of this job (48 instances in three groups of 16, seeded from an 81.35 s run): the first
-   pass of one group gave a verified 68.63 s run after 35 minutes.
+   pass of one group gave a verified 68.63 s run after 35 minutes, and the best verified run was
+   59.52 s after 8 hours (`report/realgame/results/chapter1_best.json`; condensed search log in
+   `chapter1_cluster_log.txt`). The job was preempted once on the way and resumed by itself.
 
 Files in `realgame/linux/`: `incontainer.sh` (runs a command in the container, with
 `~/celeste/steamhome` as home so Steam cannot read the real one), `steam_session.sh` (Xvfb + Steam),
