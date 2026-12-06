@@ -60,8 +60,8 @@ Windows replays to the same chapter time on Linux. Everything lives in one folde
    `apptainer build ~/celeste/container/celeste-steam.sif realgame/linux/celeste-steam.def`
 5. **Run.** From the repo root:
    ```bash
-   sbatch -p PARTITION -c 96 --mem=176G -t 24:00:00 --export=ALL,N=48,HOURS=22,COOP=16,16,16,OUT_BASE=/path/on/scratch \
-       realgame/linux/search_job.sh
+   COOP=16,16,16 sbatch -p PARTITION -c 96 --mem=176G -t 24:00:00 \
+       --export=ALL,N=48,HOURS=22,OUT_BASE=/path/on/scratch realgame/linux/search_job.sh
    ```
    The job starts Xvfb and Steam, waits for Steam to be signed in, starts N game instances (ports
    32290, 32291, ... through `CELESTE_RL_PORT`, one save folder each), then `strategy.sh` starts the
