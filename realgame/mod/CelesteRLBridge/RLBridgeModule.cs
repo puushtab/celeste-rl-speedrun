@@ -562,7 +562,7 @@ namespace Celeste.Mod.RLBridge {
             bool keysOk = st.Left.Keyboard.Count > 0 && st.Right.Keyboard.Count > 0 && st.Up.Keyboard.Count > 0
                 && st.Down.Keyboard.Count > 0 && st.Jump.Keyboard.Count > 0 && st.Dash.Keyboard.Count > 0
                 && st.Grab.Keyboard.Count > 0;
-            return "{\"bridge\":\"CelesteRLBridge\",\"version\":\"0.1.0\",\"keys_ok\":" + B(keysOk)
+            return "{\"bridge\":\"CelesteRLBridge\",\"version\":\"0.2.0\",\"keys_ok\":" + B(keysOk)
                 + ",\"grab_mode\":" + Str(st.GrabMode.ToString()) + "}";
         }
 
@@ -586,6 +586,7 @@ namespace Celeste.Mod.RLBridge {
                     .Append(b.Width).Append(',').Append(b.Height).Append(']');
                 Player p = level.Tracker.GetEntity<Player>();
                 sb.Append(",\"died\":").Append(B(sawDeath || (p != null && p.Dead)));
+                sb.Append(",\"breakables\":").Append(Breakables(level));
                 if (p != null) {
                     Vector2 pos = p.ExactPosition;
                     bool onGround = onGroundField != null && (bool) onGroundField.GetValue(p);
@@ -610,7 +611,12 @@ namespace Celeste.Mod.RLBridge {
         }
 
         // Solid cells of the current room on the 8 px tile grid, one string per row.
-        // '#' = a Solid covers the cell centre (tiles, crumble blocks, movers...), '.' = free.
+        // rows:  '#' = a Solid covers the cell centre (tiles, crumble blocks, movers...), '.' = free.
+        // kinds: what is in each cell, so a planner can tell walls it may pass from walls it may not:
+        //   '#' static tiles   'E' other entity solid (gates, barriers...)   '.' free
+        //   'D' dash block (breaks when dashed into)   'C' crumble platform   'F' falling block
+        //   'M' moving block (zip, swap, move, Kevin, bounce)   'R' dream block (dash through)
+        //   'W' fake wall (looks solid, is not)   'J' jump-through platform (one way)
         string Grid() {
             Level level = Engine.Scene as Level;
             if (level == null) {
@@ -618,7 +624,38 @@ namespace Celeste.Mod.RLBridge {
             }
             Rectangle b = level.Bounds;
             int w = (b.Width + 7) / 8, h = (b.Height + 7) / 8;
-            StringBuilder sb = new StringBuilder(w * h + 4 * h + 64);
+            char[,] kinds = new char[h, w];
+            Grid tiles = level.SolidTiles != null ? level.SolidTiles.Collider as Grid : null;
+            for (int y = 0; y < h; y++) {
+                for (int x = 0; x < w; x++) {
+                    Vector2 c = new Vector2(b.X + x * 8 + 4, b.Y + y * 8 + 4);
+                    kinds[y, x] = tiles != null && tiles.Collide(c) ? '#' : '.';
+                }
+            }
+            foreach (Entity e in level.Entities) {
+                if (e.Collider == null || e is Player || e is SolidTiles || e is BackgroundTiles) {
+                    continue;
+                }
+                char k = Kind(e);
+                if (k == '\0') {
+                    continue;
+                }
+                int x0 = Math.Max(0, (int) Math.Floor((e.Left - b.X) / 8f));
+                int y0 = Math.Max(0, (int) Math.Floor((e.Top - b.Y) / 8f));
+                int x1 = Math.Min(w - 1, (int) Math.Floor((e.Right - 1 - b.X) / 8f));
+                int y1 = Math.Min(h - 1, (int) Math.Floor((e.Bottom - 1 - b.Y) / 8f));
+                for (int y = y0; y <= y1; y++) {
+                    for (int x = x0; x <= x1; x++) {
+                        Vector2 c = new Vector2(b.X + x * 8 + 4, b.Y + y * 8 + 4);
+                        // a jump-through is a thin ledge: mark the cell it sits in even if it misses the centre
+                        bool hit = k == 'J' || e.Collider.Collide(c);
+                        if (hit && (kinds[y, x] == '.' || (kinds[y, x] == 'J' && k != 'J'))) {
+                            kinds[y, x] = k;
+                        }
+                    }
+                }
+            }
+            StringBuilder sb = new StringBuilder(2 * (w * h + 4 * h) + 96);
             sb.Append("{\"room\":").Append(Str(level.Session.Level));
             sb.Append(",\"bounds\":[").Append(b.X).Append(',').Append(b.Y).Append(',')
                 .Append(b.Width).Append(',').Append(b.Height).Append("],\"rows\":[");
@@ -633,7 +670,74 @@ namespace Celeste.Mod.RLBridge {
                 }
                 sb.Append('"');
             }
+            sb.Append("],\"kinds\":[");
+            for (int y = 0; y < h; y++) {
+                if (y > 0) {
+                    sb.Append(',');
+                }
+                sb.Append('"');
+                for (int x = 0; x < w; x++) {
+                    sb.Append(kinds[y, x]);
+                }
+                sb.Append('"');
+            }
             return sb.Append("]}").ToString();
+        }
+
+        static FieldInfo dashBlockCanDash = typeof(DashBlock).GetField("canDash", BindingFlags.NonPublic | BindingFlags.Instance);
+
+        // Planner class of an entity (see Grid), or '\0' for things that are not walls at all.
+        static char Kind(Entity e) {
+            string n = e.GetType().Name;
+            if (n == "FakeWall") {
+                return 'W';
+            }
+            if (e is JumpThru) {
+                return 'J';
+            }
+            if (!(e is Solid)) {
+                return '\0';
+            }
+            if (e is DashBlock) {
+                bool canDash = dashBlockCanDash == null || (bool) dashBlockCanDash.GetValue(e);
+                return canDash ? 'D' : 'E';
+            }
+            switch (n) {
+                case "CrumblePlatform":
+                    return 'C';
+                case "FallingBlock":
+                    return 'F';
+                case "DreamBlock":
+                    return 'R';
+                case "ZipMover":
+                case "SwapBlock":
+                case "MoveBlock":
+                case "CrushBlock":
+                case "BounceBlock":
+                    return 'M';
+            }
+            return 'E';
+        }
+
+        // Number of breakable / dropping solids still standing in the room: dash blocks that are
+        // not broken, crumble platforms that are solid, falling blocks that have not started to fall.
+        // Changes exactly when the room's passable layout changes, so it can go into a search cell key.
+        int Breakables(Level level) {
+            int n = 0;
+            foreach (Entity e in level.Tracker.GetEntities<Solid>()) {
+                if (e is DashBlock) {
+                    n++;
+                } else if (e is CrumblePlatform) {
+                    if (e.Collidable) {
+                        n++;
+                    }
+                } else if (e is FallingBlock) {
+                    if (!((FallingBlock) e).Triggered) {
+                        n++;
+                    }
+                }
+            }
+            return n;
         }
 
         // Every collidable entity of the current room except the player and the tile grids.
@@ -658,6 +762,10 @@ namespace Celeste.Mod.RLBridge {
                 sb.Append(",\"w\":").Append(F(e.Width));
                 sb.Append(",\"h\":").Append(F(e.Height));
                 sb.Append(",\"collidable\":").Append(B(e.Collidable));
+                char k = Kind(e);
+                if (k != '\0') {
+                    sb.Append(",\"kind\":\"").Append(k).Append('"');
+                }
                 Spikes sp = e as Spikes;
                 if (sp != null) {
                     sb.Append(",\"dir\":").Append(Str(sp.Direction.ToString()));

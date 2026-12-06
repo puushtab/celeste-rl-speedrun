@@ -94,8 +94,10 @@ class RoomSearch:
 
     @staticmethod
     def key(s):
+        # breakables: dash / crumble / falling blocks still standing (mod 0.2+). Breaking one
+        # opens the room, so the same spot before and after is a different cell.
         p = s["player"]
-        return (int(p["x"]) // 8, int(p["y"]) // 8, int(p["dashes"] > 0))
+        return (int(p["x"]) // 8, int(p["y"]) // 8, int(p["dashes"] > 0), int(s.get("breakables", 0)))
 
     def outcome(self, s):
         """None while the room is still being played, else 'ok' or the reason it ended."""
@@ -241,7 +243,8 @@ def chapter_pass(b, a, rng, rooms, gdist, fixed_route, out_dir, budget, seed_run
             if target is not None and not np.isfinite(rs.rmap.dist).any():
                 log(f"  room {room} -> {tname}: no opening on that side, skipped")
                 continue
-            log(f"  room {k + 1} '{room}' -> {tname}")
+            extra = rs.rmap.summary()
+            log(f"  room {k + 1} '{room}' -> {tname}" + (f"  (special solids: {extra})" if extra else ""))
             if seed_run and k < len(seed_run["rooms"]) and seed_run["rooms"][k]["room"] == room:
                 # start from the best known inputs for this room, if they still work from this entry state
                 o, frames, _ = rs.play(seed_run["rooms"][k]["segs"])

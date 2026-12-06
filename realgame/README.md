@@ -113,8 +113,8 @@ One text line per request, one JSON line per reply.
 | `step <mask> <n>` | hold the buttons in `mask` for `n` frames (L=1 R=2 U=4 D=8 Jump=16 Dash=32 Grab=64), reply with the state |
 | `reset <area> <room or -> [fast or full]` | `fast`: kill and respawn in the current room. `full`: reload the chapter at that room |
 | `state` | room, timer, deaths, completed flag, player position, speed, dashes, stamina, state |
-| `grid` | solid cells of the current room on the 8 px grid |
-| `entities` | type and hitbox of every collidable entity in the room |
+| `grid` | solid cells of the current room on the 8 px grid (`rows`), and what each cell is (`kinds`, below) |
+| `entities` | type, hitbox and planner `kind` of every collidable entity in the room |
 | `rooms` | name and bounds of every room of the chapter |
 | `draw <n>` / `budget <ms>` | rendering rate and time slice per window update |
 | `pace <0 or 1>` | 1 = one game frame per window update: normal speed, every frame drawn |
@@ -131,3 +131,26 @@ One text line per request, one JSON line per reply.
 * A CelesteTAS playback that is still active or paused at its end freezes the game for the
   bridge too. Stop it (Right Ctrl in the game) before connecting.
 * Inputs are injected as the first keyboard key bound to each action; Grab must be in Hold mode.
+
+### Cell kinds (mod 0.2+)
+
+`grid` also returns `kinds`, one character per cell, so a planner can tell walls it may get
+through from walls it may not:
+
+| kind | meaning | `RoomMap` distance |
+|---|---|---|
+| `#` | static tiles | wall |
+| `E` | other entity solid (gates, barriers, non-dashable dash blocks...) | wall |
+| `.` | free | 8 px per cell |
+| `W` | fake wall: drawn as tiles, not solid (hidden passages) | free |
+| `J` | jump-through ledge | free |
+| `D` | dash block, breaks when dashed into | +8 px |
+| `C` | crumble platform | +16 px |
+| `F` | falling block | +16 px |
+| `M` | moving block (zip, swap, move, Kevin, bounce) | +24 px |
+| `R` | dream block | +4 px |
+
+`state` carries `breakables`: dash blocks, solid crumble platforms and untriggered falling
+blocks still standing. It changes exactly when one breaks or falls, and the chapter search puts it
+in its cell key, so a spot reached after breaking a wall is a new cell. `RoomMap(...,
+passable=False)` gives back the old behaviour where every solid is a wall.
