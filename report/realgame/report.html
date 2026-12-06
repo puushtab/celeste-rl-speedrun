@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Speedrunning Forsaken City in the real game</title>
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.3pt; line-height: 1.38; color: #1f2430; }
+.page { width: 210mm; height: 297mm; padding: 15mm 17mm 14mm; page-break-after: always; position: relative; overflow: hidden; }
+.page:last-child { page-break-after: auto; }
+h1 { font-size: 21pt; margin: 0 0 2mm; line-height: 1.15; letter-spacing: -0.2pt; }
+h2 { font-size: 13pt; margin: 0 0 2.5mm; padding-bottom: 1.2mm; border-bottom: 1.2pt solid #2f6fde; }
+h3 { font-size: 10.4pt; margin: 3.4mm 0 1mm; color: #1d4fae; }
+p { margin: 0 0 2mm; }
+ul, ol { margin: 0 0 2mm; padding-left: 5mm; }
+li { margin-bottom: 0.9mm; }
+.sub { color: #6b7280; font-size: 10pt; margin-bottom: 4mm; }
+.foot { position: absolute; bottom: 7mm; left: 17mm; right: 17mm; font-size: 7.8pt; color: #9ca3af; display: flex; justify-content: space-between; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 3mm 0 4mm; }
+.kpi { border: 0.8pt solid #d6dbe4; border-radius: 2mm; padding: 2.4mm 3mm; }
+.kpi b { display: block; font-size: 15pt; color: #1d4fae; line-height: 1.15; }
+.kpi span { font-size: 8.2pt; color: #6b7280; }
+.box { background: #f4f6fa; border-left: 2.4pt solid #2f6fde; padding: 2.4mm 3.4mm; margin: 2.5mm 0; border-radius: 0 1.5mm 1.5mm 0; }
+.warn { border-left-color: #d98a1f; background: #fdf6ea; }
+table { border-collapse: collapse; width: 100%; font-size: 8.6pt; margin: 1.5mm 0 2.5mm; }
+th { text-align: left; border-bottom: 1pt solid #1f2430; padding: 1mm 1.6mm; font-weight: 600; }
+td { border-bottom: 0.5pt solid #e1e5ec; padding: 0.9mm 1.6mm; vertical-align: top; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+code, pre { font-family: Consolas, "Courier New", monospace; font-size: 8.3pt; }
+pre { background: #f4f6fa; border: 0.6pt solid #dde2ea; border-radius: 1.5mm; padding: 2.2mm 3mm; margin: 1.5mm 0 2.5mm; line-height: 1.33; white-space: pre-wrap; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+.flow { display: flex; align-items: stretch; gap: 1.6mm; margin: 2.5mm 0 3mm; font-size: 8.4pt; }
+.flow div { flex: 1; border: 0.8pt solid #9db7ea; background: #eef3fd; border-radius: 1.6mm; padding: 1.8mm 2mm; text-align: center; }
+.flow div b { display: block; color: #1d4fae; }
+.flow i { align-self: center; font-style: normal; color: #6b7280; }
+img { max-width: 100%; display: block; }
+.cap { font-size: 8pt; color: #6b7280; margin: 0.8mm 0 2.5mm; }
+.math { font-family: "Cambria Math", Cambria, serif; font-size: 10.2pt; text-align: center; margin: 1.6mm 0 2mm; }
+</style></head><body>
+
+<!-- ============================== PAGE 1 ============================== -->
+<section class="page">
+<h1>Speedrunning Forsaken City in the real game</h1>
+<div class="sub">Work report, celeste-rl-speedrun, branch <code>claude/real-game-bridge</code>. Night of 5 to 6 December 2026. Results as of 22:50, search still running.</div>
+
+<div class="kpis">
+<div class="kpi"><b>1:38.26</b><span>best full chapter, game timer, 0 deaths</span></div>
+<div class="kpi"><b>6,125</b><span>input frames, 20 rooms, replay-verified</span></div>
+<div class="kpi"><b>~2,500</b><span>game frames per second through the bridge (about 45x real time)</span></div>
+<div class="kpi"><b>49.08 s</b><span>reference TAS (human record 52.45 s)</span></div>
+</div>
+
+<h2>1. Summary</h2>
+<p>Until tonight the project trained only in its own C simulator, on an original chapter. The real game was reached only by exporting a <code>.tas</code> input file, which could not work because the levels differ. This report covers the work that moved the project <b>into the commercial game itself</b>: a mod that lets Python drive Celeste frame by frame, a search algorithm (Go-Explore) running inside the game, and a first complete, deathless run of chapter 1 (Forsaken City) found with no human demonstration.</p>
+<p>The best run so far takes <b>1 min 38.26 s</b> on the chapter timer. That is twice the tool-assisted record (49.08 s). The search is still improving it. Sections 5 and 6 explain why the gap exists and how to close it.</p>
+
+<h2>2. What was done, in order</h2>
+<table>
+<tr><th style="width:27mm">Step</th><th>What happened</th><th style="width:52mm">Outcome</th></tr>
+<tr><td>Baseline replay</td><td>Replayed the simulator's <code>best.tas</code> in the real 1A with CelesteTAS and logged every frame.</td><td>Never left room 1, 7 deaths. Expected: the simulator's levels are original.</td></tr>
+<tr><td>Bridge mod</td><td>Wrote <b>CelesteRLBridge</b>, an Everest mod in C#. It hooks the game loop and serves a local socket: hold these buttons for N frames, return the player's state. Built with the C# compiler that ships with Windows.</td><td>Lockstep control, deterministic replays, about 2,500 frames/s with drawing off.</td></tr>
+<tr><td>Gym environment</td><td><code>CelesteRealEnv</code>: same 72 actions as the simulator, tile-window observation, shaped reward.</td><td>The repo's learners plug into the real game unchanged.</td></tr>
+<tr><td>DQN on room 1</td><td>Two 120,000-step runs (9 min each). The first had no shaping reward because of an adjacency bug (rooms sit 4 px apart); the second had it fixed.</td><td>1 clear in 400 episodes, then 150 clears in 473 (41 of the last 50).</td></tr>
+<tr><td>Room search</td><td>Go-Explore on room 1, restoring states by replaying inputs.</td><td>Cleared in 176 frames after 69 s. Its <code>.tas</code> replays in CelesteTAS.</td></tr>
+<tr><td>Playback and video</td><td>Added a paced mode (one frame per window update) and frame capture to the mod.</td><td>Smooth 60 fps viewing, mp4 export.</td></tr>
+<tr><td>Save-states</td><td>Exposed Speedrun Tool's save-states through the mod.</td><td>Load in about 3 ms; 20 of 20 reloads gave identical trajectories.</td></tr>
+<tr><td>Chapter search</td><td>Go-Explore room after room with exact entry states, input polishing, chaining, and a verification replay.</td><td>First full run: 6,125 frames, 1:38.26, 0 deaths.</td></tr>
+</table>
+
+<h3>Architecture</h3>
+<div class="flow">
+<div><b>Search or learner</b>Python: Go-Explore, DQN</div><i>&#8596;</i>
+<div><b>Bridge client</b><code>bridge.py</code>, <code>gym_env.py</code></div><i>&#8596;</i>
+<div><b>TCP, localhost</b>text request, JSON reply</div><i>&#8596;</i>
+<div><b>CelesteRLBridge</b>C# mod inside the game process</div><i>&#8596;</i>
+<div><b>Celeste</b>real physics, real levels, Speedrun Tool save-states</div>
+</div>
+<p>While a client is attached, the game only advances when asked. Inputs are injected as keyboard state before the game computes its own press edges and input buffers, so the game treats them exactly like a player's. No window focus is needed, and rendering can be skipped.</p>
+<div class="foot"><span>celeste-rl-speedrun, real-game report</span><span>1 / 5</span></div>
+</section>
+
+<!-- ============================== PAGE 2 ============================== -->
+<section class="page">
+<h2>3. The algorithm, explained: Go-Explore</h2>
+
+<h3>3.1 The problem</h3>
+<p>A speedrun is a sequential decision problem. At each frame <i>t</i> the game is in a state <i>s<sub>t</sub></i> (position, speed, dash, stamina, timers, every entity of the room). We choose an action <i>a<sub>t</sub></i>: which of 7 buttons are held (left, right, up, down, jump, dash, grab), which gives 72 meaningful combinations. The game computes <i>s<sub>t+1</sub> = f(s<sub>t</sub>, a<sub>t</sub>)</i>. In Celeste, <i>f</i> is <b>deterministic</b>: same state and same inputs always give the same result. The goal is the shortest input sequence that reaches the end of the chapter.</p>
+<p>Three things make this hard for reinforcement learning:</p>
+<ul>
+<li><b>Sparse reward.</b> Nothing tells the agent it is doing well until it leaves a room. Random play almost never does.</li>
+<li><b>Long horizon.</b> A full run is about 6,000 decisions. One wrong frame over spikes ends the attempt.</li>
+<li><b>Exploration.</b> An agent that always restarts from the beginning spends nearly all its time redoing the first seconds and rarely sees the hard parts.</li>
+</ul>
+
+<h3>3.2 The idea: first return, then explore</h3>
+<p>Go-Explore (Ecoffet et al., Uber AI, <i>Nature</i> 2021) was designed for exactly this situation. Its authors name two failures of ordinary exploration. <b>Detachment</b>: the agent forgets promising places it reached earlier. <b>Derailment</b>: when it tries to go back to a promising place, its own random exploration knocks it off course before it gets there. The cure is simple:</p>
+<div class="box"><b>Remember</b> every interesting state in an archive. To explore, <b>first return</b> to one of them exactly, with no randomness, and <b>only then explore</b> from it.</div>
+<p>With save-states, "return exactly" is free. Go-Explore has two phases. Phase 1, used here, is this archive search; it outputs an input sequence, not a neural network. Phase 2 trains a network with RL on the phase 1 runs (section 6).</p>
+
+<h3>3.3 The five ingredients, as implemented</h3>
+<ol>
+<li><b>Cell.</b> Two states are treated as "the same place" if they fall in the same cell. Ours: <code>cell = (floor(x / 8), floor(y / 8), has_dash)</code>, i.e. the tile Madeline is on and whether she can still dash. Coarse cells keep the archive small (500 to 2,000 per room).</li>
+<li><b>Archive.</b> A dictionary from cell to the best way known to reach it: the input list, its length in frames, and a visit count. When a cell is reached again with <b>fewer frames</b>, its entry is replaced. This is what turns exploration into speed optimisation.</li>
+<li><b>Selection.</b> Each iteration picks one cell to explore from, at random with weight</li>
+</ol>
+<div class="math">w(c) = 1 / &radic;(visits(c) + 1) &nbsp;&times;&nbsp; 1 / (1 + d(c) / 24)&sup2;</div>
+<p style="margin-left:5mm">The first factor favours cells tried less often (novelty). The second favours cells close to the exit: <i>d(c)</i> is the <b>geodesic distance</b> in pixels to the room's exit, computed once per room by breadth-first search through the free tiles (it goes around walls, unlike a straight line).</p>
+<ol start="4">
+<li><b>Return.</b> Load the save-state taken when the run entered the room (about 3 ms), then replay the cell's stored inputs. Determinism guarantees we land in the same state.</li>
+<li><b>Explore.</b> Play 25 random input segments. Each segment keeps the previous buttons with probability 0.5 (real play holds buttons), otherwise draws one of the 72 combinations uniformly. Its duration is drawn from {1, 2, 2, 3, 4, 4, 6, 8, 12} frames. After each segment the state is offered to the archive. The attempt stops on death, a wrong exit, or when already slower than the best known exit.</li>
+</ol>
+
+<pre>archive = { cell(entry_state): (inputs=[], frames=0) }
+repeat until the room's time budget is used:
+    c = sample a cell with probability proportional to w(c)             # select
+    load_savestate(room_entry); replay(archive[c].inputs)               # return
+    for 25 segments:                                                    # explore
+        hold a (mostly) random button set for a few frames
+        if entered the next room: keep the run if it is the shortest; stop
+        if died or took a wrong exit: stop
+        if cell(state) is new, or reached in fewer frames: archive[cell(state)] = run so far</pre>
+<div class="foot"><span>celeste-rl-speedrun, real-game report</span><span>2 / 5</span></div>
+</section>
+
+<!-- ============================== PAGE 3 ============================== -->
+<section class="page">
+<h3>3.4 Polishing: stochastic hill climbing on the inputs</h3>
+<p>The first run that exits a room is clumsy: it was built from random segments. Once one exists, 60% of the iterations switch from exploring to <b>polishing</b> it. One polishing step copies the best input list, applies one random <b>mutation</b>, and replays it from the room's entry save-state:</p>
+<div class="cols">
+<ul style="margin-bottom:0">
+<li>delete a segment</li>
+<li>shorten a segment by 1 to 3 frames</li>
+<li>lengthen a segment by 1 or 2 frames</li>
+</ul>
+<ul style="margin-bottom:0">
+<li>replace a segment's buttons by a random set</li>
+<li>toggle one button in a segment</li>
+<li>move one frame from a segment to the next</li>
+</ul>
+</div>
+<p style="margin-top:2mm">The mutated run is kept if it <b>still exits and is not slower</b>. Accepting equal-length runs matters: it lets the search drift across plateaus of equally fast runs until one of them opens a real gain. This is a (1+1) evolution strategy, the same principle as the frame-level polish used on the simulator in the main report.</p>
+
+<h3>3.5 From rooms to a chapter</h3>
+<div class="flow">
+<div><b>1. Entry state</b>save-state where the best run entered room k</div><i>&#8594;</i>
+<div><b>2. Search</b>Go-Explore until the first exit, then extra time</div><i>&#8594;</i>
+<div><b>3. Polish</b>mutations interleaved with exploration</div><i>&#8594;</i>
+<div><b>4. Chain</b>play the best run, wait out the transition, save-state in room k+1</div><i>&#8594;</i>
+<div><b>5. Verify</b>replay all inputs from a fresh chapter load</div>
+</div>
+<ul>
+<li><b>Time budget per room.</b> Search until the first exit (give up after 10 to 15 minutes), then continue for max(40 s, half the time the first exit took), capped at 150 s. Hard rooms automatically get more time.</li>
+<li><b>Which exit.</b> Rooms are neighbours when their bounding boxes touch. The first pass chose exits by itself and entered room 11 from a side with no way up, so later passes follow the fixed order 1, 2, 3, 4, 3b, 5, 6, 6a, 6b, 6c, 7, 8, 8b, 9, 9b, 10a, 11, 12, 12a, end.</li>
+<li><b>Passes.</b> After a full run, the whole chapter is searched again with another random seed and a larger budget (x1.5, x2, ...). Each room starts from the previous best inputs when they still work from the new entry state. The best verified full run is kept.</li>
+<li><b>Verification.</b> A run only counts if replaying its complete input list from a fresh load, with no save-states, finishes the chapter. This guards against any save-state artefact.</li>
+</ul>
+
+<h3>3.6 The reinforcement-learning baseline: DQN</h3>
+<p>For comparison, a standard deep RL agent (Stable-Baselines3 DQN, the repo's bench settings) was trained on room 1 through the same bridge. DQN learns a network <i>Q(s, a)</i> estimating the future return of each of the 72 actions and regresses it towards the Bellman target:</p>
+<div class="math">Q(s, a) &nbsp;&larr;&nbsp; r + &gamma; &middot; max<sub>a'</sub> Q<sub>target</sub>(s', a')</div>
+<p>It acts greedily on <i>Q</i> except for a fraction &epsilon; of random actions (1.0 decaying to 0.05), stores transitions in a replay buffer, and always restarts from the room's spawn. The reward is &minus;1 per step plus <b>potential-based shaping</b> <i>&Phi;(s') &minus; &Phi;(s)</i> with <i>&Phi; = &minus;d / (4 &middot; frameskip)</i>: moving towards the exit along the geodesic path is rewarded immediately, without changing which policy is optimal.</p>
+
+<h3>3.7 Why the search beats the learner here</h3>
+<table>
+<tr><th style="width:36mm"></th><th>Go-Explore, phase 1</th><th>DQN</th></tr>
+<tr><td>Restarts from</td><td>any state ever reached (archive)</td><td>the spawn point only</td></tr>
+<tr><td>Uses determinism</td><td>yes, it is what makes "return" exact</td><td>no</td></tr>
+<tr><td>Needs a reward signal</td><td>no, only "exit reached" and a frame count</td><td>yes, fails without shaping</td></tr>
+<tr><td>Output</td><td>one fixed input list (open loop)</td><td>a policy that reacts to the state</td></tr>
+<tr><td>Cost per room here</td><td>1.5 to 5 minutes</td><td>9 minutes, room 1 only, not reliable</td></tr>
+</table>
+<div class="box warn">Honest labelling: phase 1 of Go-Explore is a search method from the RL literature, not a trained agent. Nothing in the 1:38 run is a neural network. The DQN experiments are the only "learning" so far.</div>
+<div class="foot"><span>celeste-rl-speedrun, real-game report</span><span>3 / 5</span></div>
+</section>
+
+<!-- ============================== PAGE 4 ============================== -->
+<section class="page">
+<h2>4. Code and results</h2>
+<h3>4.1 Code written (about 1,870 lines, 5 commits on the branch, not pushed)</h3>
+<table>
+<tr><th style="width:62mm">File</th><th class="n" style="width:12mm">Lines</th><th>Role</th></tr>
+<tr><td><code>realgame/mod/CelesteRLBridge/RLBridgeModule.cs</code></td><td class="n">693</td><td>The mod. Hooks <code>Engine.Update</code>, <code>MInput.Update</code>, <code>Engine.Draw</code>. Commands: <code>step</code>, <code>reset</code>, <code>state</code>, <code>grid</code>, <code>entities</code>, <code>rooms</code>, <code>save</code> / <code>load</code>, <code>pace</code>, <code>record</code>. Built by <code>build.ps1</code> with Windows' own <code>csc.exe</code>.</td></tr>
+<tr><td><code>celeste_rl/realgame/bridge.py</code></td><td class="n">141</td><td>Socket client: one method per command.</td></tr>
+<tr><td><code>celeste_rl/realgame/gym_env.py</code></td><td class="n">220</td><td><code>CelesteRealEnv</code> (Gymnasium) and <code>RoomMap</code>: tile grid, spikes, geodesic distance to the exit.</td></tr>
+<tr><td><code>scripts/realgame_chapter.py</code></td><td class="n">400</td><td>The chapter search of section 3: <code>RoomSearch</code> (explore, polish), chaining, passes, verification, video.</td></tr>
+<tr><td><code>scripts/realgame_search.py</code>, <code>realgame_dqn.py</code></td><td class="n">166</td><td>Single-room Go-Explore without save-states (first prototype); SB3 DQN on one room.</td></tr>
+<tr><td><code>scripts/realgame_watch.py</code>, <code>export_tas.py</code>, <code>realgame_smoke.py</code></td><td class="n">250</td><td>Normal-speed playback and mp4, CelesteTAS export, connection and determinism test.</td></tr>
+</table>
+<p>Third-party: Everest (mod loader), Speedrun Tool (save-states), CelesteTAS (independent replay), Stable-Baselines3 (DQN).</p>
+
+<h3>4.2 Bridge measurements</h3>
+<table>
+<tr><th>Quantity</th><th class="n">Measured</th><th>How</th></tr>
+<tr><td>Stepping speed, drawing off</td><td class="n">2,480 to 2,770 frames/s</td><td>random agent, 1,500 and 600 env steps</td></tr>
+<tr><td>Determinism</td><td class="n">3 of 3, then 20 of 20 identical</td><td>same inputs after reset; same inputs after save-state load</td></tr>
+<tr><td>Save-state load</td><td class="n">2 to 5 ms</td><td>20 loads (first one 63 ms)</td></tr>
+<tr><td>Respawn reset / full chapter reload</td><td class="n">0.06 s / 0.3 to 0.65 s</td><td>timed from Python</td></tr>
+</table>
+
+<h3>4.3 Full chapter, best run so far (pass 3)</h3>
+<img src="rooms.png" alt="time per room">
+<div class="cap">Time in each room, best full run. Total 6,125 frames: 5,388 in rooms (89.8 s) plus 737 of room transitions. Chapter timer 1:38.26, no deaths. Pass 3 used 85,073 search iterations in 40 minutes.</div>
+
+<div class="cols">
+<div>
+<h3 style="margin-top:0">4.4 Search effort (pass 3)</h3>
+<table>
+<tr><th>Room</th><th class="n">First exit after</th><th class="n">Iterations</th><th class="n">Cells</th></tr>
+<tr><td>8</td><td class="n">59 s</td><td class="n">4,712</td><td class="n">791</td></tr>
+<tr><td>10a</td><td class="n">138 s</td><td class="n">5,091</td><td class="n">1,026</td></tr>
+<tr><td>12</td><td class="n">206 s</td><td class="n">10,236</td><td class="n">1,293</td></tr>
+<tr><td>12a</td><td class="n">196 s</td><td class="n">11,234</td><td class="n">2,109</td></tr>
+</table>
+<p>Pass 4 is running with x1.5 budget. Its first 7 rooms total 1,634 frames against 1,842 in pass 3 (11% faster).</p>
+</div>
+<div>
+<h3 style="margin-top:0">4.5 DQN on room 1</h3>
+<img src="dqn.png" alt="DQN learning curves" style="width:58mm">
+<div class="cap">No shaping: 1 clear in 400 episodes. Shaped: 150 in 473, best 160 frames. The final greedy run failed in both.</div>
+</div>
+</div>
+<div class="foot"><span>celeste-rl-speedrun, real-game report</span><span>4 / 5</span></div>
+</section>
+
+<!-- ============================== PAGE 5 ============================== -->
+<section class="page">
+<h2>5. Interpretation</h2>
+<div class="cols">
+<div>
+<p><b>The pipeline is sound.</b> A complete, deathless run of a real chapter was produced from nothing but the game itself in about 40 minutes of search, and it survives a replay from a fresh load. Determinism and 3 ms save-states are what make this possible. The simulator is no longer needed to produce real-game results.</p>
+<p><b>The time is still twice the TAS.</b> In-room time is 89.8 s; the TAS total is 49.1 s including transitions. Four causes, in my estimated order of weight:</p>
+<ol>
+<li><b>Random inputs do not find speed tech.</b> Hypers, wavedashes and wall bounces need precise multi-frame button patterns. Uniform random segments rarely produce them, and one-step mutations rarely assemble them. Most of the route is walking, jumping and plain dashes.</li>
+<li><b>Short searches.</b> Most rooms got 80 to 100 s. Pass 4, with 50% more time, is already 11% faster on the first 7 rooms, so the runs are far from converged.</li>
+</ol>
+</div>
+<div>
+<ol start="3">
+<li><b>Greedy chaining.</b> Each room keeps only its fastest exit. A slightly slower exit with more speed or a spare dash could save more in the next room; the search cannot see that.</li>
+<li><b>Coarse cells.</b> A cell ignores speed. A slow arrival that came first can hide a fast arrival that needs one more frame, because only the frame count is compared.</li>
+</ol>
+<p><b>Where the time is lost.</b> Rooms 11, 12, 10a, 6 and 12a cost 5.9 to 8.3 s each, against a TAS average of 2.45 s per room. The last four rooms also took longest to exit at all (2 to 3.5 minutes), which marks them as the hard exploration problems.</p>
+<p><b>DQN.</b> The shaping reward is the difference between 0% and 80% of episodes cleared, so the reward design is right. But the greedy policy still fails: it depends on its 5% random actions to get unstuck. One room, unreliable, 9 minutes: plain DQN is not a route to a chapter run.</p>
+</div>
+</div>
+<div class="box warn"><b>Caveats.</b> Reference times (TAS 49.079 s, human 52.445 s) are those quoted in the repo's REPORT.md. The full-run <code>.tas</code> was verified by the bridge replay, not yet inside CelesteTAS (only the room-1 file was). The first video plays about 6% fast (duplicate frames removed). Times vary between seeds by tens of frames per room.</div>
+
+<h2>6. Next steps to improve the result</h2>
+<table>
+<tr><th style="width:5mm">#</th><th style="width:45mm">Step</th><th>What it changes</th><th style="width:27mm">Effort</th></tr>
+<tr><td>1</td><td><b>Let the passes run</b></td><td>Running until about 06:00: more time per room, re-seeded from the best run. Cheap, steady gains; I expect a plateau well above the TAS.</td><td>none</td></tr>
+<tr><td>2</td><td><b>Tech macro-actions</b></td><td>Add multi-frame moves to the exploration alphabet (hyper, super, wavedash, wall bounce), each a fixed button pattern with a random direction. Attacks cause 1; likely the largest single gain.</td><td>half a day</td></tr>
+<tr><td>3</td><td><b>Better cells and exits</b></td><td>Add a speed bucket to the cell, and keep the 3 to 5 best distinct exits of each room (beam search) so the next room can choose. Attacks causes 3 and 4.</td><td>half a day</td></tr>
+<tr><td>4</td><td><b>Whole-run polish</b></td><td>Mutate the complete input list around room boundaries, where chaining left idle frames, and re-verify.</td><td>2 to 3 hours</td></tr>
+<tr><td>5</td><td><b>Several game instances</b></td><td>The mod already reads its port from an environment variable. 3 or 4 copies of the game would multiply search throughput.</td><td>half a day, needs testing with Steam</td></tr>
+<tr><td>6</td><td><b>Phase 2: a real policy</b></td><td>Train PPO by imitation of the best run, then RL fine-tuning from save-states along the run. This makes the result RL in the strict sense. In the simulator it reached 31.5 s against 31.0 s for the search. Needs moving blocks in the observation first.</td><td>2 to 3 days</td></tr>
+</table>
+<p><b>Recommended order:</b> 1 (running), then 2 and 3 together with a new overnight search, then 4. Step 6 is independent. Also pending: check the full <code>.tas</code> in CelesteTAS, re-film, push the branch on approval. Steps 1 to 4 should land between today's 98 s and the TAS's 49 s; I cannot honestly predict where.</p>
+<div class="foot"><span>celeste-rl-speedrun, real-game report</span><span>5 / 5</span></div>
+</section>
+<script>
+document.querySelectorAll('.page').forEach(function (p, i) {
+  var last = p.querySelector('.foot').previousElementSibling;
+  var room = p.querySelector('.foot').getBoundingClientRect().top - last.getBoundingClientRect().bottom;
+  p.setAttribute('data-room-px', Math.round(room));
+});
+</script>
+</body></html>
