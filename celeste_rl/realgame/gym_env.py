@@ -17,7 +17,6 @@ episode starts from the room's spawn point.
 """
 from __future__ import annotations
 
-import time
 from collections import deque
 
 import gymnasium as gym
@@ -39,7 +38,7 @@ class RoomMap:
     def __init__(self, bridge: Bridge, rooms: list[dict], exclude: set[str]):
         g = bridge.grid()
         self.name = g["room"]
-        self.x0, self.y0, w, h = g["bounds"]
+        self.x0, self.y0, self.pw, self.ph = g["bounds"]
         self.solid = np.array([[c == "#" for c in row] for row in g["rows"]], dtype=bool)
         self.h, self.w = self.solid.shape
         self.hazard = np.zeros_like(self.solid)
@@ -55,23 +54,26 @@ class RoomMap:
         self.max_dist = float(finite.max()) if finite.size else 1.0
 
     def _exit_cells(self, rooms, exclude):
-        """Free border cells that touch another room."""
+        """Free border cells that touch another room (rooms can sit up to 8 px apart)."""
         cells = []
-        x1, y1 = self.x0 + self.w * 8, self.y0 + self.h * 8
+        x0, y0, x1, y1 = self.x0, self.y0, self.x0 + self.pw, self.y0 + self.ph
+        gap = 8
         for r in rooms:
             if r["name"] == self.name or r["name"] in exclude:
                 continue
             rx, ry, rw, rh = r["bounds"]
-            ox0, ox1 = max(self.x0, rx), min(x1, rx + rw)   # horizontal overlap
-            oy0, oy1 = max(self.y0, ry), min(y1, ry + rh)   # vertical overlap
-            if rx == x1 and oy1 > oy0:                       # neighbour on the right
-                cells += [(self.w - 1, cy) for cy in range((oy0 - self.y0) // 8, (oy1 - self.y0) // 8)]
-            elif rx + rw == self.x0 and oy1 > oy0:           # on the left
-                cells += [(0, cy) for cy in range((oy0 - self.y0) // 8, (oy1 - self.y0) // 8)]
-            elif ry + rh == self.y0 and ox1 > ox0:           # above
-                cells += [(cx, 0) for cx in range((ox0 - self.x0) // 8, (ox1 - self.x0) // 8)]
-            elif ry == y1 and ox1 > ox0:                     # below
-                cells += [(cx, self.h - 1) for cx in range((ox0 - self.x0) // 8, (ox1 - self.x0) // 8)]
+            ox0, ox1 = max(x0, rx), min(x1, rx + rw)   # horizontal overlap
+            oy0, oy1 = max(y0, ry), min(y1, ry + rh)   # vertical overlap
+            cols = range((ox0 - x0) // 8, min(self.w, (ox1 - x0 + 7) // 8))
+            rws = range((oy0 - y0) // 8, min(self.h, (oy1 - y0 + 7) // 8))
+            if 0 <= rx - x1 <= gap and oy1 > oy0:            # neighbour on the right
+                cells += [(self.w - 1, cy) for cy in rws]
+            elif 0 <= x0 - (rx + rw) <= gap and oy1 > oy0:   # on the left
+                cells += [(0, cy) for cy in rws]
+            elif 0 <= y0 - (ry + rh) <= gap and ox1 > ox0:   # above
+                cells += [(cx, 0) for cx in cols]
+            elif 0 <= ry - y1 <= gap and ox1 > ox0:          # below
+                cells += [(cx, self.h - 1) for cx in cols]
         return [(cx, cy) for cx, cy in cells if not self.solid[cy, cx]]
 
     def _geodesic(self, rooms, exclude):
@@ -130,12 +132,12 @@ class CelesteRealEnv(gym.Env):
         self.frameskip = frameskip
         self.max_steps = max_steps if max_steps is not None else 1200 // frameskip
         self.full_reset = full_reset
-        self.realtime = realtime   # pace steps at 60 frames per second, for watching
-        self._next_t = 0.0
+        self.realtime = realtime   # normal speed, every frame drawn, for watching
         self.action_space = spaces.Discrete(N_ACTIONS)
         self.observation_space = spaces.Box(-np.inf, np.inf, shape=(OBS_DIM,), dtype=np.float32)
         self.bridge = Bridge(host, port)
         self.bridge.set_draw_every(1 if realtime else draw_every)
+        self.bridge.set_paced(realtime)
         self.phi_scale = 1.0 / (4.0 * frameskip)   # a dash moves about 4 px per frame
         self._maps: dict[str, RoomMap] = {}
         self._rooms = None
@@ -174,11 +176,6 @@ class CelesteRealEnv(gym.Env):
         ], dtype=np.float32)
         return np.concatenate([scal, m.window(p["x"], p["y"]).ravel()])
 
-    def _pace(self, frames):
-        if self.realtime:
-            self._next_t = max(self._next_t, time.perf_counter() - 0.1) + frames / 60.0
-            time.sleep(max(0.0, self._next_t - time.perf_counter()))
-
     # ---- gym API ------------------------------------------------------------
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
@@ -195,20 +192,12 @@ class CelesteRealEnv(gym.Env):
     def step(self, action):
         f0 = self._s["frames"]
         s = self.bridge.step(action_to_mask(int(action)), self.frameskip)
-        self._pace(self.frameskip)
         died = bool(s.get("died"))
         cleared = s.get("room") != self.start_room or bool(s.get("completed"))
         if died and not cleared:
             # play the death and respawn out; its frames are charged to this step
             self.deaths += 1
-            if self.realtime:   # let the death and respawn play at normal speed
-                for _ in range(600):
-                    s = self.bridge.step(0, 1)
-                    self._pace(1)
-                    if not s.get("died") and s.get("player", {}).get("in_control"):
-                        break
-            else:
-                s = self.bridge.reset(self.area, self.start_room)
+            s = self.bridge.reset(self.area, self.start_room)
         self.t += 1
         elapsed = s["frames"] - f0
         reward = -elapsed / self.frameskip
@@ -224,4 +213,8 @@ class CelesteRealEnv(gym.Env):
         return obs, float(reward), cleared, (not cleared and self.t >= self.max_steps), info
 
     def close(self):
+        try:
+            self.bridge.set_paced(False)
+        except Exception:
+            pass
         self.bridge.close()
