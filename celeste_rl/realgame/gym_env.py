@@ -10,10 +10,13 @@
   the clock keeps running.
 * The episode ends when the player enters another room, or the chapter is completed.
 * Observation: 14 player numbers + a 15x11 tile window with 2 channels (solid, spikes).
+  In the solid channel 1 is a wall and 0.5 a solid that can be got through (dash block, crumble
+  platform, falling or moving block); fake walls are 0, like free cells.
 
-Limits of this first version: the tile grid and the spikes are read once per room, so moving
-blocks (zip movers) are seen where they were at reset; there are no savestates yet, so every
-episode starts from the room's spawn point.
+Limits: the spikes are read once per room, and the solid cells are read again only when a block
+breaks, crumbles, starts to fall or comes back (the mod's `breakables` count changes), so moving
+blocks (zip movers) are seen where they were at that time; every episode starts from the room's
+spawn point.
 """
 from __future__ import annotations
 
@@ -56,6 +59,7 @@ class RoomMap:
         self.x0, self.y0, self.pw, self.ph = g["bounds"]
         self.solid = np.array([[c == "#" for c in row] for row in g["rows"]], dtype=bool)
         self.h, self.w = self.solid.shape
+        self.breakables = bridge.state().get("breakables")   # block count `solid` was read at
         if "kinds" in g:
             self.kind = np.array([list(row) for row in g["kinds"]], dtype="<U1")
         else:   # old mod: every solid is a wall
@@ -125,6 +129,14 @@ class RoomMap:
                         heapq.heappush(q, (d, nx, ny))
         return dist
 
+    def refresh(self, bridge: Bridge, breakables=None):
+        """Read the solid cells again (a block broke, crumbled, fell or came back). The kinds
+        and the distances stay as they were at load, so the shaping potential does not jump."""
+        g = bridge.grid()
+        if g["room"] == self.name:
+            self.solid = np.array([[c == "#" for c in row] for row in g["rows"]], dtype=bool)
+            self.breakables = breakables
+
     def summary(self) -> dict:
         """How many cells of each kind the room has, e.g. {'D': 12, 'W': 6}."""
         ks, ns = np.unique(self.kind, return_counts=True)
@@ -153,7 +165,8 @@ class RoomMap:
             for i in range(WIN_W):
                 gx, gy = cx + i - WIN_W // 2, cy + j - WIN_H // 2
                 if 0 <= gx < self.w and 0 <= gy < self.h:
-                    out[0, j, i] = self.solid[gy, gx]
+                    if self.solid[gy, gx]:   # 1 = wall, 0.5 = solid that breaks, falls or moves
+                        out[0, j, i] = 0.5 if self.kind[gy, gx] in PASS_COST else 1.0
                     out[1, j, i] = self.hazard[gy, gx]
         return out
 
@@ -190,6 +203,13 @@ class CelesteRealEnv(gym.Env):
                 self._rooms = self.bridge.rooms()
             self._maps[name] = RoomMap(self.bridge, self._rooms, exclude=set())
         self.map = self._maps[name]
+        self._sync_map(s)
+
+    def _sync_map(self, s):
+        """Keep the solid cells in step with the room's breakable blocks."""
+        n = s.get("breakables")
+        if n is not None and n != self.map.breakables and s.get("room") == self.map.name:
+            self.map.refresh(self.bridge, n)
 
     def _phi(self, s):
         p = s["player"]
@@ -237,6 +257,8 @@ class CelesteRealEnv(gym.Env):
             # play the death and respawn out; its frames are charged to this step
             self.deaths += 1
             s = self.bridge.reset(self.area, self.start_room)
+        if not cleared:
+            self._sync_map(s)
         self.t += 1
         elapsed = s["frames"] - f0
         reward = -elapsed / self.frameskip

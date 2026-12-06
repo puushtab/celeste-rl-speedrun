@@ -82,10 +82,10 @@ def mutate(rng, segs):
 
 
 class RoomSearch:
-    def __init__(self, b, slot, room, target, final, rng):
+    def __init__(self, b, slot, room, target, final, rng, passable=True):
         self.b, self.slot, self.room, self.target, self.final, self.rng = b, slot, room, target, final, rng
         s = b.load_state(slot)
-        self.rmap = RoomMap(b, [target] if target else [], exclude=set())
+        self.rmap = RoomMap(b, [target] if target else [], exclude=set(), passable=passable)
         p = s["player"]
         self.archive = {self.key(s): dict(frames=0, segs=[], dist=self.rmap.distance(p["x"], p["y"]), visits=0)}
         self.best = None
