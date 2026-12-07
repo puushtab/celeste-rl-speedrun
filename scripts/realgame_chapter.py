@@ -226,6 +226,8 @@ def settle(b, final_room):
 
 
 STAGE_GAP = 600.0   # px added to the distance while still in the first room of a window
+TICK = 0.017        # seconds the chapter timer advances per counted frame
+COST_TIMER = False  # --cost timer: the window search counts the chapter timer's frames (a dash's 3 freeze frames are free)
 
 
 class WindowSearch:
@@ -246,6 +248,7 @@ class WindowSearch:
         self.b, self.slot, self.room, self.mid, self.target, self.final, self.rng = b, slot, room, mid, target, final, rng
         self.tail = tail
         s = b.load_state(slot)
+        self.t0 = s.get("time", 0.0)      # chapter timer at the window's entry state
         self.maps = [RoomMap(b, [mid], exclude=set()), None]
         self.archive = {self.key(s, 0): dict(frames=0, a=[], b=None, idle=0, dist=self.dist(s, 0), visits=0)}
         self.best = self.alt = None
@@ -312,6 +315,8 @@ class WindowSearch:
         b = self.b
         s = b.step(m, n)
         st["frames"] += n
+        if COST_TIMER and "time" in s:
+            st["frames"] = int(round((s["time"] - self.t0) / TICK))
         (st["a"] if st["stage"] == 0 else st["b"]).append([m, n])
         st["s"] = s
         room = s.get("room")
@@ -329,6 +334,8 @@ class WindowSearch:
                     idle += 1
                 st.update(stage=1, idle=idle, b=[], s=s)
                 st["frames"] += idle
+                if COST_TIMER and "time" in s:
+                    st["frames"] = int(round((s["time"] - self.t0) / TICK))
                 if self.maps[1] is None:
                     self.maps[1] = RoomMap(b, [self.target] if self.target else [], exclude=set())
                     self.mid_dist = self.dist(s, 1)
@@ -692,8 +699,13 @@ def main():
     ap.add_argument("--min_break", type=int, default=20,
                     help="with --window 2: frames a line must gain to be taken although it breaks the known "
                          "inputs of the rooms after it")
+    ap.add_argument("--cost", default="frames", choices=("frames", "timer"),
+                    help="with --window 2, what is minimised: every frame played, or the frames of the chapter timer "
+                         "(a dash freezes the game for 3 frames the timer does not count); runs are then compared by chapter timer")
     ap.add_argument("--out", default="realgame/runs/chapter1")
     a = ap.parse_args()
+    global COST_TIMER
+    COST_TIMER = a.cost == "timer"
     os.makedirs(a.out, exist_ok=True)
     LOG = open(os.path.join(a.out, "log.txt"), "a")
     t_end = time.time() + a.hours * 3600
@@ -733,7 +745,11 @@ def main():
         json.dump(run, open(os.path.join(a.out, f"pass{p}", "run.json"), "w"))
         log(f"pass {p}: {run['frames']} frames, replay from a fresh load: "
             f"{'chapter completed' if ok else 'FAILED in room ' + str(room)}, chapter timer {igt} s, deaths {deaths}")
-        if ok and (best is None or run["frames"] < best["frames"]):
+        if COST_TIMER and best is not None and igt is not None and best.get("chapter_time") is not None:
+            faster = igt < best["chapter_time"] - 1e-6
+        else:
+            faster = best is None or run["frames"] < best["frames"]
+        if ok and faster:
             best = run
             json.dump(best, open(best_path, "w"))
             open(os.path.join(a.out, "best.tas"), "w").write("\n".join(build_tas(best)) + "\n")
