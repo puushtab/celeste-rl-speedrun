@@ -77,8 +77,8 @@ Windows replays to the same chapter time on Linux. Everything lives in one folde
 
    First run of this job (48 instances in three groups of 16, seeded from an 81.35 s run): the first
    pass of one group gave a verified 68.63 s run after 35 minutes, and the best verified run was
-   59.52 s after 8 hours, 58.50 s after 14.5 hours and 57.58 s after 17 hours
-   (`report/realgame/results/chapter1_best.json`; condensed search log in
+   59.52 s after 8 hours, 58.50 s after 14.5 hours, 57.58 s after 17 hours and 57.00 s after
+   22.5 hours (`report/realgame/results/chapter1_best.json`; condensed search log in
    `chapter1_cluster_log.txt`). The job was preempted once on the way and resumed by itself.
 
 Files in `realgame/linux/`: `incontainer.sh` (runs a command in the container, with
@@ -109,10 +109,13 @@ python scripts/realgame_chapter.py --area 1 --final end --hours 8 --window 2    
   (see "Cell kinds" below). `python scripts/realgame_test_solids.py` checks this against the
   running game: it lists the exits whose distance changes and runs a search to those that only
   the new map reaches (in 1A: three side rooms behind dash blocks, reached in 2 to 10 s).
-- Best run of chapter 1 so far: **57.58 s** (3630 frames, 0 deaths), from the cluster job,
+- Best run of chapter 1 so far: **57.00 s** (3590 frames, 0 deaths), from the cluster job,
   in `report/realgame/results/`. On a laptop, four full passes of the two-room window search started
-  from that run (about an hour each) found nothing faster; the log is
+  from the 57.58 s run (about an hour each) found nothing faster; the log is
   `report/realgame/results/chapter1_laptop_log.txt`.
+- `scripts/realgame_ppo.py` trains a PPO policy on the real game from a run of the search
+  (cloning, then PPO from states of the run); it replays the run it is given, and has not found a
+  faster chapter by itself.
 
 ## Python API
 
