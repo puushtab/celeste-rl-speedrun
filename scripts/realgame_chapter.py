@@ -251,6 +251,11 @@ class WindowSearch:
         self.best = self.alt = None
         self.iters = self.clears = self.polish_ok = self.tail_checks = 0
         self.outcomes = {}
+        # time weighting: frames it took to finish the window from a cell, in the clears seen so far
+        self.tte = {}
+        self.mid_dist = None          # path length of the second room, known once it is entered
+        self.speed = 2.5              # px per frame assumed where no clear has passed yet
+        self.start_key = self.key(s, 0)
 
     @staticmethod
     def key(s, stage):
@@ -258,15 +263,52 @@ class WindowSearch:
         return (stage, int(p["x"]) // 8, int(p["y"]) // 8, int(p["dashes"] > 0), int(s.get("breakables", 0)))
 
     def dist(self, s, stage):
+        """Path distance (through fake walls and breakable blocks) to the exit of the room of that stage."""
         p = s["player"]
-        return self.maps[stage].distance(p["x"], p["y"]) + (STAGE_GAP if stage == 0 else 0.0)
+        return self.maps[stage].distance(p["x"], p["y"])
+
+    def learn(self, st):
+        """A candidate cleared the window: remember, for every cell it went through, how long the rest took."""
+        total = st["frames"]
+        for k, f in st["trace"]:
+            if total - f < self.tte.get(k, 1e9):
+                self.tte[k] = total - f
+        if self.start_key in self.tte and self.mid_dist is not None:
+            # average speed of the fastest clear, a bit optimistic so that untried lines get their chance
+            d0 = self.archive[self.start_key]["dist"] + self.mid_dist
+            self.speed = max(1.5, 1.25 * d0 / self.tte[self.start_key])
+
+    def weights(self):
+        """Probability of exploring from each cell. Half by path distance to the exit (closer is better),
+        half by time: frames spent to reach the cell plus the frames expected from there to the exit
+        (measured if a clear went through the cell, else path distance / speed). A cell on a line
+        that turns away from the exit but is early for its remaining path is favoured by the second half."""
+        keys = list(self.archive.keys())
+        cells = [self.archive[k] for k in keys]
+        gap = self.mid_dist if self.mid_dist is not None else STAGE_GAP
+        d = np.array([c["dist"] + (gap if k[0] == 0 else 0.0) for k, c in zip(keys, cells)])
+        v = np.array([c["visits"] for c in cells], dtype=float)
+        g = np.array([c["frames"] for c in cells], dtype=float)
+        h = np.array([self.tte[k] if k in self.tte else dk / self.speed for k, dk in zip(keys, d)])
+        w_dist = 1.0 / np.sqrt(v + 1) / (1.0 + d / 24.0) ** 2
+        f = g + h
+        w_time = np.exp(-(f - f.min()) / 15.0) / np.sqrt(v + 1)
+        return cells, 0.5 * w_dist / w_dist.sum() + 0.5 * w_time / w_time.sum()
 
     def start(self):
         self.b.load_state(self.slot)
-        return dict(stage=0, frames=0, idle=0, a=[], b=None, s=None)
+        return dict(stage=0, frames=0, idle=0, a=[], b=None, s=None, trace=[])
 
     def advance(self, st, m, n):
         """Hold mask m for n frames. Returns None while the window is being played, else how it ended."""
+        o = self._advance(st, m, n)
+        if o is None:
+            st["trace"].append((self.key(st["s"], st["stage"]), st["frames"]))
+        elif o == "ok":
+            self.learn(st)
+        return o
+
+    def _advance(self, st, m, n):
         b = self.b
         s = b.step(m, n)
         st["frames"] += n
@@ -289,6 +331,7 @@ class WindowSearch:
                 st["frames"] += idle
                 if self.maps[1] is None:
                     self.maps[1] = RoomMap(b, [self.target] if self.target else [], exclude=set())
+                    self.mid_dist = self.dist(s, 1)
                 return None
             if room != self.room:
                 return "room:" + str(room)
@@ -361,9 +404,8 @@ class WindowSearch:
 
     def explore(self, n_explore):
         rng = self.rng
-        cells = list(self.archive.values())
-        w = np.array([1.0 / np.sqrt(c["visits"] + 1) / (1.0 + c["dist"] / 24.0) ** 2 for c in cells])
-        c = cells[rng.choice(len(cells), p=w / w.sum())]
+        cells, w = self.weights()
+        c = cells[rng.choice(len(cells), p=w)]
         c["visits"] += 1
         o, st = self.play(c["a"], c["b"])
         if o:   # should not happen: archived prefixes are alive
