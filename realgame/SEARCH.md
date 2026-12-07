@@ -318,6 +318,13 @@ strictly faster keeps the seed's exact inputs, so the entry state of the next ro
   some clear goes through it.
 - The window is two rooms. A setup that pays off two rooms later is not rewarded directly.
 - Cells are 8 px squares with no speed in the key: of two states in the same cell, only the one
-  reached in fewer frames is kept, even if the other had more speed.
-- The time weighting exists only in the window search, not in the room-by-room one.
+  reached in fewer frames is kept, even if the other had more speed. (The cooperative search can
+  add the speed band to the key: `--speed_cells`.)
+- The time weighting exists only in the window search, not in the room-by-room one. (The
+  cooperative search has it as `--time_pick`.)
+- Frames played are not what the chapter timer counts: a dash freezes the game for 3 frames that
+  the timer skips. `--cost timer` (window search and cooperative search) minimises the timer's frames.
 - Budgets are wall-clock seconds, so results depend on the machine's speed.
+
+What was added after this description was written, and what each change gave, is logged in
+[UPDATES.md](UPDATES.md).

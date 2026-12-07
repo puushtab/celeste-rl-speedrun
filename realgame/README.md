@@ -102,6 +102,9 @@ weights, input polishing, budgets, and how a run is chained and checked.
 python scripts/realgame_chapter.py --area 1 --final end --hours 8 --window 2     --route 1,2,3,4,3b,5,6,6a,6b,6c,7,8,8b,9,9b,10a,11,12,12a,end     --seed_from report/realgame/results/chapter1_best.json --out realgame/runs/chapter1
 ```
 
+- `--cost timer` (both scripts) minimises the frames the chapter timer counts instead of the frames
+  played; `realgame_parallel.py` also has `--time_pick`, `--speed_cells` and `--macros P`
+  (see [UPDATES.md](UPDATES.md)).
 - `--window 2` searches the rooms two at a time (sliding window), so that the way a room is left
   is optimised for the next room, and picks cells by expected total time as well as by path
   distance. Without it the rooms are searched one by one.
@@ -109,8 +112,9 @@ python scripts/realgame_chapter.py --area 1 --final end --hours 8 --window 2    
   (see "Cell kinds" below). `python scripts/realgame_test_solids.py` checks this against the
   running game: it lists the exits whose distance changes and runs a search to those that only
   the new map reaches (in 1A: three side rooms behind dash blocks, reached in 2 to 10 s).
-- Best run of chapter 1 so far: **57.00 s** (3590 frames, 0 deaths), from the cluster job,
-  in `report/realgame/results/`. On a laptop, four full passes of the two-room window search started
+- Best run of chapter 1 so far: **56.90 s** (3584 frames played, 0 deaths), from the cluster job,
+  in `report/realgame/results/`. The world record is 52.309 s. What was changed in the search and
+  what each change gave is logged in [UPDATES.md](UPDATES.md). On a laptop, four full passes of the two-room window search started
   from the 57.58 s run (about an hour each) found nothing faster; the log is
   `report/realgame/results/chapter1_laptop_log.txt`.
 - `scripts/realgame_ppo.py` trains a PPO policy on the real game from a run of the search
