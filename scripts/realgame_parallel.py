@@ -27,7 +27,15 @@ work, and the chapter continues from the second one unless the first is faster b
 Combining searches (--share): a pass starts from the best run of all the searches, and in every room
 it also tries the routes that the other searches' best runs (and its own) have for that room when
 they are faster. One that exits from this entry state is taken like any other exit, so gains found
-by different searches in different rooms add up instead of only the best run surviving.
+by different searches in different rooms add up instead of only the best run surviving. One that
+does not exit (the rooms before it differ) is repaired next to the search, like a seed that fails.
+--library adds the routes of every pass of every search under --share, including the passes that
+were discarded or interrupted (each pass leaves its per-room results in pass*/rooms/*.json): a
+faster route found for one room is then not lost with the rest of its pass. A route is often fast
+only because of the way the room before it was left, so runs of 2 to 6 consecutive rooms that some
+pass played faster than the current run are also tried as a whole from the entry state of their
+first room; one that fits (every room exits, and the inputs of the two rooms after it still work)
+replaces those rooms in the run the pass works from.
 
     python scripts/realgame_parallel.py --ports 32290,32291,32292,32293 --out runs/coop --hours 10 \
         --seed_from report/realgame/results/chapter1_best.json
@@ -35,6 +43,7 @@ by different searches in different rooms add up instead of only the best run sur
 Output, as in realgame_chapter.py: log.txt, pass<N>/rooms/*.json, pass<N>/run.json, best.json, best.tas.
 """
 import argparse
+import copy
 import glob
 import json
 import multiprocessing as mp
@@ -52,6 +61,10 @@ from celeste_rl.realgame.bridge import Bridge, BridgeError, action_to_mask  # no
 from celeste_rl.realgame.export_tas import build as build_tas  # noqa: E402
 
 CH1_ROUTE = "1,2,3,4,3b,5,6,6a,6b,6c,7,8,8b,9,9b,10a,11,12,12a,end"
+ALT_TRIES = 400       # edits an instance spends on one failing route of another saved run before dropping it
+OTHER_ROUTES = 10     # routes of other runs tried per room, at most
+BLOCK_ROOMS = 6       # longest run of consecutive rooms of another pass tried as a whole
+BLOCKS_EACH = 6       # such runs tried per instance at a room, at most
 BITS = [1, 2, 4, 8, 16, 32, 64]
 
 
@@ -138,6 +151,8 @@ class CoopSearch(rc.RoomSearch):
         self.rep = None             # a seed route that no longer exits, being repaired
         self.walk_dist = np.inf     # closest the last walk came to the exit
         self.repairs = 0
+        self.alts = []              # faster routes of other saved runs that do not exit from here, being repaired
+        self.alt_tries = self.alt_ok = 0
 
     def chain_ok(self):
         """Right after an exit of this room: do the next rooms' inputs still work from here?
@@ -208,12 +223,11 @@ class CoopSearch(rc.RoomSearch):
             self.rep = dict(segs=[list(x) for x in segs], score=self.walk_dist, at=len(done))
         return o
 
-    def repair(self):
-        """The seed route fails from this entry state (the room before changed). Hill-climb on it:
-        edit it near the point of failure or right at the entry, keep edits that get at least as
-        close to the exit, until one exits."""
-        r, rng = self.rep, self.rng
-        self.repairs += 1
+    def repair_step(self, r):
+        """One hill-climbing edit of a route `r` that fails from this entry state (the rooms before
+        changed): edit it near the point of failure or right at the entry, and keep the edit if it
+        gets at least as close to the exit. Returns (outcome, frames, segments played) of the edit."""
+        rng = self.rng
 
         def pick(n):
             if rng.random() < 0.35:
@@ -222,21 +236,49 @@ class CoopSearch(rc.RoomSearch):
 
         cand = mutate(rng, r["segs"], pick)
         o, frames, done = self.walk(cand, record_path=True)
+        if o != "ok" and self.walk_dist <= r["score"]:
+            if o is None:      # still alive when the inputs ran out: hold the last buttons a bit longer
+                cand = cand + [[cand[-1][0], 4]]
+            r.update(segs=cand, score=self.walk_dist, at=len(done))
+        return o, frames, done
+
+    def repair(self):
+        """The seed route fails from this entry state: hill-climb on it until it exits."""
+        self.repairs += 1
+        o, frames, done = self.repair_step(self.rep)
         if o == "ok":
             if self.exited(done, frames):
                 self.improved = True
             self.rep = None
-        elif self.walk_dist <= r["score"]:
-            if o is None:      # still alive when the inputs ran out: hold the last buttons a bit longer
-                cand = cand + [[cand[-1][0], 4]]
-            self.rep = dict(segs=cand, score=self.walk_dist, at=len(done))
 
-    def try_route(self, segs):
-        """A route another saved run has for this room: keep it if it exits from this entry state."""
+    def try_route(self, frames, segs):
+        """A route another saved run has for this room (`frames` there). Kept if it exits from this
+        entry state; if it fails, it is repaired next to the search (see repair_alt).
+        Returns (frames there, outcome here, frames here)."""
         o, f, done = self.walk(segs)
         if o == "ok":
             self.exited(done, f)
             self.rep = None
+        else:
+            self.alts.append(dict(segs=[list(x) for x in segs], score=self.walk_dist, at=len(done), frames=frames, tries=0))
+        return frames, o, f
+
+    def live_alts(self):
+        """Drops the other runs' routes that would no longer be a gain or took too many edits."""
+        self.alts = [r for r in self.alts if r["tries"] < ALT_TRIES and (self.best is None or r["frames"] < self.best["frames"])]
+        return bool(self.alts)
+
+    def repair_alt(self):
+        """One edit of a faster route of another saved run that does not exit from this entry state."""
+        r = self.alts[int(self.rng.integers(len(self.alts)))]
+        r["tries"] += 1
+        self.alt_tries += 1
+        o, frames, done = self.repair_step(r)
+        if o == "ok":
+            self.alts = [x for x in self.alts if x is not r]
+            if self.exited(done, frames):
+                self.improved = True
+                self.alt_ok += 1
 
     def adopt(self, frames, segs):
         """A faster exit found by another instance: check it here, then continue from it."""
@@ -360,8 +402,10 @@ def worker(idx, port, conn, a):
                     rs.seed(seed_segs)
                 info = dict(seed_ok=rs.best is not None, seed_safe=rs.safe is not None,
                             seed_frames=rs.best["frames"] if rs.best else None)
-                for segs in others:        # faster routes for this room in other saved runs
-                    rs.try_route(segs)
+                # routes other runs have for this room, fastest first: those faster than what works here
+                # (all of them while nothing does). Each gives (frames there, outcome here, frames here).
+                info["others"] = [rs.try_route(frames, segs) for frames, segs in others
+                                  if rs.best is None or frames < rs.best["frames"]]
                 rs.safe_new = False
                 conn.send(("ready", idx, rs.best["frames"] if rs.best else None, rs.best["segs"] if rs.best else None,
                            rs.safe["frames"] if rs.safe else None, rs.safe["segs"] if rs.safe else None, info))
@@ -385,6 +429,8 @@ def worker(idx, port, conn, a):
                     rs.improved = False
                     if rs.best is None and rs.rep is not None and rng.random() < 0.7:
                         rs.repair()
+                    elif rs.alts and rng.random() < 0.25 and rs.live_alts():
+                        rs.repair_alt()
                     elif rs.best is not None and rng.random() < rs.p_polish:
                         rs.polish()
                     else:
@@ -397,7 +443,38 @@ def worker(idx, port, conn, a):
                 conn.send(("done", idx, dict(iterations=rs.iters, cells=len(rs.archive), clears=rs.clears,
                                              polish_gains=rs.polish_ok, splices=rs.splices, splice_gains=rs.splice_ok,
                                              repairs=rs.repairs, tests=rs.tests, safe_gains=rs.safe_gains,
+                                             alt_tries=rs.alt_tries, alt_gains=rs.alt_ok,
                                              outcomes=rs.outcomes)))
+            elif cmd == "probe":          # play runs of consecutive rooms of other passes from the entry of room k
+                _, k, jobs = msg
+                out = []
+                for n, rooms, tail in jobs:
+                    b.load_state(f"r{k}")
+                    total, frames, ok = 0, [], True
+                    seq = [tuple(r) + (None,) for r in rooms] + [tuple(r) for r in tail]
+                    for j, (room, tname, segs, want) in enumerate(seq):
+                        if j > 0:
+                            idle, s = enter(b, a.final, "t")
+                            if idle is None or s.get("room") != room:
+                                ok = False
+                                break
+                            if j <= len(rooms):
+                                total += idle
+                        f, o = 0, None
+                        for m, d in segs:
+                            s = b.step(m, d)
+                            f += d
+                            o = room_outcome(s, room, tname)
+                            if o:
+                                break
+                        if o != "ok" or (want is not None and f != want):
+                            ok = False        # a room of the run does not exit, or the rooms after it changed
+                            break
+                        if j < len(rooms):
+                            total += f
+                            frames.append(f)
+                    out.append((n, total if ok else None, frames))
+                conn.send(("probed", idx, out))
             elif cmd == "advance":        # play the best route into the next room, savestate there
                 _, k, segs = msg
                 o, frames, s = rs.play(segs)
@@ -549,6 +626,13 @@ def search_room(pool, active, a, k, room, tname, seed_segs, nxt, others, seed, b
         else:
             seed_frames = None
             rc.log("    previous best does not work from this entry state: repairing it and exploring from its last good point")
+        tried = next((m[6]["others"] for m in ready.values() if m[6].get("others")), [])
+        if tried:
+            ok = [f"{there} -> {here}" for there, o, here in tried if o == "ok"]
+            bad = Counter(o or "no exit" for there, o, here in tried if o != "ok")
+            rc.log(f"    routes of other runs from this entry state ({len(tried)} tried): "
+                   + (("exits (frames there -> here): " + ", ".join(ok)) if ok else "none exits")
+                   + ("; " + ", ".join(f"{n} {o}" for o, n in bad.items()) + ", being repaired next to the search" if bad else ""))
         if others and best[0] is not None and (seed_frames is None or best[0][0] < seed_frames):
             keeps = safe[0] is not None and safe[0][0] == best[0][0]
             stat["combined"] = best[0][0]
@@ -585,7 +669,8 @@ def search_room(pool, active, a, k, room, tname, seed_segs, nxt, others, seed, b
     seconds = time.time() - t0
     pool.send(active, ("stop",))
     done = pool.gather("done", active, 180, handle)
-    keys = ("iterations", "clears", "polish_gains", "splices", "splice_gains", "repairs", "tests", "safe_gains")
+    keys = ("iterations", "clears", "polish_gains", "splices", "splice_gains", "repairs", "tests", "safe_gains",
+            "alt_tries", "alt_gains")
     tot = {key: 0 for key in keys}
     outcomes = Counter()
     for m in done.values():
@@ -599,8 +684,74 @@ def search_room(pool, active, a, k, room, tname, seed_segs, nxt, others, seed, b
     return best[0], safe[0], stats
 
 
-def chapter_pass(pool, a, route_names, out_dir, seed_run, seed, budget, t_hard, others=None):
+def block_candidates(passes, plan, k):
+    """Runs of 2 to BLOCK_ROOMS consecutive rooms starting at room k that some pass played in fewer
+    frames than the plan has for them: [(frames fewer, [(frames, inputs), ...])], largest gain first."""
+    out, seen = [], set()
+    for rooms in passes:
+        if k not in rooms or k >= len(plan) or rooms[k][1] == plan[k]["segs"]:
+            continue
+        theirs = ours = 0
+        for j in range(k, min(k + BLOCK_ROOMS, len(plan))):
+            if j not in rooms:
+                break
+            theirs += rooms[j][0]
+            ours += plan[j]["frames"]
+            if j > k and theirs < ours and rooms[j][1] != plan[j]["segs"]:
+                key = json.dumps([rooms[i][1] for i in range(k, j + 1)])
+                if key not in seen:
+                    seen.add(key)
+                    out.append((ours - theirs, [rooms[i] for i in range(k, j + 1)]))
+    out.sort(key=lambda x: (-x[0], len(x[1])))
+    return out
+
+
+def probe_blocks(pool, active, k, route_names, plan, blocks):
+    """Has the instances play `blocks` (see block_candidates) from the entry state of room k, each
+    followed by the plan's inputs for the two rooms after it. Returns (frames gained, block, frames
+    per room here) for the one that fits and gains the most, checked on every instance; else None."""
+    def name(j):
+        return route_names[j] if j < len(route_names) else None
+
+    def job(n):
+        routes = blocks[n][1]
+        e = k + len(routes)
+        return (n, [(name(k + j), name(k + j + 1), routes[j][1]) for j in range(len(routes))],
+                [(name(j), name(j + 1), plan[j]["segs"], plan[j]["frames"]) for j in range(e, min(e + 2, len(plan)))])
+
+    order = sorted(active)
+    if not order:
+        return None
+    jobs = {i: [] for i in order}
+    for n in range(len(blocks)):
+        jobs[order[n % len(order)]].append(job(n))
+    for i in order:
+        pool.send([i], ("probe", k, jobs[i]))
+    got = pool.gather("probed", order, 600)
+    fits = []
+    for m in got.values():
+        for n, total, frames in m[2]:
+            if total is not None:
+                e = k + len(blocks[n][1])
+                was = sum(plan[j]["frames"] + plan[j].get("idle", 0) for j in range(k, e))
+                if was > total:
+                    fits.append((was - total, -len(frames), n, total, frames))
+    for gain, _, n, total, frames in sorted(fits, reverse=True)[:3]:
+        ids = set(active) & pool.alive()         # the same on every instance?
+        pool.send(ids, ("probe", k, [job(n)]))
+        again = pool.gather("probed", ids, 600)
+        if again and all(m[2][0][1] == total for m in again.values()):
+            return gain, blocks[n][1], frames
+    return None
+
+
+def chapter_pass(pool, a, route_names, out_dir, seed_run, seed, budget, t_hard, others=None, passes=None):
     os.makedirs(os.path.join(out_dir, "rooms"), exist_ok=True)
+    plan = []                           # the routes the pass works from, room by room
+    for j, r in enumerate(seed_run["rooms"] if seed_run else []):
+        if j >= len(route_names) or r["room"] != route_names[j]:
+            break
+        plan.append(copy.deepcopy(r))
     active = pool.alive()
     pool.send(active, ("begin",))
     got = pool.gather("entered", active, 300)
@@ -611,19 +762,28 @@ def chapter_pass(pool, a, route_names, out_dir, seed_run, seed, budget, t_hard, 
             rc.log("  no instance left in this pass")
             return None
         tname = route_names[k + 1] if k + 1 < len(route_names) else None
-        seed_segs = None
-        if seed_run and k < len(seed_run["rooms"]) and seed_run["rooms"][k]["room"] == room:
-            seed_segs = seed_run["rooms"][k]["segs"]
         rc.log(f"  room {k + 1} '{room}' -> {tname or 'chapter end'}  ({len(active)} instances)")
         b = dict(budget)
         if time.time() > t_hard:       # out of time: keep what works, do not search
             b = dict(min=0, patience=0, max=0)
+        elif passes and k < len(plan):
+            blocks = block_candidates(passes, plan, k)[:BLOCKS_EACH * len(active)]
+            fit = probe_blocks(pool, active, k, route_names, plan, blocks) if blocks else None
+            active &= pool.alive()
+            if fit:
+                gain, routes, frames = fit
+                was = [plan[k + j]["frames"] for j in range(len(routes))]
+                for j, (_, segs) in enumerate(routes):
+                    plan[k + j] = dict(plan[k + j], frames=frames[j], segs=segs)
+                rc.log(f"    {len(routes)} rooms of another pass fit here and save {gain} frames: "
+                       f"{'+'.join(map(str, frames))} instead of {'+'.join(map(str, was))} ({len(blocks)} such runs of rooms tried)")
+            elif blocks:
+                rc.log(f"    {len(blocks)} faster runs of rooms of other passes tried from this entry state: none fits")
+        seed_segs = plan[k]["segs"] if k < len(plan) else None
         nxt = []                         # the routes the next rooms already have, to keep them working
-        for j in range(k + 1, min(k + 1 + a.lookahead, len(route_names))):
-            if not (seed_run and j < len(seed_run["rooms"]) and seed_run["rooms"][j]["room"] == route_names[j]):
-                break
+        for j in range(k + 1, min(k + 1 + a.lookahead, len(plan))):
             nxt.append((route_names[j], route_names[j + 1] if j + 1 < len(route_names) else None,
-                        seed_run["rooms"][j]["segs"], seed_run["rooms"][j]["frames"]))
+                        plan[j]["segs"], plan[j]["frames"]))
         fastest, safe, stats = search_room(pool, active, a, k, room, tname, seed_segs, nxt, (others or {}).get(k, []),
                                            seed + 100003 * k, b, t_hard + 600)
         active &= pool.alive()
@@ -646,7 +806,8 @@ def chapter_pass(pool, a, route_names, out_dir, seed_run, seed, budget, t_hard, 
             return None
         rc.log(f"    best: {best[0]} frames ({best[0] / 60:.2f} s), {stats['iterations']} iterations by {stats['instances']} "
                f"instances, {stats['seconds']:.0f} s of search, {stats['improvements']} shared improvements "
-               f"({stats['polish_gains']} polish, {stats['splice_gains']} splice gains)"
+               f"({stats['polish_gains']} polish, {stats['splice_gains']} splice gains"
+               + (f", {stats['alt_gains']} from repaired routes of other runs" if stats["alt_tries"] else "") + ")"
                + (f", {stats['mismatches']} MISMATCHES" if stats["mismatches"] else "") + note)
         entry = dict(room=room, target=tname, frames=best[0], segs=best[1], idle=0)
         route.append(entry)
@@ -696,12 +857,57 @@ def best_elsewhere(a, route_names):
     return found
 
 
-def other_routes(a, route_names, start):
-    """Per room index, the routes that other saved runs (this search's best and the best runs of the
-    other searches under --share) have for that room, when faster than the starting run's: at most 4."""
+LIBRARY = {}        # pass*/rooms/*.json already read: path -> (room index, frames, inputs) or None
+
+
+def read_library(share, route_names):
+    """What every pass of every search under `share` kept for each room (pass*/rooms/*.json), the
+    discarded and interrupted passes included. Returns (routes, passes): per room index the fastest
+    distinct routes [(frames, inputs)], and per pass {room index: (frames, inputs)}."""
+    passes = {}
+    for path in glob.glob(os.path.join(share, "*", "pass*", "rooms", "*.json")):
+        if path not in LIBRARY:
+            try:
+                st = json.load(open(path))
+                k = int(os.path.basename(path)[:2])
+            except (OSError, ValueError):
+                continue        # being written
+            r = st.get("best")
+            ok = (r and r.get("segs") and k < len(route_names) and st.get("room") == route_names[k]
+                  and st.get("target") == (route_names[k + 1] if k + 1 < len(route_names) else None))
+            LIBRARY[path] = (k, r["frames"], r["segs"]) if ok else None
+        if LIBRARY[path]:
+            k, frames, segs = LIBRARY[path]
+            passes.setdefault(os.path.dirname(os.path.dirname(path)), {})[k] = (frames, segs)
+    routes = {}
+    for rooms in passes.values():
+        for k, r in rooms.items():
+            routes.setdefault(k, []).append(r)
+    for k, v in routes.items():
+        kept, per = [], Counter()
+        for frames, segs in sorted(v, key=lambda x: x[0]):
+            if per[frames] < 2 and len(kept) < 8 and all(segs != x for _, x in kept):
+                per[frames] += 1
+                kept.append((frames, segs))
+        routes[k] = kept
+    return routes, list(passes.values())
+
+
+def other_routes(a, route_names, start, library=None):
+    """Per room index, the routes known for that room besides the starting run's: those of this
+    search's best run, of the best runs of the other searches under --share, and of the library
+    (see read_library). Fastest first, at most OTHER_ROUTES per room, each (frames, inputs). The
+    instances try the ones faster than what they have (all of them when the starting run's route fails)."""
+    found = {}
+
+    def add(k, frames, segs):
+        if start and k < len(start["rooms"]) and start["rooms"][k]["room"] == route_names[k] and start["rooms"][k]["segs"] == segs:
+            return
+        if all(segs != x for _, x in found.get(k, [])):
+            found.setdefault(k, []).append((frames, segs))
+
     paths = set(glob.glob(os.path.join(a.share, "*", "best.json"))) if a.share else set()
     paths.add(os.path.join(a.out, "best.json"))
-    found = {}
     for path in sorted(paths):
         try:
             run = json.load(open(path))
@@ -710,10 +916,11 @@ def other_routes(a, route_names, start):
         if not run.get("verified") or [r["room"] for r in run["rooms"]] != route_names:
             continue
         for k, r in enumerate(run["rooms"]):
-            if start and k < len(start["rooms"]) and r["frames"] < start["rooms"][k]["frames"]:
-                if all(r["segs"] != segs for _, segs in found.get(k, [])):
-                    found.setdefault(k, []).append((r["frames"], r["segs"]))
-    return {k: [segs for _, segs in sorted(v, key=lambda x: x[0])[:4]] for k, v in found.items()}
+            add(k, r["frames"], r["segs"])
+    for k, v in (library or {}).items():
+        for frames, segs in v:
+            add(k, frames, segs)
+    return {k: sorted(v, key=lambda x: x[0])[:OTHER_ROUTES] for k, v in found.items()}
 
 
 def main():
@@ -738,6 +945,8 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--seed_from", default=None, help="run.json or best.json whose per-room inputs seed the search")
     ap.add_argument("--share", default=None, help="folder whose */best.json (other searches of the same job) may seed a pass")
+    ap.add_argument("--library", action="store_true",
+                    help="also try the room routes, and runs of consecutive rooms, of every pass of every search under --share")
     ap.add_argument("--out", default="realgame/runs/coop")
     a = ap.parse_args()
     route_names = a.route.split(",")
@@ -769,12 +978,17 @@ def main():
         if other and (start is None or other[0]["frames"] < start["frames"]):
             start = other[0]
             rc.log(f"  starting this pass from {other[1]} ({start['frames']} frames)")
-        others = other_routes(a, route_names, start)
-        if others:
-            rc.log(f"  routes of other saved runs to try: {sum(len(v) for v in others.values())} in rooms "
-                   + ", ".join(route_names[k] for k in sorted(others)))
+        lib_routes, lib_passes = read_library(a.share, route_names) if (a.library and a.share) else ({}, [])
+        if lib_passes:
+            rc.log(f"  library: {len(lib_passes)} passes of all the searches, {sum(len(v) for v in lib_routes.values())} room routes")
+        others = other_routes(a, route_names, start, lib_routes)
+        faster = {k: sum(f < start["rooms"][k]["frames"] for f, _ in v) for k, v in others.items()
+                  if start and k < len(start["rooms"])}
+        if any(faster.values()):
+            rc.log(f"  faster routes of other runs to try: " + ", ".join(
+                f"{n} in '{route_names[k]}'" for k, n in sorted(faster.items()) if n))
         run = chapter_pass(pool, a, route_names, os.path.join(a.out, f"pass{p}"), start,
-                           (a.seed + p) * 1000003, budget, t_end, others)
+                           (a.seed + p) * 1000003, budget, t_end, others, lib_passes)
         p += 1
         if run is None:
             continue
