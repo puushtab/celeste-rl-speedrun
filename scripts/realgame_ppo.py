@@ -688,6 +688,9 @@ def train(a):
             n_ok, ch = evaluate(f"update {update}", update, steps)
             torch.save(dict(actor=actor.state_dict(), critic=critic.state_dict()), last + ".tmp")
             os.replace(last + ".tmp", last)
+            if ch and ch["completed"]:      # good.pt: the latest weights whose greedy run completes the chapter
+                torch.save(dict(actor=actor.state_dict(), critic=critic.state_dict()), os.path.join(a.out, "good.pt.tmp"))
+                os.replace(os.path.join(a.out, "good.pt.tmp"), os.path.join(a.out, "good.pt"))
             if ch:
                 score = (ch["rooms"], -sum(r["frames"] + r["idle"] for r in ch["route"]) if ch["completed"] else 0)
                 if best is None or score > tuple(best):
