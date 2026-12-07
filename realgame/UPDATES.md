@@ -114,6 +114,16 @@ Every line is a `NEW BEST` line of `report/realgame/results/chapter1_cluster_log
 | 12-07 00:18 | 57.069 s | 3594 | library |
 | 12-07 01:10 | 57.001 s | 3590 | library |
 | 12-07 01:35 | 56.899 s | 3584 | first pass with `--cost timer --time_pick --speed_cells --macros 0.15` (14 s per room, 6 minutes) |
+| 12-07 01:59 | 56.831 s | 3580 | the three cooperative groups with these options (restarted between 01:37 and 01:39) |
+| 12-07 02:17 | 56.814 s | 3579 | same |
+| 12-07 04:53 | 56.423 s | 3556 | same |
+| 12-07 05:48 | 56.236 s | 3551 | same |
+| 12-07 06:31 | 56.083 s | 3550 | same |
+| 12-07 07:24 | 56.066 s | 3549 | same |
+| 12-07 07:44 | 56.049 s | 3548 | same |
+| 12-07 08:15 | 55.998 s | 3545 | same |
+| 12-07 08:56 | 55.981 s | 3544 | same |
+| 12-07 09:54 | 55.964 s | 3543 | same |
 
 The run and its log are in `report/realgame/results/` (`chapter1_best.json`, `chapter1_best.tas`,
 `chapter1_cluster_log.txt`).
