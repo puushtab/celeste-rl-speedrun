@@ -37,6 +37,20 @@ pass played faster than the current run are also tried as a whole from the entry
 first room; one that fits (every room exits, and the inputs of the two rooms after it still work)
 replaces those rooms in the run the pass works from.
 
+What is minimised (--cost): `frames` counts every frame played; `timer` counts the frames of the
+chapter timer, which is what a chapter time is. The two differ by the freeze frames: each dash
+freezes the game for 3 frames that the timer does not count, so under `timer` a dash is 3 frames
+cheaper and the search uses more of them. Runs are then compared by their chapter timer.
+Exploration (all off by default, as in realgame_chapter.py):
+* --time_pick: half of the cells to explore from are chosen by the estimated total time of a run
+  through the cell (frames to reach it + frames still needed), as WindowSearch does, half by path
+  distance. Cells reached early for where they are get explored even when far from the exit.
+* --speed_cells: the cell also holds the horizontal speed (5 bands) and whether the player is
+  moving up fast, so a state with more speed is kept next to a slower one reached sooner.
+* --macros P: with probability P an exploration step is the inputs of a known technique with random
+  timing (hyper, super, wavedash, wallbounce, dash up-forward then jump, jump then dash) instead of
+  one random button set.
+
     python scripts/realgame_parallel.py --ports 32290,32291,32292,32293 --out runs/coop --hours 10 \
         --seed_from report/realgame/results/chapter1_best.json
 
@@ -66,6 +80,55 @@ OTHER_ROUTES = 10     # routes of other runs tried per room, at most
 BLOCK_ROOMS = 6       # longest run of consecutive rooms of another pass tried as a whole
 BLOCKS_EACH = 6       # such runs tried per instance at a room, at most
 BITS = [1, 2, 4, 8, 16, 32, 64]
+B_L, B_R, B_U, B_D, B_J, B_X, B_G = BITS
+TICK = 0.017          # seconds the chapter timer advances per counted frame
+OPT = dict(timer=False, speed_cells=False, time_pick=False, macros=0.0)     # set from the arguments before the workers fork
+
+
+def tf(s):
+    """The chapter timer of a game state, in frames."""
+    return int(round(s["time"] / TICK))
+
+
+def timer_estimate(frames, segs):
+    """Timer frames of a route measured in played frames. A dash freezes the game, not the timer, for
+    3 frames; fresh presses of the dash button at least 15 frames apart are taken as dashes, at most 6
+    of them. An estimate, on the high side (the route is measured when it is tried)."""
+    n, prev, t, last = 0, 0, 0, -99
+    for m, d in segs:
+        if (m & B_X) and not (prev & B_X) and t - last >= 15:
+            n, last = n + 1, t
+        prev, t = m, t + d
+    return max(1, frames - 3 * min(n, 6))
+
+
+def macro(rng, s):
+    """The inputs of a known movement technique, with random direction and timing."""
+    vx = s["player"]["vx"] if s and "player" in s else 0.0
+    d = B_R if (vx > 30 or (abs(vx) <= 30 and rng.random() < 0.5)) else B_L
+    if rng.random() < 0.2:
+        d = B_L + B_R - d
+    w = int(rng.integers(3, 13))                    # frames from the dash press to the jump
+    j = int(rng.choice([1, 2, 4, 8, 12, 16]))       # frames the jump is held
+    kind = int(rng.integers(6))
+    if kind == 0:      # hyper: dash down-forward on the ground, jump out of it
+        return [[B_D | d | B_X, 1], [B_D | d, w], [d | B_J, j]]
+    if kind == 1:      # super: dash forward on the ground, jump out of it
+        return [[d | B_X, 1], [d, w], [d | B_J, j]]
+    if kind == 2:      # wavedash: short hop, dash down-forward into the ground, jump out of it
+        return [[d | B_J, int(rng.integers(1, 6))], [B_D | d | B_X, 1], [B_D | d, w], [d | B_J, j]]
+    if kind == 3:      # wallbounce: dash straight up along a wall, jump out of it
+        return [[B_U | B_X, 1], [B_U, w], [B_U | B_J | (d if rng.random() < 0.5 else 0), j]]
+    if kind == 4:      # dash up-forward, jump as it ends
+        return [[B_U | d | B_X, 1], [B_U | d, w], [d | B_J, j]]
+    return [[d | B_J, j], [d | B_X, 1], [d, w]]     # jump, then dash forward in the air
+
+
+def better(x, y):
+    """Is run x faster than run y? By the chapter timer when the search counts it, else by frames."""
+    if OPT["timer"] and x.get("chapter_time") is not None and y.get("chapter_time") is not None:
+        return (tf(dict(time=x["chapter_time"])), x["frames"]) < (tf(dict(time=y["chapter_time"])), y["frames"])
+    return x["frames"] < y["frames"]
 
 
 def mutate(rng, segs, pick=None):
@@ -153,6 +216,65 @@ class CoopSearch(rc.RoomSearch):
         self.repairs = 0
         self.alts = []              # faster routes of other saved runs that do not exit from here, being repaired
         self.alt_tries = self.alt_ok = 0
+        self.t0 = tf(b.state()) if OPT["timer"] else 0      # the chapter timer at the entry state
+        self.d0 = next(iter(self.archive.values()))["dist"]
+        self.used = 0               # segments the last play() used
+        self.sel, self.n_pick, self.macros = None, 0, 0
+
+    def cost(self, s, real):
+        """What a route is charged up to state `s`: the frames of the chapter timer since the entry
+        state (--cost timer), else the `real` frames played."""
+        return tf(s) - self.t0 if (OPT["timer"] and s is not None and "time" in s) else real
+
+    def key(self, s):
+        p = s["player"]
+        k = (int(p["x"]) // 8, int(p["y"]) // 8, int(p["dashes"] > 0), int(s.get("breakables", 0)))
+        if OPT["speed_cells"]:
+            vx = p["vx"]
+            k += (int(vx > 60) + int(vx > 200) - int(vx < -60) - int(vx < -200), int(p["vy"] < -150))
+        return k
+
+    def play(self, segs):
+        """Replay from the entry state. Returns (outcome, cost, last state); self.used = segments played."""
+        self.b.load_state(self.slot)
+        real, s, self.used = 0, None, 0
+        for m, n in segs:
+            s = self.b.step(m, n)
+            real += n
+            self.used += 1
+            o = self.outcome(s)
+            if o:
+                return o, self.cost(s, real), s
+        return None, self.cost(s, real), s
+
+    def pick(self):
+        """The archive cell to explore from: by path distance to the exit, as realgame_chapter.py;
+        with --time_pick half of the weight goes by the estimated total time f of a run through the
+        cell (as WindowSearch.weights): f = cost to reach it + cost still needed, the latter being
+        the rest of the best route from there when it passes through the cell, else the path length
+        over a speed 25 % above the best route's average."""
+        if self.sel is None or self.n_pick % 8 == 0:
+            keys = list(self.archive)
+            cells = [self.archive[k] for k in keys]
+            vis = np.sqrt(np.array([c["visits"] for c in cells], dtype=float) + 1.0)
+            d = np.array([c["dist"] for c in cells], dtype=float)
+            p = 1.0 / vis / (1.0 + d / 24.0) ** 2
+            p /= p.sum()
+            if OPT["time_pick"]:
+                g = np.array([c["frames"] for c in cells], dtype=float)
+                h = d / (max(1.5, 1.25 * self.d0 / max(self.best["frames"], 1)) if self.best else 2.5)
+                if self.best is not None and self.path_of == self.best["frames"]:
+                    for i, k in enumerate(keys):
+                        on = self.path.get(k)
+                        if on:
+                            h[i] = self.path_of - on[1]
+                f = g + h
+                wt = np.exp(-(f - f.min()) / 15.0) / vis
+                p = 0.5 * p + 0.5 * wt / wt.sum()
+            self.sel = (cells, p)
+        self.n_pick += 1
+        cells, p = self.sel
+        return cells[self.rng.choice(len(cells), p=p)]
 
     def chain_ok(self):
         """Right after an exit of this room: do the next rooms' inputs still work from here?
@@ -162,14 +284,14 @@ class CoopSearch(rc.RoomSearch):
             idle, s = enter(b, self.final, "t")
             if idle is None or s.get("room") != room:
                 return False
-            f, o = 0, None
+            o, used = None, 0
             for m, n in segs:
                 s = b.step(m, n)
-                f += n
+                used += 1
                 o = room_outcome(s, room, tname)
                 if o:
                     break
-            if o != "ok" or f != frames:
+            if o != "ok" or used != len(segs):      # it must leave during its last input, as it did
                 return False
         return True
 
@@ -193,11 +315,12 @@ class CoopSearch(rc.RoomSearch):
         """Replay from the entry state, archiving every state on the way.
         Returns (outcome, frames, segments used)."""
         self.b.load_state(self.slot)
-        frames, done, path = 0, [], {}
+        real, frames, done, path = 0, 0, [], {}
         self.walk_dist = np.inf
         for m, n in segs:
             s = self.b.step(m, n)
-            frames += n
+            real += n
+            frames = self.cost(s, real)
             done.append([m, n])
             o = self.outcome(s)
             if o:
@@ -314,12 +437,7 @@ class CoopSearch(rc.RoomSearch):
         o, frames, s = self.play(segs)
         if o != "ok":
             return
-        used, out = 0, []
-        for m, n in segs:
-            out.append([m, n])
-            used += n
-            if used >= frames:
-                break
+        out = [list(x) for x in segs[:self.used]]       # inputs after the one that leaves the room are dropped
         was = self.best["frames"]
         if self.exited(out, frames):
             self.polish_ok += 1
@@ -331,21 +449,29 @@ class CoopSearch(rc.RoomSearch):
         rng, b = self.rng, self.b
         if self.best is not None and (self.path_of is None or self.best["frames"] < self.path_of):
             self.walk(self.best["segs"], record_path=True)     # refresh the cells of the best route
-        cells = list(self.archive.values())
-        w = np.array([1.0 / np.sqrt(c["visits"] + 1) / (1.0 + c["dist"] / 24.0) ** 2 for c in cells])
-        c = cells[rng.choice(len(cells), p=w / w.sum())]
+        c = self.pick()
         c["visits"] += 1
         o, frames, s = self.play(c["segs"])
         if o:
             return
+        if s is None:
+            s = b.state()
         segs, prev, splice = [list(x) for x in c["segs"]], None, None
-        for _ in range(n_explore):
-            m = prev if (prev is not None and rng.random() < 0.5) else action_to_mask(int(rng.integers(72)))
-            n = int(rng.choice([1, 2, 2, 3, 4, 4, 6, 8, 12]))
-            prev = m
+        real, todo, n_seg = sum(n for _, n in segs), [], 0
+        while n_seg < n_explore or todo:
+            if not todo:
+                if OPT["macros"] and rng.random() < OPT["macros"]:
+                    todo, prev = macro(rng, s), None
+                    self.macros += 1
+                else:
+                    m = prev if (prev is not None and rng.random() < 0.5) else action_to_mask(int(rng.integers(72)))
+                    todo, prev = [[m, int(rng.choice([1, 2, 2, 3, 4, 4, 6, 8, 12]))]], m
+            m, n = todo.pop(0)
+            n_seg += 1
             s = b.step(m, n)
             segs.append([m, n])
-            frames += n
+            real += n
+            frames = self.cost(s, real)
             o = self.outcome(s)
             if o:
                 self.outcomes[o] = self.outcomes.get(o, 0) + 1
@@ -443,13 +569,13 @@ def worker(idx, port, conn, a):
                 conn.send(("done", idx, dict(iterations=rs.iters, cells=len(rs.archive), clears=rs.clears,
                                              polish_gains=rs.polish_ok, splices=rs.splices, splice_gains=rs.splice_ok,
                                              repairs=rs.repairs, tests=rs.tests, safe_gains=rs.safe_gains,
-                                             alt_tries=rs.alt_tries, alt_gains=rs.alt_ok,
+                                             alt_tries=rs.alt_tries, alt_gains=rs.alt_ok, macros=rs.macros,
                                              outcomes=rs.outcomes)))
             elif cmd == "probe":          # play runs of consecutive rooms of other passes from the entry of room k
                 _, k, jobs = msg
                 out = []
                 for n, rooms, tail in jobs:
-                    b.load_state(f"r{k}")
+                    s = b.load_state(f"r{k}")
                     total, frames, ok = 0, [], True
                     seq = [tuple(r) + (None,) for r in rooms] + [tuple(r) for r in tail]
                     for j, (room, tname, segs, want) in enumerate(seq):
@@ -460,14 +586,18 @@ def worker(idx, port, conn, a):
                                 break
                             if j <= len(rooms):
                                 total += idle
-                        f, o = 0, None
+                        t_in = tf(s) if OPT["timer"] else 0
+                        f, o, used = 0, None, 0
                         for m, d in segs:
                             s = b.step(m, d)
                             f += d
+                            used += 1
                             o = room_outcome(s, room, tname)
                             if o:
                                 break
-                        if o != "ok" or (want is not None and f != want):
+                        if OPT["timer"] and "time" in s:
+                            f = tf(s) - t_in
+                        if o != "ok" or (want is not None and used != len(segs)):
                             ok = False        # a room of the run does not exit, or the rooms after it changed
                             break
                         if j < len(rooms):
@@ -486,6 +616,26 @@ def worker(idx, port, conn, a):
                     conn.send(("entered", idx, None, s))
                     continue
                 conn.send(("entered", idx, idle, sig(s)))
+            elif cmd == "measure":        # the chapter timer's frames of every room of a run, from a fresh load
+                s = b.reset(a.area, a.start, full=True)
+                out = []
+                for r in msg[1]:
+                    t_in, o = tf(s), None
+                    for m, n in r["segs"]:
+                        s = b.step(m, n)
+                        o = room_outcome(s, r["room"], r["target"])
+                        if o:
+                            break
+                    if o != "ok":
+                        out = None
+                        break
+                    out.append(tf(s) - t_in)
+                    if r["target"]:
+                        idle, s = enter(b, a.final, "t")
+                        if idle is None:
+                            out = None
+                            break
+                conn.send(("measured", idx, out))
             elif cmd == "verify":         # the whole run from a fresh chapter load, no savestates
                 s = b.reset(a.area, a.start, full=True)
                 for m, n in msg[1]:
@@ -800,11 +950,12 @@ def chapter_pass(pool, a, route_names, out_dir, seed_run, seed, budget, t_hard, 
         stats["fastest"] = fastest[0] if fastest else None
         stats["safe"] = safe[0] if safe else None
         stats["best"] = dict(frames=best[0], segs=best[1]) if best else None
+        stats["unit"] = "timer" if OPT["timer"] else "frames"
         json.dump(stats, open(os.path.join(out_dir, "rooms", f"{k:02d}_{room}_to_{(tname or 'chapter_end')}.json"), "w"))
         if best is None:
             rc.log(f"    no way found to {tname or 'the chapter end'} in {stats['seconds']:.0f} s: pass abandoned")
             return None
-        rc.log(f"    best: {best[0]} frames ({best[0] / 60:.2f} s), {stats['iterations']} iterations by {stats['instances']} "
+        rc.log(f"    best: {best[0]} frames ({best[0] * (TICK if OPT['timer'] else 1 / 60):.2f} s), {stats['iterations']} iterations by {stats['instances']} "
                f"instances, {stats['seconds']:.0f} s of search, {stats['improvements']} shared improvements "
                f"({stats['polish_gains']} polish, {stats['splice_gains']} splice gains"
                + (f", {stats['alt_gains']} from repaired routes of other runs" if stats["alt_tries"] else "") + ")"
@@ -821,7 +972,10 @@ def chapter_pass(pool, a, route_names, out_dir, seed_run, seed, budget, t_hard, 
             return None
         entry["idle"] = next(m[2] for i, m in got.items() if i in active)
         rc.dump_run(a, route, os.path.join(out_dir, "partial.json"))
-    return rc.dump_run(a, route, os.path.join(out_dir, "run.json"))
+    run = rc.dump_run(a, route, os.path.join(out_dir, "run.json"))
+    if OPT["timer"]:
+        run["unit"] = "timer"       # the rooms' frames are the chapter timer's; run["frames"] stays the frames played
+    return run
 
 
 def agree(pool, got, where):
@@ -852,9 +1006,30 @@ def best_elsewhere(a, route_names):
             except (OSError, ValueError):
                 continue        # being written
             if run.get("verified") and [r["room"] for r in run["rooms"]] == route_names:
-                if found is None or run["frames"] < found[0]["frames"]:
+                if found is None or better(run, found[0]):
                     found = (run, path)
     return found
+
+
+def room_frames(unit, frames, segs):
+    """A stored route's frames in what this search counts (see --cost)."""
+    return timer_estimate(frames, segs) if (OPT["timer"] and unit != "timer") else frames
+
+
+def to_timer(pool, run):
+    """A copy of `run` whose rooms' frames are the chapter timer's, measured by one instance from a
+    fresh chapter load (estimated from the dashes if that fails)."""
+    out = copy.deepcopy(run)
+    i = min(pool.alive())
+    pool.send([i], ("measure", [dict(room=r["room"], target=r["target"], segs=r["segs"]) for r in run["rooms"]]))
+    got = pool.gather("measured", [i], 300).get(i)
+    took = got[2] if got else None
+    for k, r in enumerate(out["rooms"]):
+        r["frames"] = took[k] if took else timer_estimate(r["frames"], r["segs"])
+    out["unit"] = "timer"
+    rc.log(f"  rooms of the starting run in timer frames ({'measured' if took else 'ESTIMATED: the replay failed'}): "
+           f"{sum(r['frames'] for r in out['rooms'])} in the rooms, {sum(r['frames'] for r in run['rooms'])} frames played there")
+    return out
 
 
 LIBRARY = {}        # pass*/rooms/*.json already read: path -> (room index, frames, inputs) or None
@@ -875,7 +1050,7 @@ def read_library(share, route_names):
             r = st.get("best")
             ok = (r and r.get("segs") and k < len(route_names) and st.get("room") == route_names[k]
                   and st.get("target") == (route_names[k + 1] if k + 1 < len(route_names) else None))
-            LIBRARY[path] = (k, r["frames"], r["segs"]) if ok else None
+            LIBRARY[path] = (k, room_frames(st.get("unit"), r["frames"], r["segs"]), r["segs"]) if ok else None
         if LIBRARY[path]:
             k, frames, segs = LIBRARY[path]
             passes.setdefault(os.path.dirname(os.path.dirname(path)), {})[k] = (frames, segs)
@@ -916,7 +1091,7 @@ def other_routes(a, route_names, start, library=None):
         if not run.get("verified") or [r["room"] for r in run["rooms"]] != route_names:
             continue
         for k, r in enumerate(run["rooms"]):
-            add(k, r["frames"], r["segs"])
+            add(k, room_frames(run.get("unit"), r["frames"], r["segs"]), r["segs"])
     for k, v in (library or {}).items():
         for frames, segs in v:
             add(k, frames, segs)
@@ -947,8 +1122,14 @@ def main():
     ap.add_argument("--share", default=None, help="folder whose */best.json (other searches of the same job) may seed a pass")
     ap.add_argument("--library", action="store_true",
                     help="also try the room routes, and runs of consecutive rooms, of every pass of every search under --share")
+    ap.add_argument("--cost", default="frames", choices=("frames", "timer"),
+                    help="what is minimised: every frame played, or the frames of the chapter timer (a dash's 3 freeze frames are free)")
+    ap.add_argument("--time_pick", action="store_true", help="choose cells by estimated total time as well as by path distance")
+    ap.add_argument("--speed_cells", action="store_true", help="cells also hold the speed band")
+    ap.add_argument("--macros", type=float, default=0.0, help="share of the exploration steps that are a known technique's inputs")
     ap.add_argument("--out", default="realgame/runs/coop")
     a = ap.parse_args()
+    OPT.update(timer=a.cost == "timer", speed_cells=a.speed_cells, time_pick=a.time_pick, macros=a.macros)
     route_names = a.route.split(",")
     a.start, a.final = route_names[0], route_names[-1]
     os.makedirs(a.out, exist_ok=True)
@@ -958,6 +1139,10 @@ def main():
     ports = [int(p) for p in a.ports.split(",")]
     pool = Pool(ports, a)
     rc.log(f"cooperative search on {len(ports)} instances (ports {ports[0]}..{ports[-1]}), route of {len(route_names)} rooms")
+    rc.log(f"counting {'the frames of the chapter timer (freeze frames are free)' if OPT['timer'] else 'every frame played'}"
+           + ("; cells chosen by estimated total time and by distance" if a.time_pick else "")
+           + ("; cells hold the speed band" if a.speed_cells else "")
+           + (f"; {100 * a.macros:.0f}% of the exploration steps are technique inputs" if a.macros else ""))
 
     best_path = os.path.join(a.out, "best.json")
     best = json.load(open(best_path)) if os.path.exists(best_path) else None
@@ -975,9 +1160,11 @@ def main():
                f"{budget['patience']:.0f} s without improvement, at most {budget['max']:.0f} s) ===")
         start = best or seed_run
         other = best_elsewhere(a, route_names)
-        if other and (start is None or other[0]["frames"] < start["frames"]):
+        if other and (start is None or better(other[0], start)):
             start = other[0]
-            rc.log(f"  starting this pass from {other[1]} ({start['frames']} frames)")
+            rc.log(f"  starting this pass from {other[1]} ({start['frames']} frames, chapter timer {start.get('chapter_time')} s)")
+        if OPT["timer"] and start and start.get("unit") != "timer":
+            start = to_timer(pool, start)
         lib_routes, lib_passes = read_library(a.share, route_names) if (a.library and a.share) else ({}, [])
         if lib_passes:
             rc.log(f"  library: {len(lib_passes)} passes of all the searches, {sum(len(v) for v in lib_routes.values())} room routes")
@@ -1001,7 +1188,7 @@ def main():
         json.dump(run, open(os.path.join(a.out, f"pass{p - 1}", "run.json"), "w"))
         rc.log(f"pass {p - 1}: {run['frames']} frames, replay from a fresh load on {len(got)} instances: "
                f"{'chapter completed' if ok else 'FAILED in room ' + str(room)}, chapter timer {igt} s, deaths {deaths}")
-        if ok and (best is None or run["frames"] < best["frames"]):
+        if ok and (best is None or better(run, best)):
             best = run
             json.dump(best, open(best_path + ".tmp", "w"))
             os.replace(best_path + ".tmp", best_path)

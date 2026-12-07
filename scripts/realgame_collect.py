@@ -45,7 +45,8 @@ def main():
     if not done:
         print("no verified full run in", a.out)
         return
-    d, _, _, best = min(done, key=lambda r: r[3]["frames"])
+    # fastest by the chapter timer (what a chapter time is), then by frames played
+    d, _, _, best = min(done, key=lambda r: (r[3].get("chapter_time") or 1e9, r[3]["frames"]))
     print(f"BEST: {best['frames']} frames, chapter timer {best['chapter_time']} s, in {d}")
     if a.copy_best:
         os.makedirs(a.copy_best, exist_ok=True)
