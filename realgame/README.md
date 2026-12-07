@@ -91,6 +91,29 @@ machine at a time. One instance uses a little over one core and 1.5 to 1.8 GB; g
 (hardware threads). Measured on a Xeon Gold 6230 node: about 1,800 game frames/s for the random agent
 of `realgame_smoke.py`, 4,500 frames/s when replaying a run, 23 search iterations/s (Windows laptop: 26).
 
+## Chapter search
+
+`scripts/realgame_chapter.py` searches a whole chapter with one game instance (Windows or Linux);
+`scripts/realgame_parallel.py` is the cooperative version for several instances (Linux only, it
+forks). The method is written out in full in [SEARCH.md](SEARCH.md): cells, archive, selection
+weights, input polishing, budgets, and how a run is chained and checked.
+
+```bash
+python scripts/realgame_chapter.py --area 1 --final end --hours 8 --window 2     --route 1,2,3,4,3b,5,6,6a,6b,6c,7,8,8b,9,9b,10a,11,12,12a,end     --seed_from report/realgame/results/chapter1_best.json --out realgame/runs/chapter1
+```
+
+- `--window 2` searches the rooms two at a time (sliding window), so that the way a room is left
+  is optimised for the next room, and picks cells by expected total time as well as by path
+  distance. Without it the rooms are searched one by one.
+- The room map knows fake walls, dash blocks, crumble platforms, falling and moving blocks
+  (see "Cell kinds" below). `python scripts/realgame_test_solids.py` checks this against the
+  running game: it lists the exits whose distance changes and runs a search to those that only
+  the new map reaches (in 1A: three side rooms behind dash blocks, reached in 2 to 10 s).
+- Best run of chapter 1 so far: **57.58 s** (3630 frames, 0 deaths), from the cluster job,
+  in `report/realgame/results/`. On a laptop, four full passes of the two-room window search started
+  from that run (about an hour each) found nothing faster; the log is
+  `report/realgame/results/chapter1_laptop_log.txt`.
+
 ## Python API
 
 ```python
