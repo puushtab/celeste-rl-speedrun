@@ -31,15 +31,24 @@ Environment, one game instance per worker process:
 Every --eval_every updates the greedy policy is run room by room from the demonstration's entry
 states, and through the whole chapter from a fresh load; a completed chapter run is saved as
 policy_run.json (same format as the search's runs) and policy_run.tas.
+
+The sampled actions also explore around the demonstration. An episode that leaves its room in
+fewer frames than the demonstration, from the demonstration's entry state, is replayed on another
+instance; if the replay agrees, its inputs are kept in faster.json and written as
+pass<n>/rooms/<room>.json, the format of the search's route library (scripts/realgame_parallel.py
+--library): with <out> placed (or linked) under the searches' --share folder they try it.
+
+--init starts from the weights of an earlier training (another demonstration) instead of from scratch.
 """
 
 import argparse
+import glob
 import json
 import os
 import sys
 import time
 import traceback
-from collections import deque
+from collections import Counter, deque
 import multiprocessing as mp
 from multiprocessing.connection import wait as mp_wait
 
@@ -82,6 +91,17 @@ def segments(masks):
     return out
 
 
+def export_route(out, n, k, d, frames, segs, **more):
+    """<out>/pass<n>/rooms/<k>_<room>_to_<target>.json, read like a per-room result of the search by
+    read_library of scripts/realgame_parallel.py."""
+    folder = os.path.join(out, f"pass{n}", "rooms")
+    os.makedirs(folder, exist_ok=True)
+    path = os.path.join(folder, f"{k:02d}_{d['room']}_to_{d['target']}")
+    json.dump(dict(room=d["room"], target=d["target"], source="ppo", best=dict(frames=frames, segs=segs), **more), open(path + ".tmp", "w"))
+    os.replace(path + ".tmp", path + ".json")
+    return path + ".json"
+
+
 def forward(layers, x):
     for i, (w, b) in enumerate(layers):
         x = w @ x + b
@@ -110,6 +130,7 @@ class Game:
         self.shim.bridge = self.b
         self.obs_dim = ENV_OBS + self.n + 2 * len(CLOCK) + 1 + 7
         self.k = self.t = self.prev = self.t0 = self.idle = 0
+        self.ep = []                            # buttons of the running episode, one per frame
         self.arrival = False
         self.dist = 0.0
         self.cur_obs = None
@@ -186,7 +207,7 @@ class Game:
                 j += 1
             s = b.step(int(acts[i]), j - i)
             i = j
-        self.t, self.t0, self.arrival = t, t, False
+        self.t, self.t0, self.arrival, self.ep = t, t, False, []
         self.prev = int(acts[t - 1]) if t else 0
         self.sync(s)
         self.dist = self.distance(s)
@@ -198,6 +219,7 @@ class Game:
         if self.k + 1 >= self.n or s.get("room") != self.demo[self.k + 1]["room"] or "player" not in s:
             return None
         self.k, self.t, self.prev, self.t0, self.arrival, self.idle = self.k + 1, 0, 0, 0, True, idle
+        self.ep = []
         self.sync(s)
         self.dist = self.distance(s)
         return self.obs(s)
@@ -222,6 +244,7 @@ class Game:
         a, d = self.a, self.demo[self.k]
         s = self.b.step(int(m), 1)
         self.t, self.prev = self.t + 1, int(m)
+        self.ep.append(int(m))
         o = room_outcome(s, d["room"], d["target"])
         if o is None:
             self.sync(s)
@@ -237,8 +260,45 @@ class Game:
         return None, -a.time_penalty - a.death_penalty, True, False, self.summary(False, o)
 
     def summary(self, ok, why):
-        return dict(k=self.k, t0=self.t0, frames=self.t, ok=ok, why=why, arrival=self.arrival,
-                    fast=bool(ok and self.t <= self.len[self.k] + self.a.slack))
+        out = dict(k=self.k, t0=self.t0, frames=self.t, ok=ok, why=why, arrival=self.arrival,
+                   fast=bool(ok and self.t <= self.len[self.k] + self.a.slack))
+        if ok and not self.arrival and self.t < self.len[self.k]:     # faster than the demonstration, from its entry state
+            out["route"] = segments([int(m) for m in self.demo[self.k]["acts"][:self.t0]] + self.ep)
+        return out
+
+    def check_route(self, k, segs, ahead):
+        """Replays inputs for room k from the demonstration's entry state. Returns (frames to the
+        right exit or None, how many of the next `ahead` rooms the demonstration's inputs still
+        clear after it, in the demonstration's frames)."""
+        b, d = self.b, self.demo[k]
+        b.load_state(f"p{k}")
+        self.cur_obs = None
+        frames, o = 0, None
+        for m in (m for m, n in segs for _ in range(n)):
+            s = b.step(int(m), 1)
+            frames += 1
+            o = room_outcome(s, d["room"], d["target"])
+            if o:
+                break
+        if o != "ok":
+            return None, 0
+        kept = 0
+        for j in range(k + 1, min(self.n, k + 1 + ahead)):
+            dj = self.demo[j]
+            idle, s = rc.settle(b, self.a.final)
+            if s.get("room") != dj["room"] or "player" not in s:
+                break
+            f, o = 0, None
+            for m in dj["acts"]:
+                s = b.step(int(m), 1)
+                f += 1
+                o = room_outcome(s, dj["room"], dj["target"])
+                if o:
+                    break
+            if o != "ok" or f != self.len[j]:
+                break
+            kept += 1
+        return frames, kept
 
     # ---- commands ------------------------------------------------------------
     def rollout(self, w, n_steps, cur):
@@ -291,7 +351,7 @@ class Game:
         """The greedy policy through the whole chapter from a fresh load, no savestates."""
         b, a = self.b, self.a
         s = b.reset(a.area, self.demo[0]["room"], full=True)
-        self.k, self.t, self.prev, self.t0, self.arrival = 0, 0, 0, 0, True
+        self.k, self.t, self.prev, self.t0, self.arrival, self.ep = 0, 0, 0, 0, True, []
         self.sync(s)
         self.dist = self.distance(s)
         obs, route, why = self.obs(s), [], "ok"
@@ -413,6 +473,13 @@ def train(a):
     say(f"demonstration replayed frame by frame on {len(good)} instances ({same} see identical observations): "
         f"{len(X)} frames, observation of {obs_dim} numbers")
 
+    k0, i0 = n_rooms // 2, min(pool.conns)
+    res = pool.ask({i0: ("check_route", k0, segments(demo[k0]["acts"]), a.ahead)}).get(i0)
+    replay_ok = bool(res) and res[0] == length[k0] and res[1] == min(a.ahead, n_rooms - 1 - k0)
+    say(f"check of the replay used for faster routes, room '{demo[k0]['room']}': exit after {res and res[0]} frames ({length[k0]} in the "
+        f"demonstration), the demonstration's inputs then clear {res and res[1]} of the next {min(a.ahead, n_rooms - 1 - k0)} rooms"
+        + ("" if replay_ok else " -> faster routes will not be kept"))
+
     def mlp(out, std):
         layers, d = [], obs_dim
         for _ in range(a.depth):
@@ -476,6 +543,11 @@ def train(a):
         cur, update, steps, best = st["cursor"], st["update"], st["steps"], st.get("best") and tuple(st["best"])
         say(f"resuming at update {update} ({steps} steps), cursors {cur}")
     else:
+        if a.init:
+            sd = torch.load(a.init, map_location="cpu")
+            actor.load_state_dict(sd["actor"])
+            critic.load_state_dict(sd["critic"])
+            say(f"starting from the weights of {a.init}")
         bc_opt = torch.optim.Adam(actor.parameters(), lr=1e-3)
         for it in range(a.bc_steps):
             idx = torch.randint(0, len(X), (min(512, len(X)),))
@@ -499,6 +571,30 @@ def train(a):
     opt = torch.optim.Adam(params, lr=a.lr, eps=1e-5)
     hist = [deque(maxlen=a.hist) for _ in range(n_rooms)]
     recent = deque(maxlen=2000)
+    found_path = os.path.join(a.out, "faster.json")       # per room: the fastest route a sampled episode has found
+    found = {int(k): v for k, v in json.load(open(found_path)).items()} if os.path.exists(found_path) else {}
+    n_pass, n_faster, tries = len(glob.glob(os.path.join(a.out, "pass*"))), 0, Counter()
+
+    def keep_route(k, frames, segs, finder):
+        """A sampled episode left room k in fewer frames than the demonstration: replay, keep, export."""
+        nonlocal n_pass
+        name, need = demo[k]["room"], min(a.ahead, n_rooms - 1 - k)
+        i0 = min([i for i in pool.conns if i != finder] or list(pool.conns))
+        res = pool.ask({i0: ("check_route", k, segs, a.ahead)}).get(i0)
+        if not res or res[0] != frames:
+            say(f"room '{name}': a sampled episode exits in {frames} frames, but the replay of its inputs gives {res and res[0]}: not kept")
+            return
+        have = found.get(k)
+        if have and frames == have["frames"] and res[1] <= have["kept"]:
+            return
+        found[k] = dict(room=name, frames=frames, demo_frames=length[k], kept=res[1], need=need, update=update, segs=segs)
+        n_pass += 1
+        export_route(a.out, n_pass, k, demo[k], frames, segs, demo_frames=length[k], next_rooms_kept=res[1])
+        json.dump(found, open(found_path + ".tmp", "w"))
+        os.replace(found_path + ".tmp", found_path)
+        say(f"room '{name}': a sampled episode exits in {frames} frames, {length[k] - frames} fewer than the demonstration; replayed on "
+            f"another instance: same, and the demonstration's inputs still clear {res[1]} of the next {need} rooms after it -> pass{n_pass}/rooms")
+        log(kind="faster", update=update, room=name, frames=frames, demo_frames=length[k], kept=res[1], need=need)
     t_end, t_loop, steps0 = T0 + a.hours * 3600, time.time(), steps
     while time.time() < t_end and pool.conns:
         update += 1
@@ -510,15 +606,30 @@ def train(a):
         next_v = torch.tensor([got[i][6] for i in ids], dtype=torch.float32)
         T, N = rew_b.shape
         steps += T * N
+        cands = {}
         for i in ids:
             for e in got[i][7]:
+                route = e.pop("route", None)
                 recent.append(e)
                 k = e["k"]
+                if route is not None:
+                    n_faster += 1
+                    have = found.get(k)
+                    again = have and e["frames"] == have["frames"] and have["kept"] < have["need"] and tries[k] < 30
+                    if (not have or e["frames"] < have["frames"] or again) and (k not in cands or e["frames"] < cands[k][0]):
+                        cands[k] = (e["frames"], route, i)
                 if cur[k] > 0 and e["t0"] >= cur[k]:
                     hist[k].append(e["fast"])
                     if len(hist[k]) >= a.hist and np.mean(hist[k]) >= a.threshold:
                         cur[k] = max(0, cur[k] - a.step_back)
                         hist[k].clear()
+        for k, (frames, route, finder) in sorted(cands.items()):
+            if pool.conns and replay_ok:
+                tries[k] += 1
+                try:
+                    keep_route(k, frames, route, finder)
+                except Exception as e:      # never worth stopping the training for
+                    say(f"room '{demo[k]['room']}': keeping a faster route failed: {e!r}")
         adv, lastgae = torch.zeros_like(rew_b), torch.zeros(N)
         for t in reversed(range(T)):
             nv = next_v if t == T - 1 else val_b[t + 1]
@@ -563,13 +674,16 @@ def train(a):
                 f"{100 * (1 - sum(cur) / sum(length)):.0f}% of the demonstration covered; last {len(eps)} episodes: "
                 f"{100 * np.mean([e['ok'] for e in eps]) if eps else 0:.0f}% exit, "
                 f"{100 * np.mean([e['fast'] for e in eps]) if eps else 0:.0f}% within {a.slack} frames of the demonstration; "
-                f"entropy {ent.item():.3f}, value loss {vl.item():.3f}, cloning loss {bc.item():.3f}")
+                f"entropy {ent.item():.3f}, value loss {vl.item():.3f}, cloning loss {bc.item():.3f}; exits faster than the "
+                f"demonstration so far: {n_faster} episodes, "
+                + (", ".join(f"'{v['room']}' -{v['demo_frames'] - v['frames']}" for k, v in sorted(found.items())) or "no room"))
             log(kind="train", update=update, steps=steps, sps=round(sps), cursor=list(cur), rooms_at_entry=done_rooms,
                 episodes=len(eps), exit_rate=round(float(np.mean([e["ok"] for e in eps])), 3) if eps else None,
                 fast_rate=round(float(np.mean([e["fast"] for e in eps])), 3) if eps else None,
                 entry_exit_rate=round(float(np.mean([e["ok"] for e in entry])), 3) if entry else None,
                 entropy=round(ent.item(), 4), vloss=round(vl.item(), 4), bc_loss=round(bc.item(), 4),
-                clipfrac=round(float(np.mean(clipfrac)), 3), bc_coef=round(bc_c, 3), only_critic=only_critic)
+                clipfrac=round(float(np.mean(clipfrac)), 3), bc_coef=round(bc_c, 3), only_critic=only_critic,
+                faster_episodes=n_faster, faster_rooms={v["room"]: v["demo_frames"] - v["frames"] for v in found.values()})
         if update % a.eval_every == 0:
             n_ok, ch = evaluate(f"update {update}", update, steps)
             torch.save(dict(actor=actor.state_dict(), critic=critic.state_dict()), last + ".tmp")
@@ -583,6 +697,11 @@ def train(a):
                         say(f"best policy run so far: {keep_run(ch)} frames, chapter timer {ch['time']} s -> policy_run.json, policy_run.tas")
             json.dump(dict(update=update, steps=steps, cursor=list(cur), best=best), open(state_path + ".tmp", "w"))
             os.replace(state_path + ".tmp", state_path)
+    if update:
+        torch.save(dict(actor=actor.state_dict(), critic=critic.state_dict()), last + ".tmp")
+        os.replace(last + ".tmp", last)
+        json.dump(dict(update=update, steps=steps, cursor=list(cur), best=best), open(state_path + ".tmp", "w"))
+        os.replace(state_path + ".tmp", state_path)
     say(f"stopping after {update} updates, {steps} steps" + ("" if pool.conns else ": no instance left"))
     for c in pool.conns.values():
         try:
@@ -599,6 +718,8 @@ def main():
     ap.add_argument("--hours", type=float, default=10.0)
     ap.add_argument("--area", type=int, default=1)
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--init", default=None, help="weights (last.pt, best.pt) of an earlier training to start from")
+    ap.add_argument("--ahead", type=int, default=2, help="rooms after a faster route in which the demonstration's inputs are replayed")
     # starts
     ap.add_argument("--mode", default="backward", choices=("backward", "uniform"))
     ap.add_argument("--window", type=int, default=24, help="starts are within this many frames after the room's cursor")
