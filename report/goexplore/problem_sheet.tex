@@ -1,0 +1,54 @@
+\documentclass[10pt,a4paper]{extarticle}
+\usepackage[margin=1.8cm,top=1.5cm,bottom=1.4cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,enumitem,xcolor,titlesec,tabularx}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}\setlength{\parskip}{3pt}
+\titleformat{\section}{\large\bfseries\color{blue!45!black}}{}{0pt}{}[\vspace{-5pt}\textcolor{blue!45!black}{\rule{\linewidth}{0.5pt}}]
+\titlespacing{\section}{0pt}{9pt}{4pt}
+\setlist{nosep,leftmargin=1.5em}
+\newcommand{\cS}{\mathcal S}\newcommand{\cA}{\mathcal A}
+\begin{document}
+{\LARGE\bfseries Celeste chapter 1 speedrun as an RL problem}\\[2pt]
+{\small Formal statement of the setting, the objective and the assumptions. 7 December 2026.}
+
+\section{The MDP \;$\mathcal M=(\cS,\cA,f,c,s_0,\cS_{\mathrm{goal}})$: deterministic, episodic, undiscounted shortest path}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+Time & $t=0,1,2,\dots$, one step $=$ one game frame ($1/60$\,s of game time).\\
+States $\cS$ & Full internal state of the real game (Celeste, chapter 1 A-side): player, every entity, RNG, timers. $s_0$: first frame with control after the chapter loads.\\
+Actions $\cA$ & $\cA=\{0,1\}^7$: which of (left, right, up, down, jump, dash, grab) are held this frame; $|\cA|=128$. Exploration samples from the 72 actions with no opposite directions held ($3\times3\times2\times2\times2$).\\
+Transition & $s_{t+1}=f(s_t,a_t)$, with $f$ the game's own update. \textbf{Deterministic}; $f$ is unknown in closed form and available only as a black-box simulator (the game itself, through our bridge mod).\\
+Cost & $c(s,a)=1$ per frame, with no discount ($\gamma=1$). Equivalently reward $r=-1$.\\
+Goal $\cS_{\mathrm{goal}}$ & States where the chapter is completed. Absorbing.\\
+Failure & Death, or entering a room off the route $\rho$ below: the episode ends with cost $+\infty$.\\
+Observation & $o_t=\phi(s_t)$: room, position $(x,y)$, velocity, dashes, stamina, flags (on ground, dead, transitioning, completed), breakable-block count; plus the static tile map of each room. The solution is open-loop, so partial observability does not affect the objective.\\
+Reset model & The simulator can be reset exactly to $s_0$ (chapter load) and to the state in which the current run enters each room (one savestate per room, taken when the run gets there).\\
+\end{tabularx}
+
+\section{Objective}
+\[
+\min_{S_0,\dots,S_{19}}\;T=\sum_{k=0}^{19}\big(F_k(S_k)+\iota_k\big)
+\]
+$S_k$: the input list played in room $\rho_k$ of the fixed route $\rho=(\rho_0,\dots,\rho_{19})$.\\
+$F_k(S_k)$: the frames it takes to reach the next room (the chapter's end for $k=19$).\\
+$\iota_k$: forced transition frames ($=39$, $\iota_{19}=0$).
+
+Inputs are stored as segments $(a,n)$: hold $a$ for $n\ge1$ frames (an option, i.e.\ action repeat).
+
+\textbf{Acceptance.} A sequence counts only if replaying it from $s_0$ (fresh load, no savestate) reaches $\cS_{\mathrm{goal}}$.
+
+\textbf{Current best:} $T=3630$ frames ($2889$ played $+\,741$ transition), game timer 57.579\,s, 0 deaths.
+
+\section{Key assumptions}
+\begin{enumerate}[leftmargin=2.2em]
+\item[\textbf{A1}] \textbf{Determinism:} $f$ is a function; identical $(s,a_{0:n})$ give identical outcomes on every machine and instance.
+\item[\textbf{A2}] \textbf{Exact resets:} loading a room's savestate reproduces the state reached by playing from $s_0$. Enforced by the acceptance test.
+\item[\textbf{A3}] \textbf{Fixed route:} the minimisation is restricted to trajectories visiting rooms in the order $\rho$. The minimum over all routes may be lower.
+\item[\textbf{A4}] \textbf{Decomposition:} rooms are optimised in sequence, each from the state in which the run enters it (or two consecutive rooms jointly). Since that entry state depends on how the previous room is left, $\sum_k\min F_k\neq\min\sum_k F_k$ in general; the result is not guaranteed to be jointly optimal.
+\item[\textbf{A5}] \textbf{State abstraction for exploration:} $\psi(s)=(\lfloor x/8\rfloor,\lfloor y/8\rfloor,\mathbf 1[\text{dashes}>0],\#\text{breakables})$. Among states with equal $\psi$ only the earliest is kept; velocity is ignored, so the abstraction is not Markov.
+\item[\textbf{A6}] \textbf{Heuristic:} the cost-to-go is approximated by the walking-path distance $d(s)$ to the room's exit on the tile grid (or $d/\bar v$ for an assumed speed $\bar v$). It guides sampling only; it is neither exact nor guaranteed admissible.
+\item[\textbf{A7}] \textbf{Forced transitions:} the $\iota_k$ frames between rooms do not depend on the actions and are played with $a=\mathbf 0$.
+\item[\textbf{A8}] \textbf{No optimality guarantee:} the search is randomised under a wall-clock budget; it returns an upper bound on $\min T$.
+\end{enumerate}
+\end{document}

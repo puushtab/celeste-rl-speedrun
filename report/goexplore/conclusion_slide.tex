@@ -1,0 +1,58 @@
+\documentclass[14pt]{extarticle}
+\usepackage[paperwidth=25.4cm,paperheight=14.29cm,margin=1.2cm,top=0.9cm,bottom=0.6cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\definecolor{acc}{RGB}{20,60,130}
+\newcommand{\head}[1]{{\small\bfseries\color{acc}\MakeUppercase{#1}}\\[-6pt]\textcolor{acc}{\rule{\linewidth}{0.6pt}}\par\vspace{1pt}}
+\begin{document}
+{\huge\bfseries Conclusion}
+
+\vspace{2pt}
+\begin{center}
+\begin{tikzpicture}[x=0.38cm,y=1cm,>=Stealth]
+% axis from 45 to 102 s
+\draw[gray!60,line width=1.2pt] (45,0) -- (102,0);
+\foreach \t in {50,60,70,80,90,100} {\draw[gray!60] (\t,-0.12) -- (\t,0.12); \node[below,font=\scriptsize,gray!70!black] at (\t,-0.15) {\t\,s};}
+% improvement arrow
+\draw[->,acc,line width=2.2pt] (98.26,0.55) -- (58.4,0.55);
+\node[font=\footnotesize,acc,above] at (78,0.55) {search: $-40.7$\,s};
+% our runs
+\fill[acc!45] (98.26,0) circle (4pt); \node[above,font=\footnotesize,align=center] at (98.26,0.95) {first run\\98.26};
+\fill[acc!45] (81.35,0) circle (4pt); \node[below,font=\footnotesize,align=center] at (81.35,-0.55) {one PC\\81.35};
+\fill[acc] (57.58,0) circle (6pt); \node[above,font=\bfseries\large,acc,align=center] at (57.58,0.95) {57.58\,s};
+% references
+\fill[red!70!black] (52.45,0) circle (3.5pt); \node[below,font=\footnotesize,red!70!black,align=center] at (53.6,-0.55) {human\\52.45};
+\fill[red!70!black] (49.08,0) circle (3.5pt); \node[below,font=\footnotesize,red!70!black,align=center] at (48,-0.55) {TAS\\49.08};
+\end{tikzpicture}
+\end{center}
+
+\vspace{-2pt}
+\begin{minipage}[t]{0.31\linewidth}
+\head{Answer}
+\raggedright
+\textbf{Yes.} Pure search on the real game finishes chapter 1 in \textbf{57.58\,s}, deathless, with no physics model and no learned policy.
+
+{\small\itshape If you can save and restore the game exactly, search first, learn later.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.31\linewidth}
+\head{Contribution}
+\raggedright
+Go-Explore, changed from ``find new places'' to ``\textbf{find the exit in the fewest frames}'', running on the actual game.
+
+{\small Within 10\,\% of the human record, 17\,\% of the TAS.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.31\linewidth}
+\head{Next step}
+\raggedright
+\textbf{Where are the last 8.5\,s?}
+
+Test the three shortcuts we took: fixed route, one room at a time, speed ignored.
+\end{minipage}
+
+\vfill
+{\tiny Chapter timer, Celeste 1A. Human record and TAS as quoted in the project report (community data, late 2026).}
+\end{document}

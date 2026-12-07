@@ -1,0 +1,66 @@
+\documentclass[12pt]{extarticle}
+\usepackage[paperwidth=25.4cm,paperheight=14.29cm,margin=1cm,top=0.8cm,bottom=0.6cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,xcolor,enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}\setlength{\parskip}{2pt}
+\setlist{nosep,leftmargin=1.2em,topsep=2pt}
+\newcommand{\head}[1]{{\bfseries\color{blue!45!black}\MakeUppercase{#1}}\\[-5pt]\textcolor{blue!45!black}{\rule{\linewidth}{0.5pt}}\par}
+\begin{document}
+{\LARGE\bfseries Method details}\hfill{\small Go-Explore search on the real Celeste, chapter 1}
+
+\vspace{3pt}
+\begin{minipage}[t]{0.33\linewidth}
+\head{Inputs and outputs}
+\centering
+\begin{tikzpicture}[>=Stealth,
+ box/.style={draw,rounded corners,align=center,fill=#1,minimum height=10mm,text width=24mm,font=\footnotesize},
+ lab/.style={font=\scriptsize,align=center}]
+\node[box=blue!8] (alg) at (0,0) {\textbf{Search}\\Go-Explore};
+\node[box=gray!10] (br) at (0,-2.4) {\textbf{Bridge}\\local socket};
+\node[box=green!8] (game) at (0,-4.8) {\textbf{Real game}\\+ mod, savestates};
+\draw[->] ([xshift=-6mm]alg.south) -- node[lab,left]{buttons, $n$ frames\\save / load} ([xshift=-6mm]br.north);
+\draw[->] ([xshift=-6mm]br.south) -- node[lab,left]{inputs injected,\\run $n$ frames} ([xshift=-6mm]game.north);
+\draw[->] ([xshift=6mm]game.north) -- node[lab,right]{state read\\from memory} ([xshift=6mm]br.south);
+\draw[->] ([xshift=6mm]br.north) -- node[lab,right]{position, speed,\\room, died, done} ([xshift=6mm]alg.south);
+\end{tikzpicture}
+
+\raggedright\small
+\textbf{Uses:} the game as a black box, its exact state, room tile maps, one savestate per room.\\
+\textbf{No} pixels, physics model, reward or network.\\
+\textbf{Returns:} one input list that finishes the chapter (3630 frames, 57.58\,s).
+\end{minipage}\hfill
+\begin{minipage}[t]{0.37\linewidth}
+\head{Key choices}
+\small\raggedright
+\textbf{Go-Explore, per room}
+\begin{itemize}
+\item \textbf{Cell} $=$ 8\,px tile $+$ dash available $+$ blocks left. Keep the fastest inputs reaching each cell.
+\item \textbf{Select} a cell with weight
+\[\frac{1}{\sqrt{v+1}}\cdot\frac{1}{(1+d/24)^2}\]
+{\footnotesize $v$: times picked, \ $d$: walking distance to the exit (px)}
+\item \textbf{Go:} load the savestate, replay its inputs.
+\item \textbf{Explore:} 25 random button holds.
+\end{itemize}
+\vspace{2pt}
+\textbf{Optimisation on top}
+\begin{itemize}
+\item \textbf{Mutate} the best inputs; keep if not slower.
+\item \textbf{Prune} attempts already slower than best.
+\item \textbf{Splice} a faster start onto the best route.
+\item \textbf{16 game instances} share every gain.
+\item \textbf{Verify} each run from a fresh load.
+\end{itemize}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.25\linewidth}
+\head{What matters}
+\small\raggedright
+\begin{itemize}
+\item \textbf{Exact return.} Savestates $+$ determinism let the search restart from anywhere it has been, on the real game, with no model.
+\item \textbf{Minimise frames, not just explore.} Go-Explore finds \emph{a} way out; mutation makes it \emph{fast}.\\ 98.26\,s $\to$ 57.58\,s.
+\item \textbf{Room by room.} One savestate per room turns a 1-minute chapter into 20 small problems.
+\end{itemize}
+\end{minipage}
+\end{document}

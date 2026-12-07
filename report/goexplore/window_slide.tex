@@ -1,0 +1,93 @@
+\documentclass[11pt]{extarticle}
+\usepackage[paperwidth=25.4cm,paperheight=14.29cm,margin=1cm,top=0.7cm,bottom=0.45cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,xcolor,enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}\setlength{\parskip}{2pt}
+\setlist{nosep,leftmargin=1.2em,topsep=1pt,itemsep=1pt}
+\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}
+\setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}
+\definecolor{acc}{RGB}{20,60,130}
+\definecolor{acc2}{RGB}{190,90,20}
+\newcommand{\head}[1]{{\bfseries\color{acc}\MakeUppercase{#1}}\\[-5pt]\textcolor{acc}{\rule{\linewidth}{0.6pt}}\par\vspace{1pt}}
+\newcommand{\lbl}[1]{\textbf{\color{acc}#1}}
+\begin{document}
+{\Large\bfseries Two improvements to the room search}\hfill{\small Go-Explore on the real Celeste, chapter 1}
+
+\vspace{1pt}
+\begin{minipage}[t]{0.485\linewidth}
+\head{1. Sliding two-room window}
+\centering
+\begin{tikzpicture}[>=Stealth,x=1cm,y=1cm,
+  room/.style={draw,rounded corners=2pt,minimum width=16mm,minimum height=7mm,font=\small,fill=#1},room/.default=gray!10]
+\node[room=gray!25] (r0) at (0,0) {$k{-}1$};
+\node[room=acc!18] (r1) at (2.1,0) {$k$};
+\node[room=acc!18] (r2) at (4.2,0) {$k{+}1$};
+\node[room] (r3) at (6.3,0) {$k{+}2$};
+\node[room] (r4) at (8.4,0) {$\dots$};
+\foreach \a/\b in {r0/r1,r1/r2,r2/r3,r3/r4} \draw[->,gray] (\a) -- (\b);
+\draw[acc,line width=1.3pt,decorate,decoration={brace,amplitude=4pt}] ([yshift=2pt]r1.north west) -- ([yshift=2pt]r2.north east)
+  node[midway,above=4pt,font=\scriptsize,acc]{inputs $a$ \quad\ window\quad\ inputs $b$};
+\draw[acc2,line width=1.1pt,dashed,decorate,decoration={brace,amplitude=4pt,mirror}] ([yshift=-2pt]r2.south west) -- ([yshift=-2pt]r3.south east)
+  node[midway,below=4pt,font=\scriptsize,acc2]{next window};
+\node[font=\scriptsize,gray!60!black] at (0,-0.6) {fixed};
+\node[font=\scriptsize,gray!60!black] at (7.6,0.6) {tail of the best run};
+\end{tikzpicture}
+
+\raggedright\small
+\lbl{Objective.} One room at a time is greedy; the window optimises the pair:
+\[
+\underbrace{\min_a F_k(a)\ \text{ then }\ \min_b F_{k+1}(b\mid a^\ast)}_{\text{room by room}}
+\;\;\ge\;\;
+\underbrace{\min_{a,b}\;\big[F_k(a)+\iota_k+F_{k+1}(b\mid a)\big]}_{\text{window}}
+\]
+{\footnotesize $F_k(a)$: frames to leave room $k$ with inputs $a$; \ $\iota_k$: transition frames; \ $F_{k+1}$ depends on how $a$ leaves room $k$.}
+
+\lbl{Cells.} $c=\big(\text{stage},\ \lfloor x/8\rfloor,\ \lfloor y/8\rfloor,\ \mathbf 1[\text{dash}],\ \#\text{blocks}\big)$, \ stage $\in\{0,1\}$ for rooms $k$, $k{+}1$.
+
+\lbl{Distance left.}\quad
+$D(c)=\begin{cases}d_k(c)+L & \text{in room }k\\ d_{k+1}(c) & \text{in room }k{+}1\end{cases}$
+\\[1pt]
+{\footnotesize $d_k$: walking distance to the exit of room $k$; \ $L=d_{k+1}$ at the entry of room $k{+}1$ (600\,px until known).}
+
+\lbl{Tail check.} For a candidate with $F<F_{\text{best}}$, play the rest of the best run after it:
+\[
+\text{chapter still completes}\ \Rightarrow\ \text{best}\gets\text{cand}
+\qquad\text{else}\qquad \text{alt}\gets\text{cand}
+\]
+\lbl{Slide.} Keep alt only if $F_{\text{best}}-F_{\text{alt}}\ge 20$. Fix room $k$, save the state in $k{+}1$, set $k\gets k{+}1$.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\linewidth}
+\head{2. Time weighting}
+\raggedright\small
+\lbl{Idea.} Rank a cell by the estimated total time of a run through it, as in A$^\ast$:
+\[
+f(c)=\underbrace{g(c)}_{\text{frames to reach } c}+\underbrace{h(c)}_{\text{frames still needed}}
+\]
+\lbl{Learned time-to-exit.} After a successful run of $F$ frames passing $c$ at frame $t_c$:
+\[
+T(c)\gets\min\big(T(c),\;F-t_c\big)
+\]
+\lbl{Estimate.}\quad
+$h(c)=\begin{cases}T(c) & \text{if a successful run crossed } c\\[1pt] D(c)/\bar v & \text{otherwise}\end{cases}$
+\[
+\bar v=2.5\ \text{px/frame at first, then}\ \ \bar v=\max\!\Big(1.5,\ 1.25\,\frac{D(c_0)}{T(c_0)}\Big)\ \ \text{($c_0$: start cell)}
+\]
+\lbl{Weights.} $n(c)$: times $c$ was picked; \ $f_{\min}=\min_c f(c)$.
+\[
+w_{\text{dist}}(c)=\frac{1}{\sqrt{n(c)+1}\,\big(1+D(c)/24\big)^{2}}
+\qquad
+w_{\text{time}}(c)=\frac{e^{-(f(c)-f_{\min})/15}}{\sqrt{n(c)+1}}
+\]
+\lbl{Selection.}
+\[
+P(c)=\frac12\,\frac{w_{\text{dist}}(c)}{\sum_{c'}w_{\text{dist}}(c')}+\frac12\,\frac{w_{\text{time}}(c)}{\sum_{c'}w_{\text{time}}(c')}
+\]
+{\footnotesize $+15$ frames of $f$ divides $w_{\text{time}}$ by $e$. The factor $1.25$ keeps $D/\bar v$ optimistic for untried lines.}
+\end{minipage}
+
+\vfill
+{\scriptsize\textbf{Status:} both run together in the current PC search; so far they match the 57.58\,s best without beating it. \textcolor{gray}{Constants (24, 15, 1.25, 20, $\tfrac12$) are hand-set, not tuned.}}
+\end{document}

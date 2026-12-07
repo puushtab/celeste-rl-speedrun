@@ -1,0 +1,1040 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{listings}
+\usepackage{float}
+
+\definecolor{codebg}{gray}{0.96}
+\lstset{basicstyle=\ttfamily\small,backgroundcolor=\color{codebg},frame=single,rulecolor=\color{gray!40},
+  columns=fullflexible,keepspaces=true,breaklines=true,showstringspaces=false}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\file}[2]{\texttt{#1}\,:\,#2}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newtcolorbox{codefact}{colback=blue!3,colframe=blue!40!black,boxrule=0.5pt,arc=2pt,left=4pt,right=4pt,top=3pt,bottom=3pt,fonttitle=\bfseries,title=In the code}
+\newtcolorbox{warnbox}{colback=orange!6,colframe=orange!70!black,boxrule=0.5pt,arc=2pt,left=4pt,right=4pt,top=3pt,bottom=3pt,fonttitle=\bfseries,title=Not verified against code}
+
+\DeclareMathOperator*{\argmin}{arg\,min}
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\Pr}{\mathbb{P}}
+\newcommand{\N}{\mathbb{N}}
+
+\title{\textbf{Go-Explore on the real Celeste}\\[4pt]
+\large How the chapter~1 search works, line by line and formula by formula}
+\author{celeste-rl-speedrun \textemdash{} technical explainer}
+\date{7 December 2026, revised with the PC's local code \quad(code: GitHub \texttt{puushtab/celeste-rl-speedrun}, branch \texttt{main} at \texttt{dde1eff}\\ and branch \texttt{claude/entity-solids} at \texttt{2d42bd2})}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This document explains, without leaving anything out, the search that produced the current best
+Forsaken City (chapter~1) run in the real game: \textbf{3630 frames, chapter timer 57.579\,s, 0 deaths},
+verified by replaying the whole input list from a fresh chapter load. It covers the Everest bridge
+mod that turns Celeste into a deterministic, lock-step simulator with savestates; the
+decomposition of the chapter into rooms; the room geometry (tile grid, exits, geodesic distance,
+fake walls and breakable blocks); the Go-Explore cell archive, its update rule and its selection
+distribution; how exploration bursts draw inputs and how long they last; input polishing by
+mutation; splicing; route repair; the cooperative multi-instance version; the time budgets and
+seed scheduling; verification and TAS export. Every constant is quoted with the file and the
+expression it comes from, and every formula is derived. Section~\ref{sec:unpushed} lists, separately
+and clearly marked, the parts that ran on the cluster or exist on the Windows PC but are not in the
+pushed code.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{Reading guide and sources}
+%=====================================================================
+
+\paragraph{What was read.} Everything below is taken from the public repository, not from memory or
+from earlier descriptions:
+\begin{itemize}[nosep]
+  \item \code{scripts/realgame_chapter.py} (400 lines): single-instance chapter search (\texttt{main}).
+  \item \code{scripts/realgame_parallel.py} (608 lines): cooperative search on $N$ instances, which
+        imports and extends the previous file (\texttt{main}).
+  \item \code{celeste_rl/realgame/bridge.py}: the Python socket client of the mod.
+  \item \code{celeste_rl/realgame/gym_env.py}: \code{RoomMap}, the room geometry and geodesic
+        distance (\texttt{main}, and the Dijkstra version on \texttt{claude/entity-solids}).
+  \item \code{celeste_rl/realgame/export_tas.py}: conversion of a run into a CelesteTAS file.
+  \item \code{realgame/mod/CelesteRLBridge/RLBridgeModule.cs}: the C\# Everest mod (both branches).
+  \item \code{realgame/linux/search_job.sh}, \code{strategy.sh}: the Slurm cluster job.
+  \item \code{report/realgame/results/chapter1_best.json} and the two search logs, for the numbers.
+  \item From the PC (\texttt{C:\textbackslash CelesteSpeedrun}, uncommitted): \code{scripts/realgame_chapter.py}
+        with \code{WindowSearch}, \code{celeste_rl/realgame/gym_env.py}, \code{scripts/realgame_parallel.py}
+        and the PC session's notes \code{realgame/SEARCH.md}.
+\end{itemize}
+
+\paragraph{Two versions.} The pushed code contains the search exactly as it ran in the cluster
+groups 0--2. The 57.579\,s run itself was found by cluster \emph{group~4}, which ran a newer local
+copy: the mod and \code{RoomMap} of branch \texttt{claude/entity-solids} plus two extra mechanisms
+(a library of routes from other runs, and keeping the next rooms' seed inputs valid) that appear in
+the log but are not in any code I could read. A newer version on the PC (two-room window, time-to-exit
+weighting, tail check) is committed nowhere but was read directly from the PC's working copy.
+Sections~\ref{sec:pipeline}--\ref{sec:budgets} describe the pushed code exactly; Section~\ref{sec:unpushed}
+describes the PC version (verified against its code) and the log-only mechanisms (not verifiable).
+
+\paragraph{Notation.}
+\begin{longtable}{>{$}l<{$}p{0.62\textwidth}}
+\toprule
+\text{Symbol} & Meaning \\\midrule
+k & index of a room along the route, $k=0,\dots,K-1$ ($K=20$ for chapter~1).\\
+\sigma_k & the game state (Speedrun Tool savestate) at which room $k$ is entered and the player has control.\\
+m & a \emph{button mask}, an integer in $[0,127]$, bit set of $\{L,R,U,D,J,X,G\}$.\\
+(m,n) & a \emph{segment}: hold mask $m$ for $n\ge1$ frames.\\
+S=[(m_1,n_1),\dots,(m_J,n_J)] & an input list (``segs'' in the code).\\
+F(S) & frames used by $S$ until the room is left (Section~\ref{sec:cost}).\\
+c & a \emph{cell}, a discretised game state (Section~\ref{sec:cells}).\\
+\mathcal A & the archive: map from cells to the best known input prefix reaching them.\\
+g(c) & frames of the archived prefix of $c$ (``frames'').\\
+d(c) & geodesic distance in pixels from $c$ to the room exit (``dist'').\\
+v(c) & number of times $c$ was selected for exploration (``visits'').\\
+B & best exit found so far in the current room, $F_B$ its frame count.\\
+\bottomrule
+\end{longtable}
+
+%=====================================================================
+\section{The pipeline: the real game as a simulator}\label{sec:pipeline}
+%=====================================================================
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[box/.style={draw,rounded corners,align=center,fill=#1,minimum height=13mm,text width=34mm,font=\footnotesize}, box/.default=white, >=Stealth, lab/.style={font=\scriptsize,align=center}]
+\node[box=blue!8] (py) at (0,0) {Python search\\\code{realgame_chapter.py}\\\code{realgame_parallel.py}};
+\node[box=gray!10] (br) at (5.2,0) {\code{Bridge} (TCP client)\\one text line out,\\one JSON line back};
+\node[box=green!8] (mod) at (10.4,0) {Everest mod\\\code{RLBridgeModule.cs}\\inside Celeste};
+\node[box=orange!10] (game) at (7.8,-3) {Celeste engine\\\code{Engine.Update}\\one call = one frame};
+\node[box=yellow!12] (srt) at (12.4,-3) {Speedrun Tool\\savestates\\slots \texttt{r0}, \texttt{r1}, \dots};
+\draw[->] (py) -- node[lab,above]{\code{step m n}} (br);
+\draw[->] (br) -- node[lab,above]{port\\32290${}+i$} (mod);
+\draw[->] (mod) -- node[lab,left]{mask held\\for $n$ frames} (game);
+\draw[->] (mod) -- node[lab,right]{save / load} (srt);
+\draw[->,dashed] (mod.north) .. controls (10.4,1.6) and (0,1.6) .. node[lab,above]{state as JSON (position, speed, room, died, \dots)} (py.north);
+\end{tikzpicture}
+\caption{Data flow. The search never reads pixels: it sends inputs and receives the game's own state.}
+\end{figure}
+
+\subsection{The bridge mod: lock-step control}
+The mod hooks \code{Monocle.Engine.Update}. While no client is attached the game runs normally.
+Once a client sends any command it becomes \emph{controlled}: the hook no longer calls the original
+update by itself; the game advances only inside the command handler. A command
+\code{step m n} sets the held mask to $m$ and calls the original \code{Engine.Update} exactly $n$
+times (\code{Frame()}), counting frames in a 64-bit counter, then replies with the state. Hence:
+
+\begin{proposition}[Determinism]
+If the game is in state $\sigma$ and the same list $S$ is sent, the resulting state is the same.
+\end{proposition}
+\emph{Why.} Each frame is one call of the game's update with a fixed delta time; the only external
+input is the keyboard state, which the mod overwrites (next paragraph); the game's random number
+generator is part of the state restored by a savestate. Nothing depends on wall-clock time.
+This is checked empirically by the cooperative search, which replays every route found by one
+instance on every other instance and counts mismatches (Section~\ref{sec:coop}).
+
+\paragraph{Input injection.} The mod hooks \code{MInput.Update}. When controlled, it builds a
+keyboard state containing, for each set bit of $m$, the first keyboard key bound to that action in
+the game's settings (\code{Settings.Instance.Left}, \dots, \code{Grab}), sets
+\code{PreviousState} to the old state and \code{CurrentState} to the new one, blanks all gamepads,
+and calls the game's own \code{updateVirtualInputs}. So \emph{press edges, jump buffering, dash
+buffering and grab mode are computed by the game exactly as for a human}. A mask is a held-button
+set; ``pressing'' jump means a frame where bit $J$ is set after a frame where it was not.
+
+\paragraph{Commands used by the search} (file \code{bridge.py}):
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}\toprule
+Command & Effect\\\midrule
+\code{step m n} & hold $m$ for $n$ frames, reply state\\
+\code{reset area room full|fast} & full: new \code{LevelLoader} (rewinds timer and entities); fast: kill and respawn\\
+\code{save slot}, \code{load slot} & Speedrun Tool \code{SaveStateTas}/\code{LoadStateTas} into a named in-memory slot\\
+\code{grid}, \code{entities}, \code{rooms} & room geometry (Section~\ref{sec:geometry})\\
+\code{draw n}, \code{pace 0|1}, \code{record path} & rendering 1 frame in $n$ (0 = never), real-time pacing, raw video capture\\
+\bottomrule\end{tabular}\end{center}
+
+During search, \code{draw 0} and \code{pace 0}: no frame is ever drawn, and frames are simulated as
+fast as the CPU allows. Inside one outer engine update the mod serves commands for at most
+\code{budgetMs} $=30$\,ms before giving the window a chance to update.
+
+\paragraph{The state returned} (\code{State()} in the mod) contains: \code{frames} (counter),
+\code{room}, \code{time} (chapter timer, \code{Session.Time}$/10^7$ seconds), \code{deaths},
+\code{completed}, \code{transitioning}, \code{cutscene}, \code{died} (true if the player was dead
+on \emph{any} frame of the last step, via the \code{sawDeath} latch), \code{breakables}
+(mod~0.2, Section~\ref{sec:solids}) and, when the player exists, \code{x}, \code{y}
+(\code{ExactPosition}, feet), \code{vx}, \code{vy}, \code{dashes}, \code{max_dashes},
+\code{stamina}, \code{state} (state-machine index), \code{facing}, \code{on_ground},
+\code{ducking}, \code{dead}, \code{in_control}.
+
+\subsection{Savestates}
+Speedrun Tool keeps savestates in memory under string slot names. The chapter search uses slot
+\texttt{r}$k$ for the entry state $\sigma_k$ of room $k$. Every replay in room $k$ starts with
+\code{load rk}, which restores the whole level (player, entities, RNG, timer). Without savestates,
+every evaluation of an input list for room 19 would have to replay rooms 0--18 first; with them,
+the cost of one evaluation is proportional to the frames played \emph{in the room} only.
+
+\subsection{The search's view of the game: actions}\label{sec:actions}
+Exploration draws actions from the same 72-action set as the simulator
+(\code{action_to_mask} in \code{bridge.py}):
+\begin{equation}
+a\in\{0,\dots,71\}\;\mapsto\;
+\Big(\underbrace{a\bmod 3-1}_{m_x},\;\underbrace{\lfloor a/3\rfloor\bmod 3-1}_{m_y},\;
+\underbrace{\lfloor a/9\rfloor\bmod 2}_{\text{jump}},\;
+\underbrace{\lfloor a/18\rfloor\bmod 2}_{\text{dash}},\;
+\underbrace{\lfloor a/36\rfloor\bmod 2}_{\text{grab}}\Big)
+\end{equation}
+with $m_x=-1\mapsto L$ (bit 1), $+1\mapsto R$ (bit 2), $m_y=-1\mapsto U$ (bit 4), $+1\mapsto D$ (bit 8),
+jump $=16$, dash $=32$, grab $=64$. Since $72=3\cdot3\cdot2\cdot2\cdot2$, the map is a bijection onto the
+72 masks that never hold two opposite directions. Under a uniform draw of $a$ the five components are
+\emph{independent}: each horizontal direction (left, none, right) has probability $1/3$, same for
+vertical, and jump, dash and grab are each held with probability $1/2$.
+
+Polishing (Section~\ref{sec:polish}) can also flip single bits, so polished lists can contain any of
+the 128 masks, including $L{+}R$ (the game resolves it).
+
+\subsection{Cost of an input list}\label{sec:cost}
+\code{RoomSearch.play(S)} loads $\sigma_k$, sends each segment as one \code{step} command, and after
+each segment calls \code{outcome}:
+\begin{equation}
+\text{outcome}(s)=\begin{cases}
+\texttt{ok} & \text{final room and } (\texttt{completed} \lor (\texttt{cutscene}\land \texttt{room}=k))\\
+\texttt{ok} & \texttt{room}(s)=\text{target}\\
+\texttt{room:}x & \texttt{room}(s)=x\notin\{k,\text{target}\}\\
+\texttt{died} & \texttt{died}(s)\lor \text{no player}\\
+\text{None} & \text{otherwise (still playing)}
+\end{cases}
+\end{equation}
+(the checks are made in this order). Because the outcome is checked only at segment boundaries,
+the cost of a successful list is
+\begin{equation}\label{eq:cost}
+F(S)=\sum_{i=1}^{j^\ast} n_i,\qquad j^\ast=\min\{\,j:\ \text{outcome after segment } j=\texttt{ok}\,\}.
+\end{equation}
+$F(S)$ is the frame at the end of the segment during which the room changed, so it can exceed the
+true transition frame by at most $n_{j^\ast}-1$. This is not an error of measurement: those frames are
+really played when the room lists are chained (Section~\ref{sec:chain}), so the run's total is exactly
+the sum of the $F$'s and the idle frames. Shortening the last segment is one of the mutations, so
+polishing removes this slack.
+
+%=====================================================================
+\section{Decomposition of the chapter into rooms}\label{sec:chain}
+%=====================================================================
+
+\subsection{Objective}
+A chapter run is the concatenation, for $k=0,\dots,K-1$, of the room list $S_k$ and an idle segment
+$(0,\iota_k)$ (\code{dump_run}):
+\begin{equation}\label{eq:total}
+T_{\text{run}}=\sum_{k=0}^{K-1}\big(F_k(S_k)+\iota_k\big)\quad\text{frames}.
+\end{equation}
+For the best run: $\sum F_k=2889$, $\sum\iota_k=741$ ($=19\times 39$; the final room has no idle),
+total $3630$. The search minimises $T_{\text{run}}$; the chapter timer (57.579\,s) is reported
+by the game during the verification replay and is not used inside the search.
+
+\subsection{Greedy room-by-room optimisation}
+The search does not optimise the $K$ lists jointly. It optimises room $k$ from the fixed entry state
+$\sigma_k$, keeps the best $S_k$, plays it to obtain $\sigma_{k+1}$, and moves on:
+\begin{equation}
+S_k^\ast=\argmin_{S}\;F_k(S\mid\sigma_k),\qquad \sigma_{k+1}=\text{settle}(\text{play}(S_k^\ast\mid\sigma_k)).
+\end{equation}
+This is a \emph{greedy} decomposition: the exit state (position on the border, speed, dash count)
+affects the next room, so the minimum over all chapters is not in general the sum of per-room
+minima. Two things limit the loss: (i) several passes are made, each re-optimising every room from
+the new entry state; (ii) in the cluster's group~4 and in the PC's window search (Section~\ref{sec:window}) a room's improvement is kept only if the next
+rooms' inputs still work after it (Section~\ref{sec:unpushed}).
+
+\subsection{Settling into the next room}
+After the exit, \code{settle} steps the empty mask one frame at a time, at most 600 frames, until
+the state is not \code{transitioning}, the player is \code{in_control} and not \code{died}. Then it
+tries \code{save r(k+1)}; if Speedrun Tool refuses, it steps one more empty frame and retries, up to
+30 times. Every frame stepped here is counted in $\iota_k$ and becomes the idle segment $(0,\iota_k)$
+of the run. In chapter~1 every room transition costs $\iota_k=39$ frames. Idle frames are not
+optimised: during a transition the game ignores inputs, and the run's next inputs start exactly when
+control comes back.
+
+\subsection{The route}\label{sec:route}
+\paragraph{Room graph.} \code{rooms} returns every room of the chapter (38 in chapter~1) with its world
+bounds $(x,y,w,h)$. Two rooms $a,b$ \emph{touch} (\code{touching}, gap $G=8$\,px) if
+\begin{align}
+\text{side}&: \big(0\le x_b-(x_a+w_a)\le G\ \lor\ 0\le x_a-(x_b+w_b)\le G\big)\ \land\ o_y\ge 8,\\
+\text{vert}&: \big(0\le y_b-(y_a+h_a)\le G\ \lor\ 0\le y_a-(y_b+h_b)\le G\big)\ \land\ o_x\ge 8,
+\end{align}
+with overlaps $o_x=\min(x_a+w_a,x_b+w_b)-\max(x_a,x_b)$, $o_y$ likewise. \code{graph_dist} is a
+breadth-first search from the final room over this graph, giving $\delta(r)$, the number of room
+changes from $r$ to the end (19 for room \texttt{1}).
+
+\paragraph{Route finding (first pass only, single instance).} From the current room, the candidate
+targets are the touching rooms not yet visited, not banned, and reachable to the end, sorted by
+increasing $\delta$. Each candidate gets a full room search (Section~\ref{sec:room}); a candidate whose
+exit cells are all walls (``no opening on that side'') is skipped at once. If no candidate yields an
+exit within \code{max_noclear} $=900$\,s, the last room is popped from the route, the pair
+(previous room, dead-end room) is banned, and the search backtracks. In practice the first pass on the
+PC found the route
+\[
+\texttt{1,2,3,4,3b,5,6,6a,6b,6c,7,8,8b,9,9b,10a,11,12,12a,end}
+\]
+(20 rooms), which is hard-coded as \code{CH1_ROUTE} in the parallel search and passed as \code{--route}
+to every later search. Once a pass has completed, \code{fixed_route} is set to its rooms and all later
+passes follow it.
+
+%=====================================================================
+\section{Room geometry and the distance to the exit}\label{sec:geometry}
+%=====================================================================
+
+\subsection{The tile grid}
+\code{grid} returns the room's bounds $(x_0,y_0,W_\text{px},H_\text{px})$ and, for each $8\times8$\,px cell
+$(i,j)$ with $0\le i<\lceil W_\text{px}/8\rceil$, $0\le j<\lceil H_\text{px}/8\rceil$, a character:
+\code{#} if any \code{Solid} entity (static tiles, but also dash blocks, crumble platforms,
+moving blocks\dots) collides with the cell centre $(x_0+8i+4,\,y_0+8j+4)$, \code{.} otherwise.
+\code{RoomMap} stores this as a boolean array \code{solid}. Spikes (from \code{entities}) are stored in
+\code{hazard} but are \emph{not} used by the search (only by the gym observation).
+
+\subsection{Exit cells}
+For the target room $r=(r_x,r_y,r_w,r_h)$ (the search passes only the target, so other neighbours do
+not count as exits), \code{_exit_cells} finds on which side it lies, again with a gap of up to 8\,px,
+and takes the border cells of the current room along the overlap:
+\begin{itemize}[nosep]
+\item right: column $w-1$, rows $\lfloor (o_{y0}-y_0)/8\rfloor\ldots\min(h,\lfloor(o_{y1}-y_0+7)/8\rfloor)-1$;
+\item left: column 0, same rows; above: row 0; below: row $h-1$, columns along the horizontal overlap.
+\end{itemize}
+Exit cells that are walls are dropped. If none is left, the target is unreachable from this side.
+
+\subsection{Geodesic distance (branch \texttt{main}): BFS}
+Let $\mathcal F$ be the free cells and $E\subseteq\mathcal F$ the exit cells. \code{_geodesic} runs a
+multi-source breadth-first search from $E$ over 4-neighbour moves within $\mathcal F$, each step
+costing 8\,px:
+\begin{equation}
+D(i,j)=8\cdot\min\{\ell:\ \exists\text{ 4-connected path of free cells of length }\ell\text{ from }(i,j)\text{ to }E\},
+\end{equation}
+and $D=+\infty$ for walls and for free cells sealed off from $E$. BFS is exact here because every
+edge has the same weight: cells are dequeued in non-decreasing distance, so the first time a cell is
+labelled is with its minimum. Cost: $O(wh)$ (a 40$\times$23 room has 920 cells).
+
+\begin{remark}
+$D$ is a \emph{manhattan-like} distance on the free space (no diagonal moves), so it overestimates the
+straight-line length of a diagonal path by up to a factor $\sqrt2$. It is used only to rank cells and
+(in the window search, Section~\ref{sec:window}) to estimate time, so a constant factor matters only through the constants of
+Section~\ref{sec:select}.
+\end{remark}
+
+\subsection{Mapping the player to a cell}
+\begin{equation}
+\text{cell}(x,y)=\Big(\operatorname{clip}\big(\lfloor (x-x_0)/8\rfloor,0,w-1\big),\
+\operatorname{clip}\big(\lfloor (y-6-y_0)/8\rfloor,0,h-1\big)\Big).
+\end{equation}
+The $-6$ moves from the feet (\code{ExactPosition}) to the body: Madeline's hitbox is 11\,px high, so
+the point 6\,px above the feet is roughly its centre. \code{distance}$(x,y)=D(\text{cell}(x,y))$; if that is
+infinite (the player is clipping into a wall cell, or in a sealed pocket), the value of the nearest cell
+with finite $D$ in Euclidean cell distance is used instead, and $0$ if there is none.
+
+\subsection{Fake walls, dash blocks and other solids (branch \texttt{claude/entity-solids})}\label{sec:solids}
+Mod 0.2 adds a second grid, \code{kinds}, built from the static tiles and then from every entity with
+a collider, the first non-free kind winning (a jump-through only overrides free cells and is marked
+even if it misses the cell centre, because it is a thin ledge):
+\begin{center}\small
+\begin{tabular}{@{}clr@{}}\toprule
+Kind & Entity & Extra cost (px) \\\midrule
+\code{.} & free & 0\\
+\code{W} & \code{FakeWall} (looks solid, is not; not a \code{Solid}) & 0\\
+\code{J} & \code{JumpThru} (one-way ledge) & 0\\
+\code{R} & \code{DreamBlock} (dash through) & 4\\
+\code{D} & \code{DashBlock} with \code{canDash} (breaks when dashed into) & 8\\
+\code{C} & \code{CrumblePlatform} & 16\\
+\code{F} & \code{FallingBlock} & 16\\
+\code{M} & \code{ZipMover}, \code{SwapBlock}, \code{MoveBlock}, \code{CrushBlock}, \code{BounceBlock} & 24\\
+\code{E} & any other solid (gates, barriers, a dash block that cannot be dashed) & $\infty$ if solid now, 16 if not\\
+\code{#} & static tiles & $\infty$\\
+\bottomrule\end{tabular}\end{center}
+The cost of \emph{entering} a cell is $c(i,j)=8+\text{extra}$ (or $\infty$), and the BFS becomes Dijkstra:
+\begin{equation}
+D(i,j)=\min_{\text{paths }(i,j)=p_0,p_1,\dots,p_L\in E}\ \sum_{t=0}^{L-1}c(p_{t+1}),
+\end{equation}
+computed with a binary heap in $O(wh\log(wh))$. The cost is charged for the cell being entered, and
+the search runs \emph{from} the exits outwards, so $D(u)$ counts the cost of $u$ itself and of every cell
+between $u$ and the exit, but not of the exit cell; exit cells have $D=0$. Standing in a dash block cell
+therefore already counts its 8\,px penalty.
+
+\emph{Why.} With the BFS of \texttt{main}, a dash block is a wall: every cell behind it is infinitely far
+(or far, around it), so the selection weight (Section~\ref{sec:select}) pushes exploration away from the
+only short way. With finite costs the distance ``sees through'' the block, slightly penalised by the
+fact that the player must do something (dash into it, wait for it) to get through. Fake walls are free
+on both branches for the \code{rows} grid (a \code{FakeWall} is not a \code{Solid}), so on
+\texttt{main} they were already transparent to the distance; mod 0.2 names them so they can be logged.
+
+\paragraph{The \code{breakables} counter.} The mod counts the dash blocks still present, the crumble
+platforms that are collidable, and the falling blocks not yet triggered. This integer changes exactly
+when the passable layout of the room changes, so the entity-solids branch adds it to the cell key
+(Section~\ref{sec:cells}).
+
+%=====================================================================
+\section{The room search: Go-Explore}\label{sec:room}
+%=====================================================================
+
+Go-Explore (Ecoffet et al., 2019--2021) keeps an archive of discretised states (cells), each with the
+best known way to reach it; it repeatedly \emph{returns} to a selected cell (here: exactly, by
+loading the savestate and replaying the stored inputs), then \emph{explores} from it with random
+actions, adding newly reached or more cheaply reached cells. On a deterministic system with
+savestates the ``return'' step is exact, which is the setting of the original Montezuma's Revenge
+results. Here the objective is not novelty alone but the fastest exit, so the search adds a
+cost-based acceptance, pruning, polishing by mutation, and splicing.
+
+\subsection{Cells}\label{sec:cells}
+\begin{codefact}
+\code{RoomSearch.key}: \texttt{main}: $c=(\lfloor x\rfloor\,/\!/\,8,\ \lfloor y\rfloor\,/\!/\,8,\ [\texttt{dashes}>0])$; \\
+\texttt{claude/entity-solids}: $c=(\lfloor x\rfloor\,/\!/\,8,\ \lfloor y\rfloor\,/\!/\,8,\ [\texttt{dashes}>0],\ \texttt{breakables})$.
+\end{codefact}
+$x,y$ are world coordinates of the feet (not room-relative, and without the $-6$ of the distance),
+truncated by Python's \code{int} then floor-divided by 8. So a cell is an $8\times8$\,px tile of
+position, times ``has a dash or not'', times (entity-solids) the number of breakable blocks still standing.
+Velocity, stamina, facing and state-machine state are \emph{not} in the key. Two states in the same
+cell with different speeds are merged, and only the one reached in fewer frames is kept
+(Section~\ref{sec:archive}). This is the classic Go-Explore trade-off: a coarse key keeps the archive small
+(a room has at most $2wh$ cells, about 1\,800 for a $40\times23$ room; the logs show a few hundred to a
+few thousand), at the price of discarding a slower-but-faster-moving state in favour of an
+earlier-but-slower one.
+
+\subsection{Archive entries and the update rule}\label{sec:archive}
+Each entry is \code{dict(frames, segs, dist, visits)} $=(g(c),S(c),d(c),v(c))$. The archive is
+initialised with the entry state: $\mathcal A=\{c_0:(0,[\,],d(c_0),0)\}$. During an exploration burst,
+after every segment that does not end the room and is not pruned, with new state $s$ and cumulative
+frames $g$:
+\begin{equation}\label{eq:update}
+\mathcal A[c(s)]\leftarrow\begin{cases}
+(g,\ S_{\text{so far}},\ D(s),\ 0) & c(s)\notin\mathcal A\\
+(g,\ S_{\text{so far}},\ D(s),\ v(c(s))) & c(s)\in\mathcal A\ \land\ g<g(c(s))\\
+\text{unchanged} & \text{otherwise.}
+\end{cases}
+\end{equation}
+
+\begin{proposition}[Archive invariant]
+At all times, for every $c\in\mathcal A$, replaying $S(c)$ from $\sigma_k$ reaches a state in cell $c$ after
+exactly $g(c)$ frames, with the player alive and still in room $k$; and $g(c)$ is the minimum frame
+count over all prefixes that have been observed to end in $c$ (at a segment boundary).
+\end{proposition}
+\emph{Proof.} By determinism, replaying $S_{\text{so far}}$ reproduces $s$. Entries are only written
+when the outcome is None (alive, same room), and only replaced by strictly smaller $g$. \qed
+
+Consequences: (i) archived prefixes never die, so the guard ``\code{if o: return}'' after returning to a
+cell never fires in practice (the code comments it ``should not happen''); (ii) $g(c)$ is non-increasing in
+time; (iii) the visit count is inherited when an entry improves, so a heavily explored cell does not
+become attractive again just because a cheaper way to it was found.
+
+In the parallel version, \code{walk} (used for seeds, adopted routes, repairs, splices and to refresh the
+best route) applies the same rule at every segment of every replay, so the archive also learns from
+those.
+
+\subsection{Selection distribution}\label{sec:select}
+\begin{codefact}
+\code{RoomSearch.explore} (and \code{CoopSearch.explore}):\\
+\code{w = 1/sqrt(visits+1) / (1 + dist/24)**2}, \quad cell drawn with \code{p = w / w.sum()}.
+\end{codefact}
+\begin{equation}\label{eq:weight}
+w(c)=\frac{1}{\sqrt{v(c)+1}}\cdot\frac{1}{\big(1+d(c)/24\big)^2},\qquad
+\Pr[\text{select }c]=\frac{w(c)}{\sum_{c'\in\mathcal A}w(c')}.
+\end{equation}
+Note that $g(c)$ (frames) does \emph{not} appear: the pushed code selects only by distance and visits.
+After selection, $v(c)\leftarrow v(c)+1$.
+
+\paragraph{Distance factor.} $24$\,px is 3 tiles. The factor is $1$ at the exit, $1/4$ at 24\,px,
+$1/9$ at 48\,px, $1/(1+d/24)^2\approx 576/d^2$ far away. For a typical room diagonal of
+$d\approx 400$\,px it is $1/(17.7)^2\approx 1/312$. The preference is thus polynomial (inverse-square),
+not exponential: far cells keep a non-negligible share in aggregate, because there are many of them.
+If cells were spread uniformly along the geodesic with density $\rho$ per pixel, the share of
+selections going to cells beyond distance $r$ would be
+\begin{equation}
+\frac{\int_r^{L}\rho\,(1+u/24)^{-2}du}{\int_0^{L}\rho\,(1+u/24)^{-2}du}
+=\frac{(1+r/24)^{-1}-(1+L/24)^{-1}}{1-(1+L/24)^{-1}},
+\end{equation}
+e.g. with $L=400$: half of all selections go to the 24\,px nearest the exit frontier, and about 30\,\% to
+cells beyond 48\,px. The search concentrates on the most advanced cells but keeps exploring behind.
+
+\paragraph{Visit factor.} $1/\sqrt{v+1}$ decays slowly: a cell selected 3 times has half its initial
+weight, 99 times one tenth. Equating the weights of a much-visited cell at distance $d_1$ and a fresh
+cell at $d_2>d_1$:
+\begin{equation}
+\frac{1}{\sqrt{v+1}\,(1+d_1/24)^2}=\frac{1}{(1+d_2/24)^2}
+\iff v+1=\left(\frac{1+d_2/24}{1+d_1/24}\right)^4 .
+\end{equation}
+So the frontier cell at the exit ($d_1=0$) must be selected $v=(1+d_2/24)^4-1$ times before a fresh
+cell at $d_2$ is as attractive: 15 times for $d_2=24$, 80 for 48, 624 for 96\,px. Combined with
+the fact that new cells keep appearing near the frontier, this means that exploration behind the
+frontier happens mostly through the aggregate mass of many far cells, not by individual far cells
+becoming competitive.
+
+\paragraph{Cost.} Building $w$ is $O(|\mathcal A|)$ per iteration, negligible next to the game frames.
+
+\subsection{Return}
+There is one savestate per room, never one per cell. The selected prefix $S(c)$ is replayed from
+$\sigma_k$ with \code{play}: one \code{load} and one \code{step} per segment. This costs $g(c)$ simulated frames, which is why returning to deep cells is the dominant
+cost of an iteration late in a room.
+
+\subsection{Exploration burst}\label{sec:burst}
+\begin{codefact}
+\code{n_explore = --explore = 25} segments.
+\code{m = prev if prev is not None and rng.random() < 0.5 else action_to_mask(rng.integers(72))};
+\code{n = rng.choice([1, 2, 2, 3, 4, 4, 6, 8, 12])}.
+\end{codefact}
+
+\paragraph{Mask process.} Within a burst, $\text{prev}$ starts as None (it does \emph{not} continue the
+last mask of the stored prefix). For segment $t\ge2$, with probability $\frac12$ the previous mask is
+repeated, otherwise a uniform mask among 72 is drawn (which equals the previous with probability
+$1/72$). Hence
+\begin{equation}
+\Pr[m_t=m_{t-1}]=\tfrac12+\tfrac12\cdot\tfrac1{72}=\tfrac{73}{144}\approx0.507 .
+\end{equation}
+A ``hold'' (maximal run of equal consecutive masks) therefore has a geometric number of segments with
+mean $1/(1-73/144)=144/71\approx2.03$.
+
+\paragraph{Duration process.} $n$ is uniform over the 9-element list, so
+\begin{center}\small
+\begin{tabular}{@{}lccccccc@{}}\toprule
+$n$ & 1 & 2 & 3 & 4 & 6 & 8 & 12\\
+$\Pr$ & $1/9$ & $2/9$ & $1/9$ & $2/9$ & $1/9$ & $1/9$ & $1/9$\\\bottomrule
+\end{tabular}\end{center}
+\begin{equation}
+\E[n]=\frac{42}{9}=4.67,\quad \E[n^2]=\frac{294}{9}=32.67,\quad \operatorname{Var}[n]=\frac{294}{9}-\Big(\frac{42}{9}\Big)^2=10.89,\quad \operatorname{sd}=3.30.
+\end{equation}
+Short durations give precise inputs (Celeste needs frame-precise jump releases and dash timing); long
+ones let the player travel. A hold lasts on average $2.03\times4.67\approx9.5$ frames.
+
+\paragraph{Burst length.} A burst plays at most 25 segments, i.e.
+$\E[\text{frames}]=25\cdot\frac{42}{9}=116.7$ frames ($1.94$\,s), sd $\sqrt{25\cdot10.89}=16.5$
+frames, maximum $300$. It stops early on any of:
+\begin{enumerate}[nosep]
+\item outcome \texttt{ok}: the exit is offered as a candidate best (strictly fewer frames wins);
+\item outcome \texttt{died} or wrong room: counted in \code{outcomes}, discarded;
+\item \textbf{pruning}: $B$ exists and $g\ge F_B$.
+\end{enumerate}
+\begin{lemma}[Pruning is safe]
+If $g\ge F_B$ at a segment boundary of a burst, no continuation of this burst can produce a better exit.
+\end{lemma}
+\emph{Proof.} Any later exit happens after at least one more segment, of length $\ge1$, so its cost is
+$>g\ge F_B$, and \code{offer} accepts only $F<F_B$. \qed
+
+Pruning also prevents archiving cells reached later than the best exit, which could never be on a
+faster route. Since the check happens before archiving, cells with $g\ge F_B$ found by a burst are
+never added.
+
+\begin{algorithm}[h]
+\caption{One exploration iteration (\code{RoomSearch.explore}, branch \texttt{main})}
+\begin{algorithmic}[1]
+\State $w(c)\gets (v(c)+1)^{-1/2}(1+d(c)/24)^{-2}$ for all $c\in\mathcal A$
+\State draw $c$ with probability $w(c)/\sum w$; \ $v(c)\gets v(c)+1$
+\State load $\sigma_k$; replay $S(c)$; $S\gets S(c)$; $g\gets g(c)$; prev $\gets$ None
+\For{$t=1,\dots,25$}
+  \State $m\gets$ prev with prob.\ $\frac12$ if prev $\neq$ None, else uniform of the 72 masks
+  \State $n\gets$ uniform of $[1,2,2,3,4,4,6,8,12]$; prev $\gets m$
+  \State $s\gets$ \Call{step}{$m,n$}; append $(m,n)$ to $S$; $g\gets g+n$
+  \If{outcome$(s)\neq$ None}
+     \State record it; \textbf{if} it is \texttt{ok} \textbf{and} ($B=$ None \textbf{or} $g<F_B$) \textbf{then} $B\gets(S,g)$
+     \State \Return
+  \EndIf
+  \If{$B\ne$ None \textbf{and} $g\ge F_B$} \Return \EndIf
+  \State apply the archive update \eqref{eq:update} to $c(s)$
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Polishing by mutation}\label{sec:polish}
+Once an exit $B$ is known, a fraction of iterations instead \emph{polishes} it: mutate $S_B$, replay,
+accept if it still exits in no more frames.
+
+\paragraph{Single-instance mutation} (\code{realgame_chapter.mutate}). Pick a segment $i$ uniformly,
+and one of 6 operators uniformly:
+\begin{enumerate}[nosep,start=0]
+\item delete segment $i$ (if more than one);
+\item shorten: $n_i\gets\max(1,n_i-U\{1,2,3\})$;
+\item lengthen: $n_i\gets n_i+U\{1,2\}$;
+\item replace $m_i$ by a uniform mask of the 72;
+\item flip one uniformly chosen bit of $m_i$ among the 7;
+\item move one frame from segment $i$ to $i{+}1$ (if $n_i>1$ and $i$ is not last).
+\end{enumerate}
+
+\paragraph{Cooperative mutation} (\code{realgame_parallel.mutate}). The number of edits is
+$1+\text{Bern}(0.3)+\text{Bern}(0.1)$, so
+\begin{equation}
+\Pr[1]=0.7\cdot0.9=0.63,\quad \Pr[2]=0.3\cdot0.9+0.7\cdot0.1=0.34,\quad \Pr[3]=0.3\cdot0.1=0.03,
+\end{equation}
+mean $1.4$ edits. Each edit picks a segment and one of 9 operators uniformly: the six above, except that
+``move a frame'' exists in both directions (operators 5 and 6, i.e.\ probability $2/9$ in total), plus
+\begin{enumerate}[nosep,start=7]
+\item \emph{split}: if $n_i\ge2$, choose $\Delta=\min(n_i-1,U\{1..4\})$ frames at a uniform offset $c\in[0,n_i-\Delta]$ and
+replace them by mask $m'$, which is $m_i$ with one bit flipped (prob.\ 0.7) or a uniform mask (0.3):
+$(m_i,n_i)\to(m_i,c),(m',\Delta),(m_i,n_i-c-\Delta)$ with empty parts removed;
+\item swap segment $i$ with $i{+}1$.
+\end{enumerate}
+The split operator is what allows a one-frame change \emph{inside} a long hold, e.g. releasing jump for
+one frame in the middle of a 12-frame hold, which the six original operators can only do in several
+accepted steps.
+
+\paragraph{Acceptance and truncation.} After replaying the mutant $S'$:
+\begin{equation}
+\text{accept}\iff \text{outcome}=\texttt{ok}\ \land\ F(S')\le F_B .
+\end{equation}
+Equal times are accepted (\emph{neutral drift}): the best list changes without getting slower, which lets
+the search walk across plateaus of equal cost; only strict gains are counted as \code{polish_gains}.
+The accepted list is truncated after the segment in which the exit happened (later segments are never
+played). This is a $(1{+}1)$ evolutionary strategy with neutral moves on the space of input lists.
+
+\paragraph{Probability of polishing.} Single instance: $p_{\text{polish}}=0.6$ once $B$ exists, else 0.
+Cooperative: instance $i$ uses $p_{\text{polish}}=[0.4,0.6,0.8]_{\,i\bmod3}$, so a group of 16 has
+6 instances at 0.4, 5 at 0.6 and 5 at 0.8 (mean 0.59), mixing explorers and polishers.
+
+%=====================================================================
+\section{Single-instance chapter search (\texttt{realgame\_chapter.py})}\label{sec:single}
+%=====================================================================
+
+\subsection{When a room is finished}
+\begin{codefact}
+\code{RoomSearch.run(max_noclear, extra_min, extra_max, n_explore)}:\\
+stop if no exit and elapsed $>$ \code{max_noclear}; once the first exit is found at $t_1$, stop at
+\code{t_first + min(extra_max, max(extra_min, 0.5*t_first))}.
+\end{codefact}
+\begin{equation}
+T_{\text{room}}=t_1+\operatorname{clip}\big(0.5\,t_1,\ e_{\min},\ e_{\max}\big),
+\qquad e_{\min}=40s_p,\ e_{\max}=150s_p,
+\end{equation}
+where $t_1$ is the wall-clock time of the first exit (0 if a seed route works,
+Section~\ref{sec:seed}) and $s_p$ the pass scale. Rationale: a room that was hard to clear (large $t_1$)
+probably has more to gain from polishing, so it gets proportionally more time, within bounds. If no exit
+is found within \code{max_noclear} $=900$\,s the target is abandoned (route finding then backtracks).
+
+\subsection{Passes and scale}
+\begin{equation}
+s_p=\begin{cases}\min(4,\ 1+0.5(p-1)) & \text{if the route is fixed}\\ 1 & \text{while finding the route}\end{cases}
+\end{equation}
+so per room the extra time after the first exit is in $[40,150]$\,s in pass 1, $[60,225]$ in pass 2,
+\dots, and $[160,600]$\,s from pass 7 on. The pass number $p$ continues from the existing
+\code{pass<N>} folders, so a restarted search keeps growing its budget.
+
+\subsection{Seeds}
+One generator per pass: \code{np.random.default_rng(a.seed + p)}, shared by all rooms of the pass
+(so the random stream of room $k$ depends on how many draws rooms $0..k-1$ consumed). In the cluster,
+independent searches get \code{--seed} $=1000+1000k$.
+
+\subsection{Seeding from the best run}\label{sec:seed}
+Before searching room $k$, if a seed run (the best so far, or \code{--seed_from}) has inputs for that
+room, they are replayed from the new $\sigma_k$. If they still exit, they become $B$ immediately, so
+$t_1=0$ and the room gets $\operatorname{clip}(0,e_{\min},e_{\max})=e_{\min}$ seconds of polishing and
+exploration. If an earlier room changed, $\sigma_k$ differs and the seed may fail; then the room is
+searched from scratch.
+
+On the entity-solids branch, if the search ends with $F_B\ge F_{\text{seed}}$, the \emph{seed's exact
+inputs} are kept instead of an equal-time variant. Reason: an equal-time variant can exit with a different
+position or speed, so the next room is entered in a different $\sigma_{k+1}$ and its own seed inputs may stop
+working, losing gains already made there.
+
+\subsection{Verification and best run}
+After each pass, \code{verify} reloads the chapter from scratch (\code{reset area start full}), plays the
+concatenated segment list with \emph{no savestate}, and declares success if the final state is
+\code{completed} or in a cutscene in the final room. Only a verified pass can become \code{best.json};
+its \code{best.tas} is written, and optionally a video is filmed at real speed. This guards against any
+difference between ``load savestate then play'' and ``play from the start'' (e.g. state that Speedrun Tool
+does not restore exactly).
+
+\begin{algorithm}[h]
+\caption{Chapter pass (\code{chapter_pass}, fixed route)}
+\begin{algorithmic}[1]
+\State full reset to the chapter start; \code{save r0}
+\For{$k=0,\dots,K-1$}
+  \State $\mathcal A\gets\{c(\sigma_k)\}$; load the room map for target $k{+}1$
+  \If{seed inputs for room $k$ exit from $\sigma_k$} $B\gets$ seed \EndIf
+  \While{budget of Section~\ref{sec:single} not spent}
+     \If{$B\ne$ None \textbf{and} $U<0.6$} polish \Else\ explore \EndIf
+  \EndWhile
+  \State play $B$; settle ($\iota_k$ idle frames); \code{save r(k+1)}
+\EndFor
+\State verify from a fresh load; keep if verified and faster than the best
+\end{algorithmic}
+\end{algorithm}
+
+%=====================================================================
+\section{Cooperative search on \texorpdfstring{$N$}{N} instances (\texttt{realgame\_parallel.py})}\label{sec:coop}
+%=====================================================================
+
+\subsection{Architecture}
+One coordinator process and one worker process per game instance (each game listens on its own port,
+\code{CELESTE_RL_PORT}). All workers search the \emph{same room from the same entry state} with
+different random seeds. Messages over pipes:
+\begin{center}\small
+\begin{tabular}{@{}lp{0.42\textwidth}p{0.3\textwidth}@{}}\toprule
+Direction & Message & Meaning\\\midrule
+coord.$\to$worker & \code{begin} & full chapter load, \code{save r0}\\
+ & \code{room} ($k$, room, target, seed inputs, seed, $p_{\text{polish}}$, $n_{\text{explore}}$) & start searching room $k$\\
+ & \code{best} ($F$, $S$) & a faster exit found elsewhere\\
+ & \code{stop}, \code{advance}, \code{verify}, \code{quit} & end room, enter next room, replay run, exit\\
+worker$\to$coord. & \code{ready}, \code{best}, \code{mismatch}, \code{done}, \code{entered}, \code{verified}, \code{dead} & answers and events\\
+\bottomrule\end{tabular}\end{center}
+A worker sends \code{best} after every iteration in which its own best got strictly faster. The coordinator
+keeps the global best and forwards every improvement to all other instances.
+
+\subsection{Adopting a shared best: a free determinism check}
+On \code{best F, S}, a worker ignores it if it already has $F_B\le F$. Otherwise it replays $S$ with
+\code{walk} (archiving all cells along the way and recording the route's path, next subsection) and
+accepts only if it exits after \emph{exactly} $F$ frames; otherwise it reports a \code{mismatch}. With
+all workers starting from identical savestates, any mismatch would reveal non-determinism; the logs show
+none in normal operation.
+
+\subsection{Speed-up from cooperation}
+Polishing is a sequential hill-climb: each accepted mutant is the parent of the next. With $N$ instances
+sharing improvements, $N$ mutants of the current best are tried in the time one instance tries one, and
+the first improvement found becomes everyone's parent. If a single mutant improves with probability
+$q$, the expected number of \emph{rounds} until some instance improves drops from $1/q$ to
+$1/(1-(1-q)^N)\approx 1/(Nq)$ for small $q$: a near-linear speed-up of polishing. Exploration gains from
+$N$ independent archives (diversity) rather than from sharing; archives are not merged, only the best
+route is (and its cells, via \code{walk}).
+
+Measured throughput (cluster log, 16 instances): 30\,000--67\,000 iterations in 76\,s per room, i.e.
+roughly 25--55 iterations per second per instance, depending on the room length.
+
+\subsection{Splicing}
+\begin{codefact}
+\code{CoopSearch.explore}: \code{path[cell] = (segments used, frames)} along the best route (first visit);
+during a burst, if \code{path[k][1] - frames >= 2}, remember the largest such gain; after the burst try
+\code{burst prefix + best_route[path_index:]}.
+\end{codefact}
+Let the best route visit cell $c$ for the first time after $j_c$ segments and $g_B(c)$ frames. If a burst
+reaches the same cell $c$ after $g<g_B(c)-1$ frames, it has found a faster way to a point of the best route.
+The candidate
+\[
+S'=S_{\text{burst up to }c}\ \Vert\ S_B[j_c:]
+\]
+plays the rest of the best route from there. The two states share a cell (same tile, same dash flag) but
+not necessarily speed or sub-tile position, so $S'$ is \emph{replayed and verified}: it is accepted only if it
+exits with $F(S')<F_B$. Only the largest gain of the burst is tried, at most one splice per burst; the threshold
+of 2 frames ignores 1-frame gains that are usually lost to a different sub-tile position. The \code{path} map
+is rebuilt from the best route whenever that route got faster (``refresh'' replay at the start of \code{explore}).
+
+\subsection{Route repair}
+If the seed inputs for room $k$ no longer exit from the new $\sigma_k$, the worker keeps them as a repair
+candidate $R=(S_R,\ \text{score}=\min_t D(s_t),\ \text{at}=$ number of segments played$)$: the closest the
+route came to the exit and where it failed. While no exit is known, with probability 0.7 an iteration is a
+\emph{repair} step:
+\begin{itemize}[nosep]
+\item mutate $S_R$ with the cooperative mutation, but choosing the edited segment with
+\begin{equation}
+\text{pick}(n)=\begin{cases}\min(n-1,\ U\{0,1,2\}) & \text{prob. } 0.35\ \text{(near the entry)}\\
+\operatorname{clip}(\text{at}-G,\ 0,\ n-1),\ G\sim\text{Geom}(0.35)\text{ on }\{1,2,\dots\} & \text{prob. } 0.65\end{cases}
+\end{equation}
+so edits concentrate just before the failure point ($\E[G]=1/0.35\approx2.86$ segments back) or right
+after the entry, where the new entry state differs;
+\item walk the mutant; if it exits, it becomes $B$; else if its closest distance is $\le$ the score, it
+replaces $R$ (neutral moves allowed), and if it ran out of inputs while alive, its last mask is held 4 more
+frames.
+\end{itemize}
+This is a hill-climb on the ``closest approach to the exit'', a much more informative signal than
+success/failure, and it typically recovers the old route with a few edits.
+
+\subsection{When to leave a room}
+\begin{codefact}
+\code{search_room}: \code{since = now - t0 - first}; stop if \code{since >= max} or
+(\code{since >= min} and \code{now - last >= patience}); defaults \code{--min_time 30 --patience 30 --max_time 240};
+\code{scale = min(4, 1 + 0.5*(p - first_pass))}.
+\end{codefact}
+With $t_1$ the time of the first exit (0 if seeded) and $t_\ell$ the time of the last improvement:
+\begin{equation}
+\text{stop}\iff (t-t_1\ge M s_p)\ \lor\ \big(t-t_1\ge m s_p\ \land\ t-t_\ell\ge P s_p\big),
+\end{equation}
+with $(m,P,M)=(30,30,240)$\,s and $s_p=\min(4,1+0.5(p-p_0))$, $p_0$ the first pass of this (re)start. So
+in the first pass a room gets at least 30\,s, leaves after 30\,s without improvement, and never takes more
+than 240\,s after its first exit; from the 7th pass of a run the numbers are 120/120/960\,s. Before the first
+exit the limit is \code{max_noclear} $=900$\,s. Past the job's end time, rooms are left as soon as an exit is
+known ($m=P=M=0$) so the pass can still finish and be verified.
+
+\subsection{Seeds}
+\begin{equation}
+\text{seed}(i,k,p)=(\text{s}_0+p)\cdot1\,000\,003+100\,003\,k+7\,919\,i,
+\end{equation}
+with $s_0=$ \code{--seed} ($100g$ for cooperative group $g$ in \code{strategy.sh}), $p$ the pass, $k$ the
+room, $i$ the instance. Each (group, pass, room, instance) has its own generator; the large odd
+multipliers keep the streams distinct.
+
+\subsection{Agreement and verification}
+After \code{advance}, every worker plays the best route, settles and saves the next entry state, and returns
+$(\iota_k,\ \text{sig})$ with $\text{sig}=(\text{room},x,y,v_x,v_y,\text{dashes},\text{stamina})$. The most
+common pair wins; instances that disagree sit out the rest of the pass. A completed pass is verified on two
+instances from a fresh load and accepted only if both complete the chapter.
+
+\subsection{Sharing between groups}
+With \code{--share DIR}, at the start of each pass the coordinator looks at every \code{DIR/*/best.json}
+of other groups, keeps those that are verified and follow the same route, and starts the pass from the
+fastest one if it beats its own. This is why the cluster log shows ``starting this pass from
+\code{<out>/coop_2/best.json}''.
+
+%=====================================================================
+\section{Budgets and the cluster run}\label{sec:budgets}
+%=====================================================================
+
+\subsection{Job layout}
+\code{search_job.sh} runs on one Slurm node (a Steam account can run the game on one machine at a time):
+virtual display, Steam client, $N$ headless Celeste instances on ports $32290+i$, each with its own save
+folder; then \code{strategy.sh} splits them into cooperative groups (\code{COOP}, e.g.\ \texttt{16,16,16}) and
+independent single-instance searches. Groups and searches resume from their output folders after a
+preemption. The chapter-1 job used three groups of 16, then a fourth group of 16 extra instances
+(groups 3 and 4 in the log).
+
+\subsection{Progress}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.92\textwidth,height=6.2cm,xlabel={hours since the cluster job started},
+ ylabel={best verified run (frames)},grid=major,grid style={gray!20},xmin=0,xmax=17.5,ymin=3600,ymax=4350,
+ yticklabel style={/pgf/number format/1000 sep=}]
+\addplot[const plot,thick,blue!70!black,mark=*,mark size=1.2pt] coordinates {
+(0,4316)(0.58,4316)(0.74,4253)(1.03,4148)(1.26,4144)(1.33,3978)(2.27,3935)(2.43,3892)(2.69,3888)(3.09,3882)(3.59,3865)(3.64,3854)(3.71,3848)(4.74,3842)(5.2,3840)(5.37,3814)(6.53,3813)(7.06,3768)(7.58,3763)(8.0,3762)(8.24,3753)(8.67,3746)(9.69,3729)(11.04,3725)(12.52,3713)(13.61,3694)(14.43,3690)(15.1,3687)(15.22,3682)(16.09,3676)(16.53,3657)(17.08,3630)};
+\node[anchor=south east,font=\scriptsize] at (axis cs:17.08,3630) {3630 (57.579\,s)};
+\end{axis}
+\end{tikzpicture}
+\caption{Best verified chapter run over all cluster groups (running minimum of the \code{NEW BEST} lines of
+\code{chapter1_cluster_log.txt}). The job started from the PC's 5085-frame run (81.345\,s); the PC's own
+single-instance search had gone 6125 $\to$ 5883 $\to$ 5085 frames.}
+\end{figure}
+
+\subsection{The best run, room by room}
+\begin{center}\small
+\begin{tabular}{@{}rllrrr@{}}\toprule
+$k$ & room & $\to$ & $F_k$ & $\iota_k$ & segments\\\midrule
+0&1&2&102&39&95\\ 1&2&3&123&39&80\\ 2&3&4&129&39&111\\ 3&4&3b&96&39&57\\ 4&3b&5&104&39&72\\
+5&5&6&158&39&121\\ 6&6&6a&167&39&136\\ 7&6a&6b&162&39&144\\ 8&6b&6c&147&39&93\\ 9&6c&7&148&39&91\\
+10&7&8&108&39&95\\ 11&8&8b&128&39&115\\ 12&8b&9&119&39&84\\ 13&9&9b&122&39&94\\ 14&9b&10a&139&39&91\\
+15&10a&11&233&39&147\\ 16&11&12&210&39&159\\ 17&12&12a&165&39&134\\ 18&12a&end&267&39&147\\ 19&end&(end)&62&0&47\\\midrule
+&&&\textbf{2889}&\textbf{741}&\\\bottomrule
+\end{tabular}\end{center}
+Total $2889+741=3630$ frames. The number of segments per room (47--159) is much larger than in a human
+input file: polishing splits holds into many short pieces.
+
+%=====================================================================
+\section{Verification and TAS export}
+%=====================================================================
+\code{export_tas.build} writes a CelesteTAS file: a header comment, \code{#Start},
+\code{console load 1}, one empty frame, then $88-1=87$ empty frames (\code{INTRO_WAIT[(1,"1")] = 88}, the
+frames without control after loading chapter~1), then the inputs. Consecutive segments with the same mask
+are merged first; each line is \code{" n,K1,K2,..."} with keys \texttt{L,R,U,D,J,X,G} and $n\le9999$
+(longer holds are split), then 60 trailing empty frames. Because inputs were found in the real game with the
+real physics, the file replays in the real game.
+
+%=====================================================================
+\section{What is not in the pushed code}\label{sec:unpushed}
+%=====================================================================
+
+\subsection{Seen in the cluster log (group 3 from 12:57, group 4 from 18:54)}
+The 57.579\,s run was found by group~4. The log header says it ran ``mod 0.2 of branch
+\texttt{claude/entity-solids}, search that keeps the next rooms' inputs working'' and ``also tries the routes of
+all earlier passes''. From the log lines, two mechanisms were present that the pushed
+\code{realgame_parallel.py} does not have:
+\begin{itemize}
+\item \textbf{A library of routes.} ``library: 86 passes of all the searches, 158 room routes'';
+``routes of other runs from this entry state (4 tried): exits (frames there $\to$ here): 139 $\to$ 139; 3 died,
+being repaired next to the search''. Every room route from every earlier pass of every group is replayed from
+the current entry state; those that exit are offered as candidates, those that fail are repaired
+alongside the search, and gains are counted as ``from repaired routes of other runs''.
+\item \textbf{Keeping the next rooms valid.} ``a route from another saved run works here too: 138 frames, but
+the next rooms' inputs fail after it (fastest exit that keeps them: 139)'', ``kept this one, after which the next
+rooms' inputs still work''. A faster exit is only adopted if the seed inputs of the following rooms still work
+from the resulting entry state; otherwise the fastest exit that keeps them is used. This is the remedy to the
+greediness of Section~\ref{sec:chain}: a 1-frame gain in room $k$ that costs 5 frames in room $k+1$ is refused.
+\end{itemize}
+The exact rules (how many next rooms are checked, how the library is indexed, the repair probability for library
+routes) cannot be read from the log and are not documented here.
+
+\subsection{The two-room window and time-to-exit weighting (PC, verified)}\label{sec:window}
+\begin{codefact}
+Read from the PC's working copy (branch \texttt{claude/entity-solids}, uncommitted):
+\code{scripts/realgame_chapter.py}, class \code{WindowSearch} and \code{window_pass}, enabled with
+\code{--window 2}; \code{--min_break 20}. Its \code{gym_env.py} is identical to the pushed entity-solids
+branch and its \code{realgame_parallel.py} is identical to \texttt{main}. Every formula in this subsection was
+checked line by line against that code and against the PC session's notes (\code{realgame/SEARCH.md}).
+This search has not produced the current best run (that came from cluster group~4).
+\end{codefact}
+
+\paragraph{Why.} The room-by-room search scores only the frames to leave room $k$. It cannot trade one
+frame in room $k$ for a better position, speed or dash state when entering room $k{+}1$, which is exactly
+the greediness of Section~\ref{sec:chain}. The window search plays rooms $k$ and $k{+}1$ as one episode and
+scores the frames to leave room $k{+}1$.
+
+\paragraph{Candidates and their cost.} A candidate is a pair $(a,b)$ of input lists. Playing it: load
+$\sigma_k$ (there is still exactly one savestate per room, never one per cell); play $a$ until the game
+reports room $k{+}1$ (the rest of $a$ is dropped); idle with the empty mask until not transitioning and in
+control (at most 600 frames; a death or a room change here counts as \texttt{died}), exactly as the chain does;
+then play $b$ until room $k{+}2$ (or, for the last window, the chapter's completion):
+\begin{equation}
+F(a,b)=F_k(a)+\iota_k+F_{k+1}(b).
+\end{equation}
+Any other room or a death ends the episode without a clear.
+
+\paragraph{Cells.} The key gains a stage bit:
+\begin{equation}
+c=(\text{stage},\ \lfloor x\rfloor/\!/8,\ \lfloor y\rfloor/\!/8,\ [\text{dashes}>0],\ \text{breakables}),\qquad
+\text{stage}\in\{0\ (\text{room }k),\ 1\ (\text{room }k{+}1)\}.
+\end{equation}
+Each entry stores the prefix $(a,b)$, its frames $g(c)$ (idle included once in room $k{+}1$), its visits and
+$d(c)$, the distance in its own room's map. The update rule is \eqref{eq:update}. Room $k$'s map leads to room
+$k{+}1$; room $k{+}1$'s map, leading to $k{+}2$, is read the first time any episode reaches room $k{+}1$.
+
+\paragraph{Remaining path length.} With $L$ the distance $d_{k+1}$ at the point where room $k{+}1$ was first
+entered (\code{mid_dist}), and $L=600$\,px (\code{STAGE_GAP}) until that has happened:
+\begin{equation}
+D(c)=\begin{cases}d_k(c)+L & \text{stage }0\\ d_{k+1}(c) & \text{stage }1.\end{cases}
+\end{equation}
+
+\paragraph{Measured time to the end, $T(c)$.} Every played segment that leaves the episode running appends
+$(c,\ \text{frames so far})$ to a trace. When an episode clears with total $F$, for every $(c,f_c)$ of its trace
+\begin{equation}
+T(c)\leftarrow\min\big(T(c),\ F-f_c\big),
+\end{equation}
+so $T(c)$ is the fewest frames any clear has needed from cell $c$ to the end of the window. Note that $T$ is
+learned from every clear, including exploration clears that were not the best and polishing replays.
+
+\paragraph{Assumed speed.} Where no clear has passed, the remaining time is $D(c)/\bar v$ with
+\begin{equation}
+\bar v=\begin{cases}2.5\ \text{px/frame} & \text{until the start cell has a } T \text{ and } L \text{ is known}\\[2pt]
+\max\!\Big(1.5,\ 1.25\,\dfrac{d_k(c_0)+L}{T(c_0)}\Big) & \text{afterwards,}\end{cases}
+\end{equation}
+where $c_0$ is the window's start cell: $1.25\times$ the average speed (path pixels per frame) of the fastest clear.
+For scale, Madeline's maximum run speed is 90\,px/s $=1.5$\,px/frame and a dash is 240\,px/s $=4$\,px/frame.
+
+\paragraph{The estimate $f=g+h$.}
+\begin{equation}
+h(c)=\begin{cases}T(c) & c\text{ is on the trace of some clear}\\ D(c)/\bar v & \text{otherwise},\end{cases}
+\qquad f(c)=g(c)+h(c).
+\end{equation}
+$f$ is the A$^\ast$ evaluation ``time already spent + time still needed''. If $\bar v$ is at least the true average
+speed along the remaining path, $D/\bar v$ under-estimates the remaining time (admissibility), so a cell with
+small $f$ is genuinely promising. The 1.25 factor deliberately makes $\bar v$ optimistic, so that unexplored lines are
+not under-rated relative to measured ones. One caveat: a line that is longer in pixels but faster in frames (a dash
+around) is under-rated until some clear goes through it.
+
+\paragraph{Selection.}
+\begin{equation}
+w_{\text{dist}}(c)=\frac{1}{\sqrt{v(c)+1}\,\big(1+D(c)/24\big)^2},\qquad
+w_{\text{time}}(c)=\frac{\exp\!\big(-(f(c)-f_{\min})/15\big)}{\sqrt{v(c)+1}},\quad f_{\min}=\min_{c'}f(c'),
+\end{equation}
+\begin{equation}
+p(c)=\tfrac12\,\frac{w_{\text{dist}}(c)}{\sum_{c'}w_{\text{dist}}(c')}+\tfrac12\,\frac{w_{\text{time}}(c)}{\sum_{c'}w_{\text{time}}(c')}.
+\end{equation}
+$w_{\text{dist}}$ is the room-by-room weight \eqref{eq:weight} applied to the two-room distance $D$. $w_{\text{time}}$
+is a Boltzmann (softmax) distribution over $f$ with temperature 15 frames: $15$ frames of extra $f$ divide the weight
+by $e$ ($0.37$), 30 frames by $e^2$ ($0.14$), 45 frames by $e^3$ ($0.05$). Subtracting $f_{\min}$ changes nothing
+after normalisation but prevents underflow. The 50/50 mixture is itself a distribution (a convex combination of two),
+and guarantees that half of the selections still push towards the exit when the time estimates are poor.
+All four constants (24, 15, 0.5, 1.25) were set by hand and are not tuned. The time weighting exists only in the
+window search, not in the room-by-room one.
+
+\paragraph{Exploration.} As in Algorithm~1 with the two-room episode: 25 segments, same mask and duration laws,
+crossing the transition when it happens. Pruning uses $\lim=\min(F_{\text{best}},F_{\text{alt}})$ (below).
+
+\paragraph{Polishing.} With probability 0.6 once a clear exists. The base is \code{alt} with probability 0.3 when
+\code{alt} exists (always if there is no \code{best}), else \code{best}. One of the two lists is mutated with the
+six single-instance operators: $b$ with probability $|b|/(|a|+|b|)$ (in proportion to segment counts), else $a$.
+The mutant is replayed and kept only if it clears in \emph{strictly fewer} frames than its base (unlike room
+polishing, no neutral drift), and it then goes through the same acceptance as any clear. A mutation in room $k$
+that costs a frame there is kept if it saves two in room $k{+}1$: this is what optimises the transition.
+
+\paragraph{The tail check.} Let the \emph{tail} be the best run's inputs after the window: the idle of room $k{+}1$,
+then rooms $k{+}2,\dots,K{-}1$ with their idles. When an episode clears with $F<F_{\text{best}}$, with the game still
+in that end state, the tail is played on:
+\begin{equation}
+\text{tail finishes the chapter}\Rightarrow \text{best}\gets\text{cand};\qquad
+\text{otherwise}\Rightarrow \text{alt}\gets\text{cand if } F<F_{\text{alt}}.
+\end{equation}
+When a new best is at least as fast as alt, alt is dropped. A ``best'' is thus a sure gain for the whole run; an
+``alt'' is faster here but breaks the rooms after. If the known inputs do not get through the window from the
+current entry state, or get through it but the tail then fails, there is nothing to protect: the tail is disabled
+and every faster clear becomes best.
+
+\paragraph{Choosing at the end of the window.}
+\begin{equation}
+\text{pick}=\begin{cases}\text{alt} & \text{alt exists and }(\text{best missing}\ \lor\ F_{\text{best}}-F_{\text{alt}}\ge 20)\\
+\text{best} & \text{otherwise}\end{cases}
+\end{equation}
+(\code{--min_break 20}). Taking alt means the next windows find the known inputs broken and search those rooms
+afresh; the pass is still kept only if its verified total beats the best run. The rule is a simple guard: a line
+that breaks the rest must win at least 20 frames (one third of a second) in the window to be worth re-searching
+everything after it.
+
+\paragraph{Seeding.} $a$ is what the previous window chose for room $k$ (else the best run's room $k$), $b$ the best
+run's room $k{+}1$. If $(a,b)$ clears, it becomes best directly (no tail check needed, it is the known run). If only
+$a$ gets through room $k$, the state at the start of room $k{+}1$ is added as a stage-1 cell, so the second room is
+explored from there.
+
+\paragraph{Budget.} Exactly the room budget of Section~\ref{sec:single}: $t_1+\operatorname{clip}(0.5t_1,40s_p,150s_p)$
+with $t_1$ the time of the first clear (best or alt), and \code{max_noclear} (default 900\,s; 600\,s in the PC's runs)
+before any clear.
+
+\begin{algorithm}[h]
+\caption{One window pass (\code{window_pass})}
+\begin{algorithmic}[1]
+\State full reset; \code{save r0}; carry $\gets$ None
+\For{$k=0,\dots,K-2$}
+  \State tail $\gets$ idle$_{k+1}$ $\Vert$ $S_{k+2}$, idle$_{k+2}$, \dots \ (if the seed run has every later room)
+  \State seed with $a=$ carry or seed room $k$, $b=$ seed room $k{+}1$; disable the tail if it fails after the seed
+  \State run the window search (explore / polish with tail check) for the room budget
+  \State pick best, or alt if it wins $\ge 20$ frames or there is no best
+  \State play pick.$a$ from $\sigma_k$, idle out, \code{save r(k+1)}: room $k$ is fixed
+  \State carry $\gets$ pick.$b$ \Comment{room $k{+}1$ is searched again as the first room of the next window}
+\EndFor
+\State room $K{-}1$ gets carry as it is; verify the whole run from a fresh load
+\end{algorithmic}
+\end{algorithm}
+
+Each room is therefore searched twice per pass: once as the second room of a window, with its entry state still free
+to change, and once as the first room, with its exit optimised for the room after it.
+
+%=====================================================================
+\section{Summary of every constant}
+%=====================================================================
+\begin{center}\small
+\begin{longtable}{@{}p{0.27\textwidth}p{0.36\textwidth}p{0.3\textwidth}@{}}\toprule
+Constant & Value & Where / meaning\\\midrule
+cell size & 8 px & \code{key}, \code{RoomMap} tiles\\
+cell key & $(x/\!/8,y/\!/8,[\text{dash}>0])$ (+ breakables) & \code{RoomSearch.key}\\
+body offset & 6 px & \code{RoomMap.cell}, feet to body\\
+room touching gap & 8 px, overlap $\ge 8$ & \code{touching}, \code{_exit_cells}\\
+distance scale & 24 px & selection weight\\
+distance exponent & 2 & selection weight\\
+visit exponent & 1/2 & selection weight\\
+actions & 72 & \code{action_to_mask}\\
+repeat probability & 0.5 & exploration burst\\
+durations & $\{1,2,2,3,4,4,6,8,12\}$ & mean 4.67 frames\\
+burst length & 25 segments & \code{--explore}\\
+polish probability & 0.6 / $[0.4,0.6,0.8]$ & single / cooperative\\
+mutation edits & $1+B(0.3)+B(0.1)$ & cooperative only\\
+operators & 6 / 9 & single / cooperative\\
+splice threshold & $\ge2$ frames & \code{CoopSearch.explore}\\
+repair probability & 0.7 & while no exit\\
+repair pick & 0.35 near entry; Geom(0.35) back & \code{repair}\\
+repair extension & 4 frames & alive at end of inputs\\
+no-exit limit & 900 s & \code{--max_noclear}\\
+single budget & $t_1+\text{clip}(0.5t_1,40s_p,150s_p)$ & \code{RoomSearch.run}\\
+single scale & $\min(4,1+0.5(p-1))$ & fixed route only\\
+coop budget & min 30, patience 30, max 240 s $\times s_p$ & \code{search_room}\\
+coop scale & $\min(4,1+0.5(p-p_0))$ & per (re)start\\
+seeds & $(s_0+p)\cdot1000003+100003k+7919i$ & coop; single: $s_0+p$\\
+settle limit & 600 frames; 30 savestate retries & \code{settle}\\
+idle per transition & 39 frames (chapter 1) & measured\\
+mod request budget & 30 ms per outer update & \code{budgetMs}\\
+intro wait & 88 frames & \code{INTRO_WAIT}\\
+Dijkstra costs & 8 + \{W,J:0; R:4; D:8; C,F:16; M:24; E-off:16\} & entity-solids \code{PASS_COST}\\
+window stage gap & 600 px until room $k{+}1$ is reached & \code{STAGE_GAP}\\
+assumed speed & 2.5 px/frame, then $\max(1.5,\,1.25\,D(c_0)/T(c_0))$ & \code{WindowSearch.learn}\\
+time temperature & 15 frames & $w_{\text{time}}$\\
+selection mixture & 0.5 / 0.5 & \code{WindowSearch.weights}\\
+alt as polish base & 0.3 & \code{WindowSearch.polish}\\
+break threshold & 20 frames & \code{--min_break}\\
+\bottomrule
+\end{longtable}\end{center}
+
+\end{document}

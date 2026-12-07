@@ -1,0 +1,63 @@
+\documentclass[11pt,a4paper]{extarticle}
+\usepackage[margin=2cm,top=1.6cm,bottom=1.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,xcolor,titlesec,enumitem,float}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\titleformat{\section}{\large\bfseries\color{blue!45!black}}{}{0pt}{}[\vspace{-5pt}\textcolor{blue!45!black}{\rule{\linewidth}{0.5pt}}]
+\titlespacing{\section}{0pt}{12pt}{5pt}
+\setlist{nosep,leftmargin=1.5em}
+\begin{document}
+{\LARGE\bfseries Go-Explore, as applied to one room of Celeste}\\[2pt]
+{\small Ecoffet et al., ``First return, then explore'', \emph{Nature} 590 (2021). Constants are those of our code.}
+
+\section{Go-Explore in short}
+Go-Explore remembers every place it has reached and how to get back there, so progress is never lost.
+It then keeps returning to promising places and exploring further from them, instead of always starting from scratch.
+\begin{itemize}
+\item \textbf{Phase 1, Go:} pick a remembered place and return to it exactly, by restoring a saved state and replaying the stored inputs.
+\item \textbf{Phase 1, Explore:} from there, try random inputs; remember any place that is new or was reached faster.
+\item \textbf{Phase 2, Robustify:} train a policy (PPO in the paper) to imitate the best trajectory, so it also works with randomness. Not needed here: our game is deterministic, so replaying the inputs is enough.
+\end{itemize}
+
+\section{Which place to explore from}
+Each remembered place is a \emph{cell}: an 8-pixel tile of the room, plus whether a dash is available and how many breakable blocks are left.
+A cell is picked at random, with a weight that is higher when the cell is \textbf{close to the exit} and when it has \textbf{rarely been picked} before:
+\[
+\boxed{\ \text{weight}\;=\;\underbrace{\frac{1}{\sqrt{\text{times picked}+1}}}_{\text{try new places}}\;\times\;\underbrace{\frac{1}{\big(1+\text{distance to exit}/24\big)^{2}}}_{\text{push towards the exit}}\ }
+\qquad
+\text{probability}=\frac{\text{weight}}{\text{sum of all weights}}
+\]
+\begin{itemize}
+\item \emph{Distance to exit} is the walking path through the room's open tiles, in pixels, not a straight line.
+\item A cell 24 pixels (3 tiles) from the exit weighs 4 times less than one at the exit; 48 pixels, 9 times less.
+\item A cell already picked 3 times weighs half as much as a fresh one; picked 99 times, a tenth.
+\end{itemize}
+
+\section{Algorithm for one room}
+\begin{algorithm}[H]
+\begin{algorithmic}[1]
+\State $s_0\gets$ savestate at room entry; \ archive $\gets\{\text{cell}(s_0)\}$; \ best $\gets\varnothing$
+\While{time left}
+  \If{best $\neq\varnothing$ \textbf{and} rand $<0.6$} \Comment{\textbf{polish}}
+     \State $S'\gets$ mutate(best); \ replay $S'$ from $s_0$
+     \State \textbf{if} exits \textbf{and} frames$(S')\le$ frames(best): \ best $\gets S'$
+  \Else
+     \State $c\sim$ weights \Comment{\textbf{select}}
+     \State load $s_0$; replay inputs$(c)$ \Comment{\textbf{go}}
+     \For{$i=1..25$} \Comment{\textbf{explore}}
+        \State hold random buttons for $n\in\{1,\dots,12\}$ frames $\to$ state $s$, total frames $t$
+        \State \textbf{if} exit: \ best $\gets$ inputs if $t<$ frames(best); \ \textbf{break}
+        \State \textbf{if} dead \textbf{or} $t\ge$ frames(best): \ \textbf{break}
+        \State \textbf{if} cell$(s)\notin$ archive \textbf{or} $t<$ frames(cell$(s)$): \ archive[cell$(s)$] $\gets$ (inputs, $t$)
+     \EndFor
+  \EndIf
+\EndWhile
+\State \Return best
+\end{algorithmic}
+\end{algorithm}
+\vspace{-4pt}
+The chapter is done room by room: play the room's best inputs, save the state in the next room, and search again from there.
+\end{document}
