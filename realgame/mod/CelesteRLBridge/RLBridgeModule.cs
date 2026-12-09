@@ -29,6 +29,9 @@ namespace Celeste.Mod.RLBridge {
 
         // button bits, shared with the Python side
         const int BL = 1, BR = 2, BU = 4, BD = 8, BJ = 16, BX = 32, BG = 64;
+        // second keys of a button (0.3+): pressing one the frame after the other is a new press, which
+        // one key cannot do, and the crouch dash is a button of its own. TAS files use all of them.
+        const int BJ2 = 128, BX2 = 256, BZ = 512, BZ2 = 1024;
 
         TcpListener listener;
         Thread netThread;
@@ -221,6 +224,10 @@ namespace Celeste.Mod.RLBridge {
             if ((mask & BJ) != 0) AddKey(keys, st.Jump);
             if ((mask & BX) != 0) AddKey(keys, st.Dash);
             if ((mask & BG) != 0) AddKey(keys, st.Grab);
+            if ((mask & BJ2) != 0) AddKey(keys, st.Jump, 1);
+            if ((mask & BX2) != 0) AddKey(keys, st.Dash, 1);
+            if ((mask & BZ) != 0) AddKey(keys, st.DemoDash, 0);
+            if ((mask & BZ2) != 0) AddKey(keys, st.DemoDash, 1);
             MInput.KeyboardData kb = MInput.Keyboard;
             kb.PreviousState = kb.CurrentState;
             kb.CurrentState = new KeyboardState(keys.ToArray());
@@ -232,10 +239,41 @@ namespace Celeste.Mod.RLBridge {
             updateVirtualInputs();
         }
 
-        static void AddKey(List<Keys> keys, Binding b) {
-            if (b != null && b.Keyboard != null && b.Keyboard.Count > 0) {
-                keys.Add(b.Keyboard[0]);
+        static void AddKey(List<Keys> keys, Binding b, int which = 0) {
+            if (b != null && b.Keyboard != null && b.Keyboard.Count > which) {
+                keys.Add(b.Keyboard[which]);
             }
+        }
+
+        // Gives jump, dash and crouch dash two keyboard keys each (keys no binding uses), in memory only.
+        static readonly Keys[] Spare = { Keys.F13, Keys.F14, Keys.F15, Keys.F16, Keys.F17, Keys.F18, Keys.F19, Keys.F20 };
+
+        static bool EnsureKeys() {
+            Settings st = Settings.Instance;
+            Binding[] all = { st.Left, st.Right, st.Up, st.Down, st.Jump, st.Dash, st.Grab, st.DemoDash,
+                              st.Talk, st.Pause, st.Confirm, st.Cancel, st.Journal, st.QuickRestart };
+            int next = 0;
+            foreach (Binding b in new Binding[] { st.Jump, st.Dash, st.DemoDash }) {
+                if (b == null || b.Keyboard == null) {
+                    return false;
+                }
+                while (b.Keyboard.Count < 2 && next < Spare.Length) {
+                    Keys k = Spare[next++];
+                    bool used = false;
+                    foreach (Binding o in all) {
+                        if (o != null && o.Keyboard != null && o.Keyboard.Contains(k)) {
+                            used = true;
+                        }
+                    }
+                    if (!used) {
+                        b.Keyboard.Add(k);
+                    }
+                }
+                if (b.Keyboard.Count < 2) {
+                    return false;
+                }
+            }
+            return true;
         }
 
         void OnEngineUpdate(On.Monocle.Engine.orig_Update orig, Engine self, GameTime gameTime) {
@@ -562,7 +600,9 @@ namespace Celeste.Mod.RLBridge {
             bool keysOk = st.Left.Keyboard.Count > 0 && st.Right.Keyboard.Count > 0 && st.Up.Keyboard.Count > 0
                 && st.Down.Keyboard.Count > 0 && st.Jump.Keyboard.Count > 0 && st.Dash.Keyboard.Count > 0
                 && st.Grab.Keyboard.Count > 0;
-            return "{\"bridge\":\"CelesteRLBridge\",\"version\":\"0.2.0\",\"keys_ok\":" + B(keysOk)
+            bool extraOk = EnsureKeys();
+            return "{\"bridge\":\"CelesteRLBridge\",\"version\":\"0.3.0\",\"keys_ok\":" + B(keysOk)
+                + ",\"extra_keys_ok\":" + B(extraOk)
                 + ",\"grab_mode\":" + Str(st.GrabMode.ToString()) + "}";
         }
 

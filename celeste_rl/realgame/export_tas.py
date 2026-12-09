@@ -11,7 +11,8 @@ from __future__ import annotations
 import argparse
 import json
 
-KEYS = [(1, "L"), (2, "R"), (4, "U"), (8, "D"), (16, "J"), (32, "X"), (64, "G")]
+KEYS = [(1, "L"), (2, "R"), (4, "U"), (8, "D"), (16, "J"), (32, "X"), (64, "G"),
+        (128, "K"), (256, "C"), (512, "Z"), (1024, "V")]      # second jump, second dash, crouch dash keys (bridge mod 0.3)
 # frames after `console load <area>` during which the player has no control, per start room
 INTRO_WAIT = {(1, "1"): 88}
 
