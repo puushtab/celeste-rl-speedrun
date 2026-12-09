@@ -1,6 +1,6 @@
 # Tutorial: reinforcement learning for a Celeste-like speedrun, from scratch
 
-Ten notebooks that take you from "what is a Gymnasium env" to re-running this repo's results yourself. Each one
+Eleven notebooks that take you from "what is a Gymnasium env" to re-running this repo's results yourself. Each one
 explains the ideas and the maths, runs the repo's real code on a laptop CPU, and has exercises with tests and
 quiz questions. Reference answers are in an **Answers** section at the end of every notebook.
 
@@ -16,6 +16,7 @@ quiz questions. Reference answers are in an **Answers** section at the end of ev
 | 08 | `08_polish_and_phase2.ipynb` | polish (local search on inputs), open-loop vs closed-loop, behaviour cloning, phase-2 PPO, the shipped 31.484 s policy | ~5 min |
 | 09 | `09_reproducing_the_results.ipynb` | the CLI tools, re-checking REPORT.md's numbers, one bench job, the full reproduction plan, which method when | ~6 min |
 | 10 | `10_the_real_game.ipynb` | the real-game backend: the CelesteRLBridge Everest mod's hooks, the socket protocol, button masks, the room map, savestates, driving the game by hand (live cells need the game; off by default) | < 1 min |
+| 11 | `11_the_chapter_search.ipynb` | how the 55.20 s run of the real chapter was found: Go-Explore per room, polishing, chaining and the full replay, protecting the next rooms, the two-room window, several searchers and the library, timer cost and the other options, the extra buttons, the TAS-seeded search, uncertainty descents, the results. Runs on a toy game with the bridge's interface; the real game is not needed | ~1.5 min |
 
 \* measured on a 16-thread Windows laptop CPU, no GPU. Set the environment variable `TUTORIAL_QUICK=1` before
 starting Jupyter for tiny budgets (a smoke test that every cell runs; the results are then meaningless).

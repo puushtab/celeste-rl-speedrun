@@ -1,4 +1,4 @@
-"""Reference answers for the exercises whose code later cells depend on (notebooks 05-08).
+"""Reference answers for the exercises whose code later cells depend on (notebooks 05-08 and 11).
 
 Try the exercise in the notebook first: each notebook's Answers section shows these and explains them.
 The demo cells use them as a fallback, so the notebooks run from top to bottom before the exercises are done.
@@ -84,3 +84,54 @@ def ppo_policy_loss(new_logp, old_logp, adv, clip=0.2):
     """Clipped surrogate objective, as a loss to minimise."""
     ratio = (new_logp - old_logp).exp()
     return -torch.min(ratio * adv, ratio.clamp(1 - clip, 1 + clip) * adv).mean()
+
+
+# ---------------------------------------------------------------- notebook 11: the chapter search
+def nb11_cell_key(s, stage=0, speed_cells=False):
+    """(stage, cell x, cell y, dash available), plus the horizontal speed in 5 bands with speed_cells."""
+    p = s["player"]
+    key = (stage, int(p["x"] // 8), int(p["y"] // 8), p["dashes"] > 0)
+    if speed_cells:
+        key += (int(np.clip(round(p["vx"] / 1.5), -2, 2)),)
+    return key
+
+
+def nb11_archive_update(archive, key, segs, cost, d):
+    """Keep the cheapest way to reach each cell. Returns True if the archive changed."""
+    old = archive.get(key)
+    if old is not None and cost >= old["cost"]:
+        return False
+    archive[key] = {"segs": [list(x) for x in segs], "cost": cost, "d": d, "visits": old["visits"] if old else 0}
+    return True
+
+
+def nb11_select_probs(visits, d):
+    """Probability of exploring from each cell: fewer visits and a shorter path to the exit weigh more."""
+    w = 1 / np.sqrt(np.asarray(visits, float) + 1) / (1 + np.asarray(d, float) / 24) ** 2
+    return w / w.sum()
+
+
+def nb11_time_probs(f, visits):
+    """Probability of each cell by estimated total time f of a run through it."""
+    f = np.asarray(f, float)
+    w = np.exp(-(f - f.min()) / 15) / np.sqrt(np.asarray(visits, float) + 1)
+    return w / w.sum()
+
+
+def nb11_choose_exit(best, safe, break_gain):
+    """The fastest exit that keeps the next rooms' inputs, unless the fastest one gains more than break_gain."""
+    if safe is None or safe["cost"] - best["cost"] > break_gain:
+        return best
+    return safe
+
+
+def nb11_lms_step(a, phi, err, rate=0.5):
+    """One normalised least-mean-squares step of the predictor's output layer."""
+    return a + rate * np.outer(phi, err) / (phi @ phi + 1e-6)
+
+
+def nb11_gowu_winner(cands, g_bin, by_novelty=False):
+    """The burst a descent continues from: lowest time bin, then highest novelty."""
+    if by_novelty:
+        return max(cands, key=lambda c: c["novelty"])
+    return max(cands, key=lambda c: (-int(c["f"] // g_bin), c["novelty"]))

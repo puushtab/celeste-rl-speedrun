@@ -151,8 +151,8 @@ End of the job (8 Dec, 08:59; the job ended by itself when the main search's hou
 - What the uncertainty descents gave, from the per-window counts in the logs: nothing that was kept.
   Combined search: 885,657 descents over 293 windows, 262,087 of them reached an exit, 21 gave a
   faster exit of a window, each time a line that breaks the inputs of the next rooms. In the nine
-  windows where the kept two-room line got faster, three gains came from input polishing (4 frames)
-  and six from a room route of another saved run that fitted (8 frames; some only win back frames
+  windows where the kept two-room line got faster, two gains came from input polishing (3 frames)
+  and seven from a room route of another saved run that fitted (9 frames; some only win back frames
   a bolder pass had lost), none from a descent. TAS search: 1,130,516 descents, 191 faster exits,
   none kept. No run without the descents was made on the same instances, so this is a count, not a
   comparison.
