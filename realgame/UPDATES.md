@@ -44,6 +44,130 @@ chapter time does not contain.
 
 ## Updates
 
+### 2026-12-07, evening
+
+| Update | Option | Where |
+|---|---|---|
+| Bridge mod 0.3: second jump key, second dash key, two crouch dash keys | mask bits 128, 256, 512, 1024 | `realgame/mod`, `export_tas.py` |
+| A CelesteTAS file turned into a run of this repo | | `realgame_import_tas.py` |
+| Cooperative search over windows of two rooms | `--window 2` | `realgame_gowu.py` |
+| Go-With-Uncertainty descents in the exploration | `--gowu P`, `--particles`, `--g_bin` | `realgame_gowu.py` |
+| Random inputs, input edits and macros with the new buttons | `--extra` | `realgame_gowu.py` |
+| Other searches' runs and library read without writing next to them | `--read` | `realgame_gowu.py` |
+
+**New buttons.** One jump key cannot be pressed on two frames in a row, and the crouch dash is a
+button of its own. The mod now takes a second jump key (128), a second dash key (256) and two crouch
+dash keys (512, 1024); masks below 128 behave as before. Only instances started from a game folder
+with this mod can replay runs that use them, so searches that use `--extra` write to their own folder.
+
+**TAS file as a run.** `realgame_import_tas.py` plays a CelesteTAS file through the bridge frame by
+frame and cuts it into rooms. The chapter 1 file of the public TAS repository
+(github.com/VampireFlower/CelesteTAS, `1A.tas`, commit 1e5ad56ec5) completes the chapter through the
+bridge with a chapter timer of 49.113 s (2889 frames). The file states 49.079 s (2887): two frames
+less, not explained. Per room, in timer frames, against the 55.658 s run of the search:
+
+| room | 1 | 2 | 3 | 4 | 3b | 5 | 6 | 6a | 6b | 6c | 7 | 8 | 8b | 9 | 9b | 10a | 11 | 12 | 12a | end |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| search | 90 | 114 | 117 | 85 | 95 | 134 | 143 | 144 | 134 | 131 | 96 | 113 | 109 | 97 | 105 | 208 | 158 | 155 | 251 | 53 |
+| TAS | 82 | 110 | 99 | 83 | 90 | 128 | 109 | 147 | 99 | 102 | 95 | 99 | 88 | 92 | 65 | 187 | 147 | 136 | 136 | 53 |
+
+In room 12a the search's run crosses the room, rides the moving block on the right and comes back
+along the top; the TAS rides the moving block on the left straight up to the exit. That room alone
+is 115 of the 385 frames between the two runs.
+
+**Window search for N instances.** `realgame_gowu.py --window 2` is the cooperative search with an
+episode of two rooms: from the entry state of room k to the exit of room k+1, the transition played
+as the chapter plays it. Cells, time-based choice, macros, repair, the library and the check of the
+next rooms' inputs all apply to the window. The window then slides by one room, as in section 4.7
+of SEARCH.md.
+
+**Go-With-Uncertainty descents** (arXiv 2603.22273). A share P of the exploration steps is a descent:
+from a start state, 6 short random bursts are played from the same savestate; the winner is the
+burst with the lowest estimated total time, in bins of 6 frames, ties going to the state with the
+highest uncertainty; the descent goes on from the winner, and goes back one to three winners when
+every burst dies. Uncertainty is a random network distillation error on the player's state, one
+estimator per instance and per window. Half of the descents start from a state of the best route cut
+at a random frame, not from an archive cell.
+
+**Two searches started with these**, inside the main job, on instances restarted with the mod 0.3
+(a pilot on two instances each from 20:21, full size from 20:56):
+
+- `new_31874558/combined`, 18 instances (the 16 that ran the single-instance window searches, and two
+  more): starts from the best run of the main job and reads its library. It uses nothing taken from
+  the TAS: no inputs, and no technique chosen by looking at it.
+- `new_31874558/tas`, 16 instances (they were cooperative group 2 of the main search, stopped at
+  20:53; what it saved is still in `31874558/coop_2`): starts from the TAS run. No other search reads
+  this folder, so nothing found there can enter the runs that use no TAS inputs.
+
+The main search continues on cooperative groups 0 and 1 (32 instances). `plan.env` of the job was
+changed accordingly (the plan of before is `plan.env.before_new`).
+
+Baseline of the TAS search: 49.096 s (2888 timer frames). The import leaves one frame without input
+at the start of room 1, because the bridge's chapter load hands over control one frame before the
+file's first input; the first pass of the search removed it (pilot, 20:44, replayed from a fresh
+load on two instances). The inputs are otherwise the TAS's, so this is not a gain over the TAS.
+The file itself states 2887 frames.
+
+State at 22:10, after two full passes of each search at full size: no gain in either.
+
+- Combined search: 55.641 s, the main job's best. Each window finds lines one frame faster that
+  break the inputs of the next rooms; none that keeps them.
+- TAS search: 49.096 s. A cautious pass (a faster line is kept only if the next two rooms' inputs
+  still work) found faster two-room lines in ten windows, up to 9 frames, none of which keeps the
+  next rooms. A bolder pass (`--break_gain 4`) took one: 7 frames gained in rooms 3b and 5. The TAS
+  inputs of the next rooms then failed, and the search played them in 145, 161, 141 and 143 timer
+  frames where the TAS takes 109, 147, 99 and 102 (rooms 6, 6a, 6b, 6c): about 130 frames lost. From
+  room 7 on the TAS inputs worked again. A second such line, in rooms 11 and 12, left room 12a
+  without any exit in 900 s. The TAS search now runs cautious passes only.
+
+What this shows: once the TAS inputs of a room no longer fit, the search cannot find the TAS's line
+in that room again in a few minutes. Its times there are those of the main search's own run. The gap
+to the TAS is in how the rooms themselves are played (6, 6b, 6c, 9b, 12a), not in the transitions.
+
+State at 23:20:
+
+- Main search (groups 0 and 1): 55.607 s since 23:13 (was 55.641 s).
+- Combined search: 55.624 s, one frame gained in its pass 6 (22:12), nothing in pass 7. It reads the
+  main search's folder, so it starts its next pass from the 55.607 s run.
+- TAS search: 49.096 s, no gain in passes 7 and 8 (cautious only).
+- Defect found: a savestate load refused by the game during an uncertainty descent took one instance
+  out of each new search (combined 23:09, TAS 23:13; "no savestate in slot 'g'"). `GowuSearch.back`
+  now retries once and otherwise ends the descent. `restart_at_pass_end.sh` restarts each search on
+  the fixed code when its running pass ends, which also brings the lost instance back.
+
+End of the job (8 Dec, 08:59; the job ended by itself when the main search's hours were over):
+
+| Search | Best, replayed from a fresh load | Where |
+|---|---|---|
+| Combined search | **55.199 s** (3495 frames played, 0 deaths) | `new_31874558/combined/coop/best.json` |
+| Main search | 55.318 s (3502 frames) | `31874558/coop_0/best.json` |
+| TAS search | 49.096 s, the TAS itself: no gain in 17 passes | `new_31874558/tas/coop/best.json` |
+
+- The main search found a line 17 frames faster in room 12a at 01:13 (251 to 234 timer frames; the
+  TAS takes 136). The combined search took that line over (it reads the main search's folder) and
+  gained 7 more timer frames around it over the night (55.318 s to 55.199 s). Per room against the
+  main search's run: one frame each in rooms 3, 9b and 10a, two each in 6c and 12, one lost in 11;
+  the per-room counts add up to 6, the seventh is not attributed.
+- What the uncertainty descents gave, from the per-window counts in the logs: nothing that was kept.
+  Combined search: 885,657 descents over 293 windows, 262,087 of them reached an exit, 21 gave a
+  faster exit of a window, each time a line that breaks the inputs of the next rooms. In the nine
+  windows where the kept two-room line got faster, three gains came from input polishing (4 frames)
+  and six from a room route of another saved run that fitted (8 frames; some only win back frames
+  a bolder pass had lost), none from a descent. TAS search: 1,130,516 descents, 191 faster exits,
+  none kept. No run without the descents was made on the same instances, so this is a count, not a
+  comparison.
+- The 55.199 s run presses the buttons of mod 0.3 on 218 frames, so it only replays on a game
+  started from `~/celeste/game_fw`. It uses nothing from the TAS.
+- Defect, not fixed: game instances of the two new searches stopped answering one after the other,
+  each just after a savestate load (180 s without a reply, then the instance is out): 20 in the
+  combined search and 21 in the TAS search over the night, none in the main search. The combined
+  search went from 18 instances to 12 by 03:30 and ended at 07:26 with none left; the TAS search
+  ended at 08:27 the same way. The fix of 23:20 covers the refused load, not this hang. The cause is
+  not known; the difference with the main search is the savestate of the uncertainty descents (slot
+  `g`, saved and loaded several times per descent) and the mod 0.3 game folder.
+- The game logs of the new searches are about 200 MB each (one line per savestate load), about 7 GB
+  in `new_31874558/logs/game_*.txt`.
+
 ### 2026-12-07
 
 | Update | Option | Where |
@@ -98,8 +222,8 @@ one room exit a frame faster than the search's, which did not fit the next room'
 ## Results
 
 Best verified run of the cluster job, by time of day on the cluster (64 instances on one node:
-three cooperative groups of 16, and 16 more used for tests, PPO and then the window search).
-Every line is a `NEW BEST` line of `report/realgame/results/chapter1_cluster_log.txt`.
+three cooperative groups of 16, and 16 more used for tests, PPO and then the window search; from
+the evening of 7 Dec two groups of 16, the combined search on 18 and the TAS search on 16).
 
 | When | Chapter timer | Frames played | What the searches ran |
 |---|---|---|---|
@@ -124,9 +248,27 @@ Every line is a `NEW BEST` line of `report/realgame/results/chapter1_cluster_log
 | 12-07 08:15 | 55.998 s | 3545 | same |
 | 12-07 08:56 | 55.981 s | 3544 | same |
 | 12-07 09:54 | 55.964 s | 3543 | same |
+| 12-07 14:05 | 55.947 s | 3542 | the cooperative groups (main search) |
+| 12-07 15:04 | 55.726 s | 3526 | main search |
+| 12-07 15:58 | 55.709 s | 3525 | main search |
+| 12-07 16:28 | 55.675 s | 3523 | main search |
+| 12-07 19:35 | 55.658 s | 3522 | main search |
+| 12-07 19:55 | 55.641 s | 3521 | main search |
+| 12-07 22:12 | 55.624 s | 3520 | combined search (two-room windows, uncertainty descents, buttons of mod 0.3; from 20:20) |
+| 12-07 22:26 | 55.607 s | 3519 | main search |
+| 12-08 01:13 | 55.590 s | 3518 | combined search |
+| 12-08 01:13 | 55.318 s | 3502 | main search: room 12a in 234 timer frames instead of 251 |
+| 12-08 02:09 | 55.267 s | 3499 | combined search, from the main search's run |
+| 12-08 03:10 | 55.216 s | 3496 | combined search |
+| 12-08 04:16 | 55.199 s | 3495 | combined search |
 
-The run and its log are in `report/realgame/results/` (`chapter1_best.json`, `chapter1_best.tas`,
-`chapter1_cluster_log.txt`).
+Lines up to 09:54 on 7 Dec are `NEW BEST` lines of `chapter1_cluster_log.txt`; the lines of the
+combined search are in `chapter1_combined_log.txt` (its log without the progress lines); the later
+lines of the main search are from the logs of its groups, which are not in the repo.
+
+The run and its logs are in `report/realgame/results/` (`chapter1_best.json`, `chapter1_best.tas`,
+`chapter1_cluster_log.txt`, `chapter1_combined_log.txt`). The 55.199 s run presses the second jump
+key and the crouch dash key, so it needs the bridge mod 0.3 to replay.
 
 ## Not done
 

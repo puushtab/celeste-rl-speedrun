@@ -1,0 +1,1233 @@
+[20:21:05] cooperative search on 2 instances (ports 32352..32354), route of 20 rooms, windows of two rooms
+[20:21:05] counting the frames of the chapter timer; cells chosen by estimated total time and by distance; cells hold the speed band; 20% of the exploration inputs are technique macros; 40% of the exploration steps are uncertainty descents (6 bursts per step); second jump key and crouch dash in use
+[20:21:05] starting from a run of 3543 frames, chapter timer 55.964 s (report/realgame/results/chapter1_best.json)
+[20:21:05] === pass 1 (seed 301, per window: at least 60 s, stop after 60 s without improvement, at most 480 s) ===
+[20:21:05]   starting this pass from runs/31874558/coop_2/best.json (3521 frames, chapter timer 55.641 s)
+[20:21:07]   library: 196 passes, 158 room routes
+[20:21:08]   window 1 '1' + '2' -> 3  (2 instances)
+[20:21:08]     previous best still works here: 243 frames (2 of 2 instances agree); the next 2 rooms' inputs work after it
+[20:21:08]     routes of other runs from this entry state (2 tried): exits (frames there -> here): 237 -> 243, 242 -> 245
+[20:22:09]     best: 243 frames = 90 in '1' + transition + 114 in '2' (were 90 + 114); 1495 iterations by 2 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 294 uncertainty descents with 91 exits)
+[20:22:09]   window 2 '2' + '3' -> 4  (2 instances)
+[20:22:10]     previous best still works here: 270 frames (2 of 2 instances agree); the next 2 rooms' inputs work after it
+[20:22:10]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 266 -> 272; 4 died, being repaired next to the search
+[20:23:10]     best: 270 frames = 114 in '2' + transition + 117 in '3' (were 114 + 117); 1653 iterations by 2 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 274 uncertainty descents with 97 exits)
+[20:23:10]   window 3 '3' + '4' -> 3b  (2 instances)
+[20:23:11]     previous best still works here: 241 frames (2 of 2 instances agree); the next 2 rooms' inputs work after it
+[20:23:11]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 236 -> 242, 236 -> 242; 3 no exit, 5 died, being repaired next to the search
+[20:24:11]     best: 241 frames = 117 in '3' + transition + 85 in '4' (were 117 + 85); 1846 iterations by 2 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 268 uncertainty descents with 118 exits)
+[20:24:11]   window 4 '4' + '3b' -> 5  (2 instances)
+[20:24:13]     previous best still works here: 219 frames (2 of 2 instances agree); the next 2 rooms' inputs work after it
+[20:24:13]     routes of other runs from this entry state (9 tried): exits (frames there -> here): 214 -> 220, 217 -> 220; 3 no exit, 4 died, being repaired next to the search
+[20:25:13]     best: 219 frames = 85 in '4' + transition + 95 in '3b' (were 85 + 95); 1742 iterations by 2 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 275 uncertainty descents with 110 exits)
+[20:25:13]   window 5 '3b' + '5' -> 6  (2 instances)
+[20:25:14]     previous best still works here: 268 frames (2 of 2 instances agree); the next 2 rooms' inputs work after it
+[20:25:14]     routes of other runs from this entry state (6 tried): exits (frames there -> here): 265 -> 271, 266 -> 269, 267 -> 270; 3 no exit, being repaired next to the search
+[20:26:14]     best: 268 frames = 95 in '3b' + transition + 134 in '5' (were 95 + 134); 1214 iterations by 2 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 205 uncertainty descents with 140 exits)
+[20:26:14]   window 6 '5' + '6' -> 6a  (2 instances)
+[20:26:15]     previous best still works here: 316 frames (2 of 2 instances agree); the next 2 rooms' inputs work after it
+[20:26:15]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 313 -> 319, 314 -> 317, 315 -> 318; 2 no exit, being repaired next to the search
+[20:27:16]     best: 316 frames = 134 in '5' + transition + 143 in '6' (were 134 + 143); 1100 iterations by 2 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 166 uncertainty descents with 105 exits)
+[20:27:16]   window 7 '6' + '6a' -> 6b  (2 instances)
+[20:27:18]     previous best still works here: 326 frames (2 of 2 instances agree); the next 2 rooms' inputs work after it
+[20:28:19]     best: 326 frames = 143 in '6' + transition + 144 in '6a' (were 143 + 144); 1147 iterations by 2 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 249 uncertainty descents with 141 exits)
+[20:28:19]   window 8 '6a' + '6b' -> 6c  (2 instances)
+[20:28:20]     previous best still works here: 317 frames (2 of 2 instances agree); the next 2 rooms' inputs work after it
+[20:28:20]     routes of other runs from this entry state (3 tried): exits (frames there -> here): 315 -> 318, 316 -> 319; 1 died, being repaired next to the search
+[20:29:21]     best: 317 frames = 144 in '6a' + transition + 134 in '6b' (were 144 + 134); 1168 iterations by 2 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 185 uncertainty descents with 105 exits)
+[20:29:21]   window 9 '6b' + '6c' -> 7  (2 instances)
+[20:29:23]     previous best still works here: 304 frames (2 of 2 instances agree); the next 2 rooms' inputs work after it
+[20:29:23]     routes of other runs from this entry state (7 tried): exits (frames there -> here): 300 -> 306, 302 -> 308, 303 -> 309; 1 died, 1 room:6b, 2 no exit, being repaired next to the search
+[20:30:23]     best: 304 frames = 134 in '6b' + transition + 131 in '6c' (were 134 + 131); 1178 iterations by 2 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 182 uncertainty descents with 40 exits)
+[20:30:23]   window 10 '6c' + '7' -> 8  (2 instances)
+[20:30:26]     previous best still works here: 266 frames (2 of 2 instances agree); the next 2 rooms' inputs work after it
+[20:30:26]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 260 -> 266, 262 -> 268, 264 -> 270; 6 no exit, 1 died, being repaired next to the search
+[20:31:26]     best: 266 frames = 131 in '6c' + transition + 96 in '7' (were 131 + 96); 1519 iterations by 2 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 220 uncertainty descents with 112 exits)
+[20:31:26]   window 11 '7' + '8' -> 8b  (2 instances)
+[20:31:28]     previous best still works here: 248 frames (2 of 2 instances agree); the next 2 rooms' inputs work after it
+[20:31:28]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 240 -> 249, 241 -> 250, 245 -> 251; 4 died, 3 no exit, being repaired next to the search
+[20:32:28]     best: 248 frames = 96 in '7' + transition + 113 in '8' (were 96 + 113); 1594 iterations by 2 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 246 uncertainty descents with 45 exits)
+[20:32:28]   window 12 '8' + '8b' -> 9  (2 instances)
+[20:32:29]     previous best still works here: 261 frames (2 of 2 instances agree); the next 2 rooms' inputs work after it
+[20:32:29]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 253 -> 262, 254 -> 263, 256 -> 262, 258 -> 264, 259 -> 262; 4 died, 1 no exit, being repaired next to the search
+[20:33:30]     best: 261 frames = 113 in '8' + transition + 109 in '8b' (were 113 + 109); 1540 iterations by 2 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 228 uncertainty descents with 75 exits)
+[20:33:30]   window 13 '8b' + '9' -> 9b  (2 instances)
+[20:33:30]     previous best still works here: 245 frames (2 of 2 instances agree); the next 2 rooms' inputs work after it
+[20:33:30]     routes of other runs from this entry state (6 tried): none exits; 3 died, 3 no exit, being repaired next to the search
+[20:34:30]     best: 245 frames = 109 in '8b' + transition + 97 in '9' (were 109 + 97); 1646 iterations by 2 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 239 uncertainty descents with 97 exits)
+[20:34:31]   window 14 '9' + '9b' -> 10a  (2 instances)
+[20:34:31]     previous best still works here: 241 frames (2 of 2 instances agree); the next 2 rooms' inputs work after it
+[20:35:46]     best: 241 frames = 97 in '9' + transition + 105 in '9b' (were 97 + 105); 1557 iterations by 2 instances in 75 s, 1 shared improvements (0 polish, 0 splice, 1 from 329 uncertainty descents with 132 exits); kept this one, after which the next rooms' inputs still work (fastest found: 240 frames)
+[20:35:46]   window 15 '9b' + '10a' -> 11  (2 instances)
+[20:35:46]     previous best still works here: 351 frames (2 of 2 instances agree); the next 2 rooms' inputs work after it
+[20:36:47]     best: 351 frames = 105 in '9b' + transition + 207 in '10a' (were 105 + 207); 1066 iterations by 2 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 226 uncertainty descents with 136 exits)
+[20:36:47]   window 16 '10a' + '11' -> 12  (2 instances)
+[20:36:47]     previous best still works here: 404 frames (2 of 2 instances agree); the next 2 rooms' inputs work after it
+[20:37:47]     best: 404 frames = 207 in '10a' + transition + 158 in '11' (were 207 + 158); 1054 iterations by 2 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 213 uncertainty descents with 89 exits)
+[20:37:47]   window 17 '11' + '12' -> 12a  (2 instances)
+[20:37:48]     previous best still works here: 352 frames (2 of 2 instances agree); the next 2 rooms' inputs work after it
+[20:37:48]     routes of other runs from this entry state (8 tried): exits (frames there -> here): 343 -> 352, 344 -> 353, 346 -> 355, 348 -> 357, 349 -> 358, 349 -> 358, 350 -> 359; 1 died, being repaired next to the search
+[20:38:49]     best: 352 frames = 158 in '11' + transition + 155 in '12' (were 158 + 155); 1028 iterations by 2 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 162 uncertainty descents with 99 exits)
+[20:38:49]   window 18 '12' + '12a' -> end  (2 instances)
+[20:38:52]     previous best still works here: 445 frames (2 of 2 instances agree); the next 1 rooms' inputs work after it
+[20:38:52]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 436 -> 445, 437 -> 446, 440 -> 446, 440 -> 446, 441 -> 447, 441 -> 447; 4 died, being repaired next to the search
+[20:39:52]     best: 445 frames = 155 in '12' + transition + 251 in '12a' (were 155 + 251); 1092 iterations by 2 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 164 uncertainty descents with 142 exits)
+[20:39:52]   window 19 '12a' + 'end' -> chapter end  (2 instances)
+[20:39:54]     previous best still works here: 343 frames (2 of 2 instances agree)
+[20:39:54]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 338 -> 344, 338 -> 344, 339 -> 345, 339 -> 345, 340 -> 346, 341 -> 347; 1 room:12, 3 no exit, being repaired next to the search
+[20:40:54]     best: 343 frames = 251 in '12a' + transition + 53 in 'end' (were 251 + 53); 1216 iterations by 2 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 215 uncertainty descents with 26 exits)
+[20:40:55] pass 1: 3521 frames, replay from a fresh load on 2 instances: chapter completed, chapter timer 55.641 s, deaths 0
+[20:40:55] NEW BEST: 3521 frames, chapter timer 55.641 s -> best.json, best.tas
+[20:40:55] === pass 2 (seed 302, per window: at least 90 s, stop after 90 s without improvement, at most 720 s) ===
+[20:40:55]   library: 198 passes, 178 room routes
+[20:40:55]   window 1 '1' + '2' -> 3  (2 instances)
+[20:40:56]     previous best still works here: 243 frames (2 of 2 instances agree); the next 2 rooms' inputs work after it
+[20:40:56]     routes of other runs from this entry state (2 tried): exits (frames there -> here): 237 -> 243, 242 -> 245
+[20:42:26]     best: 243 frames = 90 in '1' + transition + 114 in '2' (were 90 + 114); 1951 iterations by 2 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 428 uncertainty descents with 207 exits)
+[20:42:26]   window 2 '2' + '3' -> 4  (2 instances)
+[20:42:27]     previous best still works here: 270 frames (2 of 2 instances agree); the next 2 rooms' inputs work after it
+[20:42:27]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 266 -> 272; 4 died, being repaired next to the search
+[20:43:57]     best: 270 frames = 114 in '2' + transition + 117 in '3' (were 114 + 117); 2095 iterations by 2 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 366 uncertainty descents with 175 exits)
+[20:43:57]   window 3 '3' + '4' -> 3b  (2 instances)
+[20:43:58]     previous best still works here: 241 frames (2 of 2 instances agree); the next 2 rooms' inputs work after it
+[20:43:58]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 236 -> 242, 236 -> 242; 3 no exit, 5 died, being repaired next to the search
+[20:45:29]     best: 241 frames = 117 in '3' + transition + 85 in '4' (were 117 + 85); 1950 iterations by 2 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 314 uncertainty descents with 138 exits)
+[20:45:29]   window 4 '4' + '3b' -> 5  (2 instances)
+[20:45:31]     previous best still works here: 219 frames (2 of 2 instances agree); the next 2 rooms' inputs work after it
+[20:45:31]     routes of other runs from this entry state (9 tried): exits (frames there -> here): 214 -> 220, 217 -> 220; 3 no exit, 4 died, being repaired next to the search
+[20:47:01]     best: 219 frames = 85 in '4' + transition + 95 in '3b' (were 85 + 95); 2403 iterations by 2 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 370 uncertainty descents with 115 exits)
+[20:47:01]   window 5 '3b' + '5' -> 6  (2 instances)
+[20:47:02]     previous best still works here: 268 frames (2 of 2 instances agree); the next 2 rooms' inputs work after it
+[20:47:02]     routes of other runs from this entry state (6 tried): exits (frames there -> here): 265 -> 271, 266 -> 269, 267 -> 270; 3 no exit, being repaired next to the search
+[20:48:33]     best: 268 frames = 95 in '3b' + transition + 134 in '5' (were 95 + 134); 1941 iterations by 2 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 279 uncertainty descents with 119 exits)
+[20:48:33]   window 6 '5' + '6' -> 6a  (2 instances)
+[20:48:35]     previous best still works here: 316 frames (2 of 2 instances agree); the next 2 rooms' inputs work after it
+[20:48:35]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 313 -> 319, 314 -> 317, 315 -> 318; 2 no exit, being repaired next to the search
+[20:50:05]     best: 316 frames = 134 in '5' + transition + 143 in '6' (were 134 + 143); 1790 iterations by 2 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 256 uncertainty descents with 110 exits)
+[20:50:05]   window 7 '6' + '6a' -> 6b  (2 instances)
+[20:50:07]     previous best still works here: 326 frames (2 of 2 instances agree); the next 2 rooms' inputs work after it
+[20:51:37]     best: 326 frames = 143 in '6' + transition + 144 in '6a' (were 143 + 144); 1772 iterations by 2 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 363 uncertainty descents with 178 exits)
+[20:51:37]   window 8 '6a' + '6b' -> 6c  (2 instances)
+[20:51:40]     previous best still works here: 317 frames (2 of 2 instances agree); the next 2 rooms' inputs work after it
+[20:51:40]     routes of other runs from this entry state (3 tried): exits (frames there -> here): 315 -> 318, 316 -> 319; 1 died, being repaired next to the search
+[20:56:09] cooperative search on 18 instances (ports 32338..32355), route of 20 rooms, windows of two rooms
+[20:56:09] counting the frames of the chapter timer; cells chosen by estimated total time and by distance; cells hold the speed band; 20% of the exploration inputs are technique macros; 40% of the exploration steps are uncertainty descents (6 bursts per step); second jump key and crouch dash in use
+[20:56:09] starting from a run of 3521 frames, chapter timer 55.641 s
+[20:56:09] === pass 3 (seed 303, per window: at least 60 s, stop after 60 s without improvement, at most 480 s) ===
+[20:56:11]   library: 200 passes, 178 room routes
+[20:56:12]   window 1 '1' + '2' -> 3  (18 instances)
+[20:56:13]     previous best still works here: 243 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[20:56:13]     routes of other runs from this entry state (2 tried): exits (frames there -> here): 237 -> 243, 242 -> 245
+[20:57:13]     best: 243 frames = 90 in '1' + transition + 114 in '2' (were 90 + 114); 15240 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 2306 uncertainty descents with 715 exits)
+[20:57:13]   window 2 '2' + '3' -> 4  (18 instances)
+[20:57:14]     previous best still works here: 270 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[20:57:14]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 266 -> 272; 4 died, being repaired next to the search
+[20:58:15]     best: 270 frames = 114 in '2' + transition + 117 in '3' (were 114 + 117); 16401 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1814 uncertainty descents with 808 exits)
+[20:58:15]   window 3 '3' + '4' -> 3b  (18 instances)
+[20:58:16]     previous best still works here: 241 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[20:58:16]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 236 -> 242, 236 -> 242; 3 no exit, 5 died, being repaired next to the search
+[20:59:16]     best: 241 frames = 117 in '3' + transition + 85 in '4' (were 117 + 85); 17101 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1984 uncertainty descents with 1199 exits)
+[20:59:17]   window 4 '4' + '3b' -> 5  (18 instances)
+[20:59:19]     previous best still works here: 219 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[20:59:19]     routes of other runs from this entry state (9 tried): exits (frames there -> here): 214 -> 220, 217 -> 220; 3 no exit, 4 died, being repaired next to the search
+[21:00:19]     best: 219 frames = 85 in '4' + transition + 95 in '3b' (were 85 + 95); 18702 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 2125 uncertainty descents with 880 exits)
+[21:00:19]   window 5 '3b' + '5' -> 6  (18 instances)
+[21:00:20]     previous best still works here: 268 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:00:20]     routes of other runs from this entry state (6 tried): exits (frames there -> here): 265 -> 271, 266 -> 269, 267 -> 270; 3 no exit, being repaired next to the search
+[21:01:20]     best: 268 frames = 95 in '3b' + transition + 134 in '5' (were 95 + 134); 14572 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1640 uncertainty descents with 872 exits)
+[21:01:20]   window 6 '5' + '6' -> 6a  (18 instances)
+[21:01:22]     previous best still works here: 316 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:01:22]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 313 -> 319, 314 -> 317, 315 -> 318; 2 no exit, being repaired next to the search
+[21:02:22]     best: 316 frames = 134 in '5' + transition + 143 in '6' (were 134 + 143); 13621 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1554 uncertainty descents with 649 exits)
+[21:02:22]   window 7 '6' + '6a' -> 6b  (18 instances)
+[21:02:23]     previous best still works here: 326 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:04:01]     best: 326 frames = 143 in '6' + transition + 144 in '6a' (were 143 + 144); 20919 iterations by 18 instances in 97 s, 1 shared improvements (0 polish, 0 splice, 1 from 3205 uncertainty descents with 1682 exits); kept this one, after which the next rooms' inputs still work (fastest found: 325 frames)
+[21:04:01]   window 8 '6a' + '6b' -> 6c  (18 instances)
+[21:04:02]     previous best still works here: 317 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:04:02]     routes of other runs from this entry state (3 tried): exits (frames there -> here): 315 -> 318, 316 -> 319; 1 died, being repaired next to the search
+[21:05:03]     best: 317 frames = 144 in '6a' + transition + 134 in '6b' (were 144 + 134); 13834 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1506 uncertainty descents with 862 exits)
+[21:05:03]   window 9 '6b' + '6c' -> 7  (18 instances)
+[21:05:04]     previous best still works here: 304 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:05:04]     routes of other runs from this entry state (7 tried): exits (frames there -> here): 300 -> 306, 302 -> 308, 303 -> 309; 1 died, 1 room:6b, 2 no exit, being repaired next to the search
+[21:06:05]     best: 304 frames = 134 in '6b' + transition + 131 in '6c' (were 134 + 131); 14153 iterations by 18 instances in 60 s, 1 shared improvements (1 polish, 0 splice, 0 from 1651 uncertainty descents with 373 exits); kept this one, after which the next rooms' inputs still work (fastest found: 303 frames)
+[21:06:05]   window 10 '6c' + '7' -> 8  (18 instances)
+[21:06:07]     previous best still works here: 266 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:06:07]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 260 -> 266, 262 -> 268, 264 -> 270; 6 no exit, 1 died, being repaired next to the search
+[21:07:08]     best: 266 frames = 131 in '6c' + transition + 96 in '7' (were 131 + 96); 15824 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1767 uncertainty descents with 978 exits)
+[21:07:08]   window 11 '7' + '8' -> 8b  (18 instances)
+[21:07:09]     previous best still works here: 248 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:07:09]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 240 -> 249, 241 -> 250, 245 -> 251; 4 died, 3 no exit, being repaired next to the search
+[21:08:09]     best: 248 frames = 96 in '7' + transition + 113 in '8' (were 96 + 113); 16713 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1953 uncertainty descents with 492 exits)
+[21:08:09]   window 12 '8' + '8b' -> 9  (18 instances)
+[21:08:10]     previous best still works here: 261 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:08:10]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 253 -> 262, 254 -> 263, 256 -> 262, 258 -> 264, 259 -> 262; 4 died, 1 no exit, being repaired next to the search
+[21:09:11]     best: 261 frames = 113 in '8' + transition + 109 in '8b' (were 113 + 109); 16714 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1882 uncertainty descents with 756 exits)
+[21:09:11]   window 13 '8b' + '9' -> 9b  (18 instances)
+[21:09:12]     previous best still works here: 245 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:09:12]     routes of other runs from this entry state (6 tried): none exits; 3 died, 3 no exit, being repaired next to the search
+[21:10:12]     best: 245 frames = 109 in '8b' + transition + 97 in '9' (were 109 + 97); 17640 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1965 uncertainty descents with 1281 exits)
+[21:10:12]   window 14 '9' + '9b' -> 10a  (18 instances)
+[21:10:13]     previous best still works here: 241 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:11:16]     best: 241 frames = 97 in '9' + transition + 105 in '9b' (were 97 + 105); 14528 iterations by 18 instances in 63 s, 1 shared improvements (0 polish, 0 splice, 0 from 2049 uncertainty descents with 851 exits); kept this one, after which the next rooms' inputs still work (fastest found: 240 frames)
+[21:11:16]   window 15 '9b' + '10a' -> 11  (18 instances)
+[21:11:16]     previous best still works here: 351 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:12:17]     best: 351 frames = 105 in '9b' + transition + 207 in '10a' (were 105 + 207); 13310 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 2005 uncertainty descents with 1065 exits)
+[21:12:17]   window 16 '10a' + '11' -> 12  (18 instances)
+[21:12:17]     previous best still works here: 404 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:13:18]     best: 404 frames = 207 in '10a' + transition + 158 in '11' (were 207 + 158); 12161 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1821 uncertainty descents with 1018 exits)
+[21:13:18]   window 17 '11' + '12' -> 12a  (18 instances)
+[21:13:20]     previous best still works here: 352 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:13:20]     routes of other runs from this entry state (8 tried): exits (frames there -> here): 343 -> 352, 344 -> 353, 346 -> 355, 348 -> 357, 349 -> 358, 349 -> 358, 350 -> 359; 1 died, being repaired next to the search
+[21:14:20]     best: 352 frames = 158 in '11' + transition + 155 in '12' (were 158 + 155); 13678 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1547 uncertainty descents with 1170 exits)
+[21:14:20]   window 18 '12' + '12a' -> end  (18 instances)
+[21:14:23]     previous best still works here: 445 frames (18 of 18 instances agree); the next 1 rooms' inputs work after it
+[21:14:23]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 436 -> 445, 437 -> 446, 440 -> 446, 440 -> 446, 441 -> 447, 441 -> 447; 4 died, being repaired next to the search
+[21:15:24]     best: 445 frames = 155 in '12' + transition + 251 in '12a' (were 155 + 251); 12443 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1382 uncertainty descents with 1110 exits)
+[21:15:24]   window 19 '12a' + 'end' -> chapter end  (18 instances)
+[21:15:25]     previous best still works here: 343 frames (18 of 18 instances agree)
+[21:15:25]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 338 -> 344, 338 -> 344, 339 -> 345, 339 -> 345, 340 -> 346, 341 -> 347; 1 room:12, 3 no exit, being repaired next to the search
+[21:16:26]     best: 343 frames = 251 in '12a' + transition + 53 in 'end' (were 251 + 53); 14725 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1680 uncertainty descents with 134 exits)
+[21:16:27] pass 3: 3521 frames, replay from a fresh load on 2 instances: chapter completed, chapter timer 55.641 s, deaths 0
+[21:16:27] === pass 4 (seed 304, per window: at least 90 s, stop after 90 s without improvement, at most 720 s) ===
+[21:16:27]   library: 202 passes, 178 room routes
+[21:16:27]   window 1 '1' + '2' -> 3  (18 instances)
+[21:16:28]     previous best still works here: 243 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:16:28]     routes of other runs from this entry state (2 tried): exits (frames there -> here): 237 -> 243, 242 -> 245
+[21:17:58]     best: 243 frames = 90 in '1' + transition + 114 in '2' (were 90 + 114); 22012 iterations by 18 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 3178 uncertainty descents with 926 exits)
+[21:17:58]   window 2 '2' + '3' -> 4  (18 instances)
+[21:17:59]     previous best still works here: 270 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:17:59]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 266 -> 272; 4 died, being repaired next to the search
+[21:19:30]     best: 270 frames = 114 in '2' + transition + 117 in '3' (were 114 + 117); 24198 iterations by 18 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 2666 uncertainty descents with 1090 exits)
+[21:19:30]   window 3 '3' + '4' -> 3b  (18 instances)
+[21:19:31]     previous best still works here: 241 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:19:31]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 236 -> 242, 236 -> 242; 3 no exit, 5 died, being repaired next to the search
+[21:20:49] cooperative search on 18 instances (ports 32338..32355), route of 20 rooms, windows of two rooms
+[21:20:49] counting the frames of the chapter timer; cells chosen by estimated total time and by distance; cells hold the speed band; 20% of the exploration inputs are technique macros; 40% of the exploration steps are uncertainty descents (6 bursts per step); second jump key and crouch dash in use
+[21:20:49] starting from a run of 3521 frames, chapter timer 55.641 s
+[21:20:49] === pass 5 (seed 305, per window: at least 60 s, stop after 60 s without improvement, at most 480 s; a faster exit that breaks the next rooms' inputs is taken from 5 frames of gain) ===
+[21:20:50]   library: 203 passes, 178 room routes
+[21:20:51]   window 1 '1' + '2' -> 3  (18 instances)
+[21:20:52]     previous best still works here: 243 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:20:52]     routes of other runs from this entry state (2 tried): exits (frames there -> here): 237 -> 243, 242 -> 245
+[21:21:52]     best: 243 frames = 90 in '1' + transition + 114 in '2' (were 90 + 114); 15062 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 2378 uncertainty descents with 780 exits)
+[21:21:52]   window 2 '2' + '3' -> 4  (18 instances)
+[21:21:53]     previous best still works here: 270 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:21:53]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 266 -> 272; 4 died, being repaired next to the search
+[21:22:53]     best: 270 frames = 114 in '2' + transition + 117 in '3' (were 114 + 117); 15676 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1755 uncertainty descents with 771 exits)
+[21:22:53]   window 3 '3' + '4' -> 3b  (18 instances)
+[21:22:54]     previous best still works here: 241 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:22:54]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 236 -> 242, 236 -> 242; 3 no exit, 5 died, being repaired next to the search
+[21:23:55]     best: 241 frames = 117 in '3' + transition + 85 in '4' (were 117 + 85); 16771 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1854 uncertainty descents with 1180 exits)
+[21:23:55]   window 4 '4' + '3b' -> 5  (18 instances)
+[21:23:56]     previous best still works here: 219 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:23:56]     routes of other runs from this entry state (9 tried): exits (frames there -> here): 214 -> 220, 217 -> 220; 3 no exit, 4 died, being repaired next to the search
+[21:24:57]     best: 219 frames = 85 in '4' + transition + 95 in '3b' (were 85 + 95); 18527 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 2045 uncertainty descents with 901 exits)
+[21:24:57]   window 5 '3b' + '5' -> 6  (18 instances)
+[21:24:58]     previous best still works here: 268 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:24:58]     routes of other runs from this entry state (6 tried): exits (frames there -> here): 265 -> 271, 266 -> 269, 267 -> 270; 3 no exit, being repaired next to the search
+[21:25:58]     best: 268 frames = 95 in '3b' + transition + 134 in '5' (were 95 + 134); 14683 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1687 uncertainty descents with 980 exits)
+[21:25:58]   window 6 '5' + '6' -> 6a  (18 instances)
+[21:26:00]     previous best still works here: 316 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:26:00]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 313 -> 319, 314 -> 317, 315 -> 318; 2 no exit, being repaired next to the search
+[21:27:00]     best: 316 frames = 134 in '5' + transition + 143 in '6' (were 134 + 143); 13934 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1661 uncertainty descents with 741 exits)
+[21:27:00]   window 7 '6' + '6a' -> 6b  (18 instances)
+[21:27:01]     previous best still works here: 326 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:28:19]     best: 326 frames = 143 in '6' + transition + 144 in '6a' (were 143 + 144); 16228 iterations by 18 instances in 78 s, 1 shared improvements (0 polish, 0 splice, 1 from 2540 uncertainty descents with 1514 exits); kept this one, after which the next rooms' inputs still work (fastest found: 325 frames)
+[21:28:19]   window 8 '6a' + '6b' -> 6c  (18 instances)
+[21:28:20]     previous best still works here: 317 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:28:20]     routes of other runs from this entry state (3 tried): exits (frames there -> here): 315 -> 318, 316 -> 319; 1 died, being repaired next to the search
+[21:29:20]     best: 317 frames = 144 in '6a' + transition + 134 in '6b' (were 144 + 134); 14103 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1602 uncertainty descents with 845 exits)
+[21:29:21]   window 9 '6b' + '6c' -> 7  (18 instances)
+[21:29:22]     previous best still works here: 304 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:29:22]     routes of other runs from this entry state (7 tried): exits (frames there -> here): 300 -> 306, 302 -> 308, 303 -> 309; 1 died, 1 room:6b, 2 no exit, being repaired next to the search
+[21:30:49]     best: 304 frames = 134 in '6b' + transition + 131 in '6c' (were 134 + 131); 21096 iterations by 18 instances in 87 s, 1 shared improvements (1 polish, 0 splice, 0 from 2392 uncertainty descents with 481 exits); kept this one, after which the next rooms' inputs still work (fastest found: 303 frames)
+[21:30:49]   window 10 '6c' + '7' -> 8  (18 instances)
+[21:30:52]     previous best still works here: 266 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:30:52]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 260 -> 266, 262 -> 268, 264 -> 270; 6 no exit, 1 died, being repaired next to the search
+[21:31:52]     best: 266 frames = 131 in '6c' + transition + 96 in '7' (were 131 + 96); 16306 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1837 uncertainty descents with 777 exits)
+[21:31:52]   window 11 '7' + '8' -> 8b  (18 instances)
+[21:31:55]     previous best still works here: 248 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:31:55]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 240 -> 249, 241 -> 250, 245 -> 251; 4 died, 3 no exit, being repaired next to the search
+[21:32:55]     best: 248 frames = 96 in '7' + transition + 113 in '8' (were 96 + 113); 17459 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1986 uncertainty descents with 487 exits)
+[21:32:55]   window 12 '8' + '8b' -> 9  (18 instances)
+[21:32:56]     previous best still works here: 261 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:32:56]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 253 -> 262, 254 -> 263, 256 -> 262, 258 -> 264, 259 -> 262; 4 died, 1 no exit, being repaired next to the search
+[21:33:57]     best: 261 frames = 113 in '8' + transition + 109 in '8b' (were 113 + 109); 16857 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1937 uncertainty descents with 728 exits)
+[21:33:57]   window 13 '8b' + '9' -> 9b  (18 instances)
+[21:33:59]     previous best still works here: 245 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:33:59]     routes of other runs from this entry state (6 tried): none exits; 3 died, 3 no exit, being repaired next to the search
+[21:34:59]     best: 245 frames = 109 in '8b' + transition + 97 in '9' (were 109 + 97); 18188 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 2047 uncertainty descents with 1541 exits)
+[21:34:59]   window 14 '9' + '9b' -> 10a  (18 instances)
+[21:35:00]     previous best still works here: 241 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:36:01]     best: 241 frames = 97 in '9' + transition + 105 in '9b' (were 97 + 105); 14265 iterations by 18 instances in 60 s, 1 shared improvements (0 polish, 0 splice, 1 from 2126 uncertainty descents with 898 exits); kept this one, after which the next rooms' inputs still work (fastest found: 240 frames)
+[21:36:01]   window 15 '9b' + '10a' -> 11  (18 instances)
+[21:36:01]     previous best still works here: 351 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:37:02]     best: 351 frames = 105 in '9b' + transition + 207 in '10a' (were 105 + 207); 12814 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1893 uncertainty descents with 961 exits)
+[21:37:02]   window 16 '10a' + '11' -> 12  (18 instances)
+[21:37:02]     previous best still works here: 404 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:38:03]     best: 404 frames = 207 in '10a' + transition + 158 in '11' (were 207 + 158); 11025 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1651 uncertainty descents with 1034 exits)
+[21:38:03]   window 17 '11' + '12' -> 12a  (18 instances)
+[21:38:04]     previous best still works here: 352 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:38:04]     routes of other runs from this entry state (8 tried): exits (frames there -> here): 343 -> 352, 344 -> 353, 346 -> 355, 348 -> 357, 349 -> 358, 349 -> 358, 350 -> 359; 1 died, being repaired next to the search
+[21:39:05]     best: 352 frames = 158 in '11' + transition + 155 in '12' (were 158 + 155); 12786 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1457 uncertainty descents with 1131 exits)
+[21:39:05]   window 18 '12' + '12a' -> end  (18 instances)
+[21:39:07]     previous best still works here: 445 frames (18 of 18 instances agree); the next 1 rooms' inputs work after it
+[21:39:07]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 436 -> 445, 437 -> 446, 440 -> 446, 440 -> 446, 441 -> 447, 441 -> 447; 4 died, being repaired next to the search
+[21:40:08]     best: 445 frames = 155 in '12' + transition + 251 in '12a' (were 155 + 251); 12352 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1419 uncertainty descents with 1047 exits)
+[21:40:08]   window 19 '12a' + 'end' -> chapter end  (18 instances)
+[21:40:09]     previous best still works here: 343 frames (18 of 18 instances agree)
+[21:40:09]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 338 -> 344, 338 -> 344, 339 -> 345, 339 -> 345, 340 -> 346, 341 -> 347; 1 room:12, 3 no exit, being repaired next to the search
+[21:41:10]     best: 343 frames = 251 in '12a' + transition + 53 in 'end' (were 251 + 53); 14772 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1667 uncertainty descents with 145 exits)
+[21:41:10] pass 5: 3521 frames, replay from a fresh load on 2 instances: chapter completed, chapter timer 55.641 s, deaths 0
+[21:41:10] === pass 6 (seed 306, per window: at least 90 s, stop after 90 s without improvement, at most 720 s; a faster exit that breaks the next rooms' inputs is taken from 25 frames of gain) ===
+[21:41:11]   library: 205 passes, 178 room routes
+[21:41:11]   window 1 '1' + '2' -> 3  (18 instances)
+[21:41:11]     previous best still works here: 243 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:41:11]     routes of other runs from this entry state (2 tried): exits (frames there -> here): 237 -> 243, 242 -> 245
+[21:42:42]     best: 243 frames = 90 in '1' + transition + 114 in '2' (were 90 + 114); 23166 iterations by 18 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 3463 uncertainty descents with 883 exits)
+[21:42:42]   window 2 '2' + '3' -> 4  (18 instances)
+[21:42:43]     previous best still works here: 270 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:42:43]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 266 -> 272; 4 died, being repaired next to the search
+[21:44:13]     best: 270 frames = 114 in '2' + transition + 117 in '3' (were 114 + 117); 25211 iterations by 18 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 2907 uncertainty descents with 1356 exits)
+[21:44:13]   window 3 '3' + '4' -> 3b  (18 instances)
+[21:44:14]     previous best still works here: 241 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:44:14]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 236 -> 242, 236 -> 242; 3 no exit, 5 died, being repaired next to the search
+[21:45:45]     best: 241 frames = 117 in '3' + transition + 85 in '4' (were 117 + 85); 27941 iterations by 18 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 3088 uncertainty descents with 1730 exits)
+[21:45:45]   window 4 '4' + '3b' -> 5  (18 instances)
+[21:45:46]     previous best still works here: 219 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:45:46]     routes of other runs from this entry state (9 tried): exits (frames there -> here): 214 -> 220, 217 -> 220; 3 no exit, 4 died, being repaired next to the search
+[21:48:32]     best: 219 frames = 85 in '4' + transition + 95 in '3b' (were 85 + 95); 47067 iterations by 18 instances in 165 s, 1 shared improvements (0 polish, 0 splice, 1 from 5441 uncertainty descents with 1860 exits); kept this one, after which the next rooms' inputs still work (fastest found: 218 frames)
+[21:48:32]   window 5 '3b' + '5' -> 6  (18 instances)
+[21:48:33]     previous best still works here: 268 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:48:33]     routes of other runs from this entry state (6 tried): exits (frames there -> here): 265 -> 271, 266 -> 269, 267 -> 270; 3 no exit, being repaired next to the search
+[21:50:03]     best: 268 frames = 95 in '3b' + transition + 134 in '5' (were 95 + 134); 20576 iterations by 18 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 2271 uncertainty descents with 1217 exits)
+[21:50:03]   window 6 '5' + '6' -> 6a  (18 instances)
+[21:50:05]     previous best still works here: 316 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:50:05]     routes of other runs from this entry state (6 tried): exits (frames there -> here): 313 -> 319, 314 -> 317, 315 -> 318, 315 -> 315; 2 no exit, being repaired next to the search
+[21:50:05]     a route from another saved run works here too: 315 frames, and the next rooms' inputs work after it
+[21:51:35]     best: 315 frames = 134 in '5' + transition + 142 in '6' (were 134 + 143); 19290 iterations by 18 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 2248 uncertainty descents with 970 exits)
+[21:51:35]   window 7 '6' + '6a' -> 6b  (18 instances)
+[21:51:36]     previous best still works here: 325 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:53:39]     best: 325 frames = 142 in '6' + transition + 144 in '6a' (were 142 + 144); 25381 iterations by 18 instances in 123 s, 1 shared improvements (0 polish, 0 splice, 1 from 3920 uncertainty descents with 1966 exits); kept this one, after which the next rooms' inputs still work (fastest found: 324 frames)
+[21:53:39]   window 8 '6a' + '6b' -> 6c  (18 instances)
+[21:53:40]     previous best still works here: 317 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:53:40]     routes of other runs from this entry state (3 tried): exits (frames there -> here): 315 -> 318, 316 -> 319; 1 died, being repaired next to the search
+[21:55:11]     best: 317 frames = 144 in '6a' + transition + 134 in '6b' (were 144 + 134); 20254 iterations by 18 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 2351 uncertainty descents with 1137 exits)
+[21:55:11]   window 9 '6b' + '6c' -> 7  (18 instances)
+[21:55:12]     previous best still works here: 304 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:55:12]     routes of other runs from this entry state (7 tried): exits (frames there -> here): 300 -> 306, 302 -> 308, 303 -> 309; 1 died, 1 room:6b, 2 no exit, being repaired next to the search
+[21:56:44]     best: 304 frames = 134 in '6b' + transition + 131 in '6c' (were 134 + 131); 20814 iterations by 18 instances in 91 s, 1 shared improvements (1 polish, 0 splice, 0 from 2424 uncertainty descents with 415 exits); kept this one, after which the next rooms' inputs still work (fastest found: 303 frames)
+[21:56:44]   window 10 '6c' + '7' -> 8  (18 instances)
+[21:56:46]     previous best still works here: 266 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:56:46]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 260 -> 266, 262 -> 268, 264 -> 270; 6 no exit, 1 died, being repaired next to the search
+[21:58:16]     best: 266 frames = 131 in '6c' + transition + 96 in '7' (were 131 + 96); 23431 iterations by 18 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 2682 uncertainty descents with 1401 exits)
+[21:58:16]   window 11 '7' + '8' -> 8b  (18 instances)
+[21:58:18]     previous best still works here: 248 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:58:18]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 240 -> 249, 241 -> 250, 245 -> 251; 4 died, 3 no exit, being repaired next to the search
+[21:59:48]     best: 248 frames = 96 in '7' + transition + 113 in '8' (were 96 + 113); 25433 iterations by 18 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 2876 uncertainty descents with 684 exits)
+[21:59:48]   window 12 '8' + '8b' -> 9  (18 instances)
+[21:59:50]     previous best still works here: 261 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[21:59:50]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 253 -> 262, 254 -> 263, 256 -> 262, 258 -> 264, 259 -> 262; 4 died, 1 no exit, being repaired next to the search
+[22:01:20]     best: 261 frames = 113 in '8' + transition + 109 in '8b' (were 113 + 109); 25286 iterations by 18 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 2861 uncertainty descents with 1028 exits)
+[22:01:20]   window 13 '8b' + '9' -> 9b  (18 instances)
+[22:01:22]     previous best still works here: 245 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[22:01:22]     routes of other runs from this entry state (6 tried): none exits; 3 died, 3 no exit, being repaired next to the search
+[22:02:53]     best: 245 frames = 109 in '8b' + transition + 97 in '9' (were 109 + 97); 26771 iterations by 18 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 2959 uncertainty descents with 1957 exits)
+[22:02:53]   window 14 '9' + '9b' -> 10a  (18 instances)
+[22:02:53]     previous best still works here: 241 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[22:04:24]     best: 241 frames = 97 in '9' + transition + 105 in '9b' (were 97 + 105); 21078 iterations by 18 instances in 90 s, 1 shared improvements (0 polish, 0 splice, 1 from 3289 uncertainty descents with 1221 exits); kept this one, after which the next rooms' inputs still work (fastest found: 240 frames)
+[22:04:24]   window 15 '9b' + '10a' -> 11  (18 instances)
+[22:04:24]     previous best still works here: 351 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[22:05:55]     best: 351 frames = 105 in '9b' + transition + 207 in '10a' (were 105 + 207); 18562 iterations by 18 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 2828 uncertainty descents with 1340 exits)
+[22:05:55]   window 16 '10a' + '11' -> 12  (18 instances)
+[22:05:55]     previous best still works here: 404 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[22:07:26]     best: 404 frames = 207 in '10a' + transition + 158 in '11' (were 207 + 158); 17316 iterations by 18 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 2644 uncertainty descents with 1402 exits)
+[22:07:26]   window 17 '11' + '12' -> 12a  (18 instances)
+[22:07:27]     previous best still works here: 352 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[22:07:27]     routes of other runs from this entry state (8 tried): exits (frames there -> here): 343 -> 352, 344 -> 353, 346 -> 355, 348 -> 357, 349 -> 358, 349 -> 358, 350 -> 359; 1 died, being repaired next to the search
+[22:08:58]     best: 352 frames = 158 in '11' + transition + 155 in '12' (were 158 + 155); 20752 iterations by 18 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 2397 uncertainty descents with 1649 exits)
+[22:08:58]   window 18 '12' + '12a' -> end  (18 instances)
+[22:08:59]     previous best still works here: 445 frames (18 of 18 instances agree); the next 1 rooms' inputs work after it
+[22:08:59]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 436 -> 445, 437 -> 446, 440 -> 446, 440 -> 446, 441 -> 447, 441 -> 447; 4 died, being repaired next to the search
+[22:10:30]     best: 445 frames = 155 in '12' + transition + 251 in '12a' (were 155 + 251); 19979 iterations by 18 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 2292 uncertainty descents with 1657 exits)
+[22:10:30]   window 19 '12a' + 'end' -> chapter end  (18 instances)
+[22:10:31]     previous best still works here: 343 frames (18 of 18 instances agree)
+[22:10:31]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 338 -> 344, 338 -> 344, 339 -> 345, 339 -> 345, 340 -> 346, 341 -> 347; 1 room:12, 3 no exit, being repaired next to the search
+[22:12:02]     best: 343 frames = 251 in '12a' + transition + 53 in 'end' (were 251 + 53); 21245 iterations by 18 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 2427 uncertainty descents with 236 exits)
+[22:12:03] pass 6: 3520 frames, replay from a fresh load on 2 instances: chapter completed, chapter timer 55.624 s, deaths 0
+[22:12:03] NEW BEST: 3520 frames, chapter timer 55.624 s -> best.json, best.tas
+[22:12:03] === pass 7 (seed 307, per window: at least 120 s, stop after 120 s without improvement, at most 960 s; a faster exit that breaks the next rooms' inputs is taken from 5 frames of gain) ===
+[22:12:03]   library: 206 passes, 179 room routes
+[22:12:04]   window 1 '1' + '2' -> 3  (18 instances)
+[22:12:05]     previous best still works here: 243 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[22:12:05]     routes of other runs from this entry state (2 tried): exits (frames there -> here): 237 -> 243, 242 -> 245
+[22:14:05]     best: 243 frames = 90 in '1' + transition + 114 in '2' (were 90 + 114); 24654 iterations by 18 instances in 120 s, 0 shared improvements (0 polish, 0 splice, 0 from 3615 uncertainty descents with 1148 exits)
+[22:14:06]   window 2 '2' + '3' -> 4  (18 instances)
+[22:14:07]     previous best still works here: 270 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[22:14:07]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 266 -> 272; 4 died, being repaired next to the search
+[22:16:08]     best: 270 frames = 114 in '2' + transition + 117 in '3' (were 114 + 117); 26887 iterations by 18 instances in 120 s, 0 shared improvements (0 polish, 0 splice, 0 from 3057 uncertainty descents with 1248 exits)
+[22:16:08]   window 3 '3' + '4' -> 3b  (18 instances)
+[22:16:10]     previous best still works here: 241 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[22:16:10]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 236 -> 242, 236 -> 242; 3 no exit, 5 died, being repaired next to the search
+[22:18:10]     best: 241 frames = 117 in '3' + transition + 85 in '4' (were 117 + 85); 29332 iterations by 18 instances in 120 s, 0 shared improvements (0 polish, 0 splice, 0 from 3358 uncertainty descents with 1821 exits)
+[22:18:10]   window 4 '4' + '3b' -> 5  (18 instances)
+[22:18:12]     previous best still works here: 219 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[22:18:12]     routes of other runs from this entry state (9 tried): exits (frames there -> here): 214 -> 220, 217 -> 220; 3 no exit, 4 died, being repaired next to the search
+[22:20:12]     best: 219 frames = 85 in '4' + transition + 95 in '3b' (were 85 + 95); 31654 iterations by 18 instances in 120 s, 0 shared improvements (0 polish, 0 splice, 0 from 3513 uncertainty descents with 1311 exits)
+[22:20:13]   window 5 '3b' + '5' -> 6  (18 instances)
+[22:20:14]     previous best still works here: 268 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[22:20:14]     routes of other runs from this entry state (6 tried): exits (frames there -> here): 265 -> 271, 266 -> 269, 267 -> 270; 3 no exit, being repaired next to the search
+[22:22:15]     best: 268 frames = 95 in '3b' + transition + 134 in '5' (were 95 + 134); 23796 iterations by 18 instances in 120 s, 0 shared improvements (0 polish, 0 splice, 0 from 2739 uncertainty descents with 1237 exits)
+[22:22:15]   window 6 '5' + '6' -> 6a  (18 instances)
+[22:22:16]     previous best still works here: 315 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[22:22:16]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 312 -> 318, 313 -> 316, 314 -> 317; 2 died, being repaired next to the search
+[22:24:17]     best: 315 frames = 134 in '5' + transition + 142 in '6' (were 134 + 142); 22895 iterations by 18 instances in 120 s, 0 shared improvements (0 polish, 0 splice, 0 from 2697 uncertainty descents with 1141 exits)
+[22:24:17]   window 7 '6' + '6a' -> 6b  (18 instances)
+[22:24:18]     previous best still works here: 325 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[22:27:07]     best: 325 frames = 142 in '6' + transition + 144 in '6a' (were 142 + 144); 29809 iterations by 18 instances in 169 s, 1 shared improvements (0 polish, 0 splice, 1 from 4532 uncertainty descents with 2168 exits); kept this one, after which the next rooms' inputs still work (fastest found: 324 frames)
+[22:27:07]   window 8 '6a' + '6b' -> 6c  (18 instances)
+[22:27:08]     previous best still works here: 317 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[22:27:08]     routes of other runs from this entry state (3 tried): exits (frames there -> here): 315 -> 318, 316 -> 319; 1 died, being repaired next to the search
+[22:29:09]     best: 317 frames = 144 in '6a' + transition + 134 in '6b' (were 144 + 134); 23656 iterations by 18 instances in 120 s, 0 shared improvements (0 polish, 0 splice, 0 from 2805 uncertainty descents with 958 exits)
+[22:29:09]   window 9 '6b' + '6c' -> 7  (18 instances)
+[22:29:11]     previous best still works here: 304 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[22:29:11]     routes of other runs from this entry state (7 tried): exits (frames there -> here): 300 -> 306, 302 -> 308, 303 -> 309; 1 died, 1 room:6b, 2 no exit, being repaired next to the search
+[22:31:15]     best: 304 frames = 134 in '6b' + transition + 131 in '6c' (were 134 + 131); 25265 iterations by 18 instances in 125 s, 1 shared improvements (1 polish, 0 splice, 0 from 2928 uncertainty descents with 528 exits); kept this one, after which the next rooms' inputs still work (fastest found: 303 frames)
+[22:31:16]   window 10 '6c' + '7' -> 8  (18 instances)
+[22:31:18]     previous best still works here: 266 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[22:31:18]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 260 -> 266, 262 -> 268, 264 -> 270; 6 no exit, 1 died, being repaired next to the search
+[22:33:18]     best: 266 frames = 131 in '6c' + transition + 96 in '7' (were 131 + 96); 28051 iterations by 18 instances in 120 s, 0 shared improvements (0 polish, 0 splice, 0 from 3169 uncertainty descents with 1605 exits)
+[22:33:18]   window 11 '7' + '8' -> 8b  (18 instances)
+[22:33:20]     previous best still works here: 248 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[22:33:20]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 240 -> 249, 241 -> 250, 245 -> 251; 4 died, 3 no exit, being repaired next to the search
+[22:35:21]     best: 248 frames = 96 in '7' + transition + 113 in '8' (were 96 + 113); 28064 iterations by 18 instances in 120 s, 0 shared improvements (0 polish, 0 splice, 0 from 3120 uncertainty descents with 743 exits)
+[22:35:21]   window 12 '8' + '8b' -> 9  (18 instances)
+[22:35:23]     previous best still works here: 261 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[22:35:23]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 253 -> 262, 254 -> 263, 256 -> 262, 258 -> 264, 259 -> 262; 4 died, 1 no exit, being repaired next to the search
+[22:37:24]     best: 261 frames = 113 in '8' + transition + 109 in '8b' (were 113 + 109); 28925 iterations by 18 instances in 120 s, 0 shared improvements (0 polish, 0 splice, 0 from 3252 uncertainty descents with 1167 exits)
+[22:37:24]   window 13 '8b' + '9' -> 9b  (18 instances)
+[22:37:25]     previous best still works here: 245 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[22:37:25]     routes of other runs from this entry state (6 tried): none exits; 3 died, 3 no exit, being repaired next to the search
+[22:39:26]     best: 245 frames = 109 in '8b' + transition + 97 in '9' (were 109 + 97); 29718 iterations by 18 instances in 120 s, 0 shared improvements (0 polish, 0 splice, 0 from 3352 uncertainty descents with 2120 exits)
+[22:39:26]   window 14 '9' + '9b' -> 10a  (18 instances)
+[22:39:26]     previous best still works here: 241 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[22:41:28]     best: 241 frames = 97 in '9' + transition + 105 in '9b' (were 97 + 105); 23631 iterations by 18 instances in 121 s, 1 shared improvements (0 polish, 0 splice, 1 from 3581 uncertainty descents with 1461 exits); kept this one, after which the next rooms' inputs still work (fastest found: 240 frames)
+[22:41:28]   window 15 '9b' + '10a' -> 11  (18 instances)
+[22:41:28]     previous best still works here: 351 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[22:43:29]     best: 351 frames = 105 in '9b' + transition + 207 in '10a' (were 105 + 207); 21881 iterations by 18 instances in 120 s, 0 shared improvements (0 polish, 0 splice, 0 from 3354 uncertainty descents with 1610 exits)
+[22:43:29]   window 16 '10a' + '11' -> 12  (18 instances)
+[22:43:30]     previous best still works here: 404 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[22:45:30]     best: 404 frames = 207 in '10a' + transition + 158 in '11' (were 207 + 158); 20272 iterations by 18 instances in 120 s, 0 shared improvements (0 polish, 0 splice, 0 from 3123 uncertainty descents with 1341 exits)
+[22:45:30]   window 17 '11' + '12' -> 12a  (18 instances)
+[22:45:32]     previous best still works here: 352 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[22:45:32]     routes of other runs from this entry state (8 tried): exits (frames there -> here): 343 -> 352, 344 -> 353, 346 -> 355, 348 -> 357, 349 -> 358, 349 -> 358, 350 -> 359; 1 died, being repaired next to the search
+[22:47:32]     best: 352 frames = 158 in '11' + transition + 155 in '12' (were 158 + 155); 22688 iterations by 18 instances in 120 s, 0 shared improvements (0 polish, 0 splice, 0 from 2617 uncertainty descents with 1660 exits)
+[22:47:32]   window 18 '12' + '12a' -> end  (18 instances)
+[22:47:34]     previous best still works here: 445 frames (18 of 18 instances agree); the next 1 rooms' inputs work after it
+[22:47:34]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 436 -> 445, 437 -> 446, 440 -> 446, 440 -> 446, 441 -> 447, 441 -> 447; 4 died, being repaired next to the search
+[22:49:35]     best: 445 frames = 155 in '12' + transition + 251 in '12a' (were 155 + 251); 21981 iterations by 18 instances in 120 s, 0 shared improvements (0 polish, 0 splice, 0 from 2476 uncertainty descents with 1393 exits)
+[22:49:35]   window 19 '12a' + 'end' -> chapter end  (18 instances)
+[22:49:37]     previous best still works here: 343 frames (18 of 18 instances agree)
+[22:49:37]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 338 -> 344, 338 -> 344, 339 -> 345, 339 -> 345, 340 -> 346, 341 -> 347; 1 room:12, 3 no exit, being repaired next to the search
+[22:51:38]     best: 343 frames = 251 in '12a' + transition + 53 in 'end' (were 251 + 53); 26636 iterations by 18 instances in 120 s, 0 shared improvements (0 polish, 0 splice, 0 from 3052 uncertainty descents with 303 exits)
+[22:51:39] pass 7: 3520 frames, replay from a fresh load on 2 instances: chapter completed, chapter timer 55.624 s, deaths 0
+[22:51:39] === pass 8 (seed 308, per window: at least 150 s, stop after 150 s without improvement, at most 1200 s; a faster exit that breaks the next rooms' inputs is taken from 25 frames of gain) ===
+[22:51:39]   starting this pass from runs/31874558/coop_1/best.json (3519 frames, chapter timer 55.607 s)
+[22:51:39]   library: 209 passes, 179 room routes
+[22:51:40]   window 1 '1' + '2' -> 3  (18 instances)
+[22:51:40]     previous best still works here: 243 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[22:51:40]     routes of other runs from this entry state (2 tried): exits (frames there -> here): 237 -> 243, 242 -> 245
+[22:54:11]     best: 243 frames = 90 in '1' + transition + 114 in '2' (were 90 + 114); 32611 iterations by 18 instances in 150 s, 0 shared improvements (0 polish, 0 splice, 0 from 4860 uncertainty descents with 1687 exits)
+[22:54:11]   window 2 '2' + '3' -> 4  (18 instances)
+[22:54:12]     previous best still works here: 270 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[22:54:12]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 266 -> 272; 4 died, being repaired next to the search
+[22:56:43]     best: 270 frames = 114 in '2' + transition + 117 in '3' (were 114 + 117); 34488 iterations by 18 instances in 150 s, 0 shared improvements (0 polish, 0 splice, 0 from 4049 uncertainty descents with 1517 exits)
+[22:56:43]   window 3 '3' + '4' -> 3b  (18 instances)
+[22:56:44]     previous best still works here: 241 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[22:56:44]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 236 -> 242, 236 -> 242; 3 no exit, 5 died, being repaired next to the search
+[22:59:15]     best: 241 frames = 117 in '3' + transition + 85 in '4' (were 117 + 85); 37478 iterations by 18 instances in 150 s, 0 shared improvements (0 polish, 0 splice, 0 from 4345 uncertainty descents with 1996 exits)
+[22:59:15]   window 4 '4' + '3b' -> 5  (18 instances)
+[22:59:16]     previous best still works here: 219 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[22:59:16]     routes of other runs from this entry state (9 tried): exits (frames there -> here): 214 -> 220, 217 -> 220; 3 no exit, 4 died, being repaired next to the search
+[23:01:47]     best: 219 frames = 85 in '4' + transition + 95 in '3b' (were 85 + 95); 37495 iterations by 18 instances in 150 s, 0 shared improvements (0 polish, 0 splice, 0 from 4275 uncertainty descents with 1586 exits)
+[23:01:47]   window 5 '3b' + '5' -> 6  (18 instances)
+[23:01:48]     previous best still works here: 268 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[23:01:48]     routes of other runs from this entry state (6 tried): exits (frames there -> here): 265 -> 271, 266 -> 269, 267 -> 270; 3 no exit, being repaired next to the search
+[23:04:19]     best: 268 frames = 95 in '3b' + transition + 134 in '5' (were 95 + 134); 29495 iterations by 18 instances in 150 s, 0 shared improvements (0 polish, 0 splice, 0 from 3325 uncertainty descents with 1512 exits)
+[23:04:19]   window 6 '5' + '6' -> 6a  (18 instances)
+[23:04:21]     previous best still works here: 315 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[23:04:21]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 312 -> 318, 313 -> 316, 314 -> 317; 2 died, being repaired next to the search
+[23:06:51]     best: 315 frames = 134 in '5' + transition + 142 in '6' (were 134 + 142); 30506 iterations by 18 instances in 150 s, 0 shared improvements (0 polish, 0 splice, 0 from 3577 uncertainty descents with 1403 exits)
+[23:06:51]   window 7 '6' + '6a' -> 6b  (18 instances)
+[23:06:52]     previous best still works here: 325 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[23:09:37]     instance 17 (port 32355) is out: BridgeError("no savestate in slot 'g'")
+[23:09:47]     best: 325 frames = 142 in '6' + transition + 144 in '6a' (were 142 + 144); 30143 iterations by 17 instances in 174 s, 1 shared improvements (0 polish, 0 splice, 1 from 4719 uncertainty descents with 2198 exits); kept this one, after which the next rooms' inputs still work (fastest found: 324 frames)
+[23:09:47]   window 8 '6a' + '6b' -> 6c  (17 instances)
+[23:09:48]     previous best still works here: 317 frames (17 of 17 instances agree); the next 2 rooms' inputs work after it
+[23:09:48]     routes of other runs from this entry state (3 tried): exits (frames there -> here): 315 -> 318, 316 -> 319; 1 died, being repaired next to the search
+[23:12:19]     best: 317 frames = 144 in '6a' + transition + 134 in '6b' (were 144 + 134); 25802 iterations by 17 instances in 150 s, 0 shared improvements (0 polish, 0 splice, 0 from 3171 uncertainty descents with 1285 exits)
+[23:12:19]   window 9 '6b' + '6c' -> 7  (17 instances)
+[23:12:21]     previous best still works here: 303 frames (17 of 17 instances agree); the next 2 rooms' inputs work after it
+[23:12:21]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 300 -> 306, 302 -> 308; 1 died, 1 room:6b, 1 no exit, being repaired next to the search
+[23:14:52]     best: 303 frames = 134 in '6b' + transition + 130 in '6c' (were 134 + 130); 28625 iterations by 17 instances in 150 s, 0 shared improvements (0 polish, 0 splice, 0 from 3482 uncertainty descents with 999 exits)
+[23:14:52]   window 10 '6c' + '7' -> 8  (17 instances)
+[23:14:54]     previous best still works here: 265 frames (17 of 17 instances agree); the next 2 rooms' inputs work after it
+[23:14:54]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 259 -> 265, 260 -> 266, 260 -> 266, 261 -> 267, 262 -> 268, 263 -> 266, 263 -> 266, 264 -> 270; 2 no exit, being repaired next to the search
+[23:17:25]     best: 265 frames = 130 in '6c' + transition + 96 in '7' (were 130 + 96); 30205 iterations by 17 instances in 150 s, 0 shared improvements (0 polish, 0 splice, 0 from 3743 uncertainty descents with 1729 exits)
+[23:17:25]   window 11 '7' + '8' -> 8b  (17 instances)
+[23:17:27]     previous best still works here: 248 frames (17 of 17 instances agree); the next 2 rooms' inputs work after it
+[23:17:27]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 240 -> 249, 241 -> 250, 244 -> 250, 245 -> 251; 3 died, 3 no exit, being repaired next to the search
+[23:19:57]     best: 248 frames = 96 in '7' + transition + 113 in '8' (were 96 + 113); 30051 iterations by 17 instances in 150 s, 0 shared improvements (0 polish, 0 splice, 0 from 3638 uncertainty descents with 664 exits)
+[23:19:58]   window 12 '8' + '8b' -> 9  (17 instances)
+[23:19:59]     previous best still works here: 261 frames (17 of 17 instances agree); the next 2 rooms' inputs work after it
+[23:19:59]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 253 -> 262, 254 -> 263, 256 -> 262, 258 -> 264, 259 -> 262; 4 died, 1 no exit, being repaired next to the search
+[23:20:00]     instance 1 (port 32339) is out: BridgeError("no savestate in slot 'g'")
+[23:22:30]     best: 261 frames = 113 in '8' + transition + 109 in '8b' (were 113 + 109); 28784 iterations by 16 instances in 150 s, 0 shared improvements (0 polish, 0 splice, 0 from 3463 uncertainty descents with 1121 exits)
+[23:22:30]   window 13 '8b' + '9' -> 9b  (16 instances)
+[23:22:31]     previous best still works here: 245 frames (16 of 16 instances agree); the next 2 rooms' inputs work after it
+[23:22:31]     routes of other runs from this entry state (6 tried): none exits; 3 died, 3 no exit, being repaired next to the search
+[23:25:02]     best: 245 frames = 109 in '8b' + transition + 97 in '9' (were 109 + 97); 31193 iterations by 16 instances in 150 s, 0 shared improvements (0 polish, 0 splice, 0 from 3853 uncertainty descents with 2119 exits)
+[23:25:02]   window 14 '9' + '9b' -> 10a  (16 instances)
+[23:25:03]     previous best still works here: 241 frames (16 of 16 instances agree); the next 2 rooms' inputs work after it
+[23:27:34]     best: 241 frames = 97 in '9' + transition + 105 in '9b' (were 97 + 105); 25193 iterations by 16 instances in 151 s, 1 shared improvements (0 polish, 0 splice, 1 from 3928 uncertainty descents with 1310 exits); kept this one, after which the next rooms' inputs still work (fastest found: 240 frames)
+[23:27:34]   window 15 '9b' + '10a' -> 11  (16 instances)
+[23:27:34]     previous best still works here: 351 frames (16 of 16 instances agree); the next 2 rooms' inputs work after it
+[23:30:05]     best: 351 frames = 105 in '9b' + transition + 207 in '10a' (were 105 + 207); 21806 iterations by 16 instances in 150 s, 0 shared improvements (0 polish, 0 splice, 0 from 3474 uncertainty descents with 1558 exits)
+[23:30:05]   window 16 '10a' + '11' -> 12  (16 instances)
+[23:30:06]     previous best still works here: 404 frames (16 of 16 instances agree); the next 2 rooms' inputs work after it
+[23:32:37]     best: 404 frames = 207 in '10a' + transition + 158 in '11' (were 207 + 158); 20121 iterations by 16 instances in 150 s, 0 shared improvements (0 polish, 0 splice, 0 from 3305 uncertainty descents with 1361 exits)
+[23:32:37]   window 17 '11' + '12' -> 12a  (16 instances)
+[23:32:39]     previous best still works here: 352 frames (16 of 16 instances agree); the next 2 rooms' inputs work after it
+[23:32:39]     routes of other runs from this entry state (8 tried): exits (frames there -> here): 343 -> 352, 344 -> 353, 346 -> 355, 348 -> 357, 349 -> 358, 349 -> 358, 350 -> 359; 1 died, being repaired next to the search
+[23:35:10]     best: 352 frames = 158 in '11' + transition + 155 in '12' (were 158 + 155); 24012 iterations by 16 instances in 150 s, 0 shared improvements (0 polish, 0 splice, 0 from 2957 uncertainty descents with 1894 exits)
+[23:35:10]   window 18 '12' + '12a' -> end  (16 instances)
+[23:35:12]     previous best still works here: 445 frames (16 of 16 instances agree); the next 1 rooms' inputs work after it
+[23:35:12]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 436 -> 445, 437 -> 446, 440 -> 446, 440 -> 446, 441 -> 447, 441 -> 447; 4 died, being repaired next to the search
+[23:37:43]     best: 445 frames = 155 in '12' + transition + 251 in '12a' (were 155 + 251); 22753 iterations by 16 instances in 150 s, 0 shared improvements (0 polish, 0 splice, 0 from 2765 uncertainty descents with 1481 exits)
+[23:37:43]   window 19 '12a' + 'end' -> chapter end  (16 instances)
+[23:37:45]     previous best still works here: 343 frames (16 of 16 instances agree)
+[23:37:45]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 338 -> 344, 338 -> 344, 339 -> 345, 339 -> 345, 340 -> 346, 341 -> 347; 1 room:12, 3 no exit, being repaired next to the search
+[23:40:16]     best: 343 frames = 251 in '12a' + transition + 53 in 'end' (were 251 + 53); 25543 iterations by 16 instances in 150 s, 0 shared improvements (0 polish, 0 splice, 0 from 3193 uncertainty descents with 321 exits)
+[23:40:17] pass 8: 3519 frames, replay from a fresh load on 2 instances: chapter completed, chapter timer 55.607 s, deaths 0
+[23:40:17] NEW BEST: 3519 frames, chapter timer 55.607 s -> best.json, best.tas
+[23:40:17] === pass 9 (seed 309, per window: at least 180 s, stop after 180 s without improvement, at most 1440 s; a faster exit that breaks the next rooms' inputs is taken from 5 frames of gain) ===
+[23:40:17]   library: 211 passes, 180 room routes
+[23:40:17]   window 1 '1' + '2' -> 3  (16 instances)
+[23:40:18]     previous best still works here: 243 frames (16 of 16 instances agree); the next 2 rooms' inputs work after it
+[23:40:18]     routes of other runs from this entry state (2 tried): exits (frames there -> here): 237 -> 243, 242 -> 245
+[23:40:43] cooperative search on 18 instances (ports 32338..32355), route of 20 rooms, windows of two rooms
+[23:40:43] counting the frames of the chapter timer; cells chosen by estimated total time and by distance; cells hold the speed band; 20% of the exploration inputs are technique macros; 40% of the exploration steps are uncertainty descents (6 bursts per step); second jump key and crouch dash in use
+[23:40:43] starting from a run of 3519 frames, chapter timer 55.607 s
+[23:40:43] === pass 10 (seed 310, per window: at least 60 s, stop after 60 s without improvement, at most 480 s; a faster exit that breaks the next rooms' inputs is taken from 5 frames of gain) ===
+[23:40:45]   library: 211 passes, 180 room routes
+[23:40:45]   window 1 '1' + '2' -> 3  (18 instances)
+[23:40:46]     previous best still works here: 243 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[23:40:46]     routes of other runs from this entry state (2 tried): exits (frames there -> here): 237 -> 243, 242 -> 245
+[23:41:46]     best: 243 frames = 90 in '1' + transition + 114 in '2' (were 90 + 114); 15366 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 2276 uncertainty descents with 731 exits)
+[23:41:46]   window 2 '2' + '3' -> 4  (18 instances)
+[23:41:47]     previous best still works here: 270 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[23:41:47]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 266 -> 272; 4 died, being repaired next to the search
+[23:42:48]     best: 270 frames = 114 in '2' + transition + 117 in '3' (were 114 + 117); 16666 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1879 uncertainty descents with 959 exits)
+[23:42:48]   window 3 '3' + '4' -> 3b  (18 instances)
+[23:42:49]     previous best still works here: 241 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[23:42:49]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 236 -> 242, 236 -> 242; 3 no exit, 5 died, being repaired next to the search
+[23:43:50]     best: 241 frames = 117 in '3' + transition + 85 in '4' (were 117 + 85); 17089 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1939 uncertainty descents with 945 exits)
+[23:43:50]   window 4 '4' + '3b' -> 5  (18 instances)
+[23:43:52]     previous best still works here: 219 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[23:43:52]     routes of other runs from this entry state (9 tried): exits (frames there -> here): 214 -> 220, 217 -> 220; 3 no exit, 4 died, being repaired next to the search
+[23:44:52]     best: 219 frames = 85 in '4' + transition + 95 in '3b' (were 85 + 95); 16888 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 2024 uncertainty descents with 829 exits)
+[23:44:52]   window 5 '3b' + '5' -> 6  (18 instances)
+[23:44:53]     previous best still works here: 268 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[23:44:53]     routes of other runs from this entry state (6 tried): exits (frames there -> here): 265 -> 271, 266 -> 269, 267 -> 270; 3 no exit, being repaired next to the search
+[23:45:54]     best: 268 frames = 95 in '3b' + transition + 134 in '5' (were 95 + 134); 12929 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1545 uncertainty descents with 850 exits)
+[23:45:54]   window 6 '5' + '6' -> 6a  (18 instances)
+[23:45:56]     previous best still works here: 315 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[23:45:56]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 312 -> 318, 313 -> 316, 314 -> 317; 2 died, being repaired next to the search
+[23:46:57]     best: 315 frames = 134 in '5' + transition + 142 in '6' (were 134 + 142); 13386 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1631 uncertainty descents with 681 exits)
+[23:46:57]   window 7 '6' + '6a' -> 6b  (18 instances)
+[23:46:58]     previous best still works here: 325 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[23:48:23]     best: 325 frames = 142 in '6' + transition + 144 in '6a' (were 142 + 144); 16810 iterations by 18 instances in 84 s, 1 shared improvements (0 polish, 0 splice, 1 from 2736 uncertainty descents with 1244 exits); kept this one, after which the next rooms' inputs still work (fastest found: 324 frames)
+[23:48:23]   window 8 '6a' + '6b' -> 6c  (18 instances)
+[23:48:24]     previous best still works here: 317 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[23:48:24]     routes of other runs from this entry state (3 tried): exits (frames there -> here): 315 -> 318, 316 -> 319; 1 died, being repaired next to the search
+[23:49:25]     best: 317 frames = 144 in '6a' + transition + 134 in '6b' (were 144 + 134); 14413 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1722 uncertainty descents with 656 exits)
+[23:49:25]   window 9 '6b' + '6c' -> 7  (18 instances)
+[23:49:26]     previous best still works here: 303 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[23:49:26]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 300 -> 306, 302 -> 308; 1 died, 1 room:6b, 1 no exit, being repaired next to the search
+[23:50:27]     best: 303 frames = 134 in '6b' + transition + 130 in '6c' (were 134 + 130); 15302 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1843 uncertainty descents with 534 exits)
+[23:50:27]   window 10 '6c' + '7' -> 8  (18 instances)
+[23:50:29]     previous best still works here: 265 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[23:50:29]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 259 -> 265, 260 -> 266, 260 -> 266, 261 -> 267, 262 -> 268, 263 -> 266, 263 -> 266, 264 -> 270; 2 no exit, being repaired next to the search
+[23:51:30]     best: 265 frames = 130 in '6c' + transition + 96 in '7' (were 130 + 96); 16908 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1942 uncertainty descents with 977 exits)
+[23:51:30]   window 11 '7' + '8' -> 8b  (18 instances)
+[23:51:32]     previous best still works here: 248 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[23:51:32]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 240 -> 249, 241 -> 250, 244 -> 250, 245 -> 251; 3 died, 3 no exit, being repaired next to the search
+[23:52:32]     best: 248 frames = 96 in '7' + transition + 113 in '8' (were 96 + 113); 16880 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1986 uncertainty descents with 515 exits)
+[23:52:32]   window 12 '8' + '8b' -> 9  (18 instances)
+[23:52:34]     previous best still works here: 261 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[23:52:34]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 253 -> 262, 254 -> 263, 256 -> 262, 258 -> 264, 259 -> 262; 4 died, 1 no exit, being repaired next to the search
+[23:53:34]     best: 261 frames = 113 in '8' + transition + 109 in '8b' (were 113 + 109); 17068 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1989 uncertainty descents with 706 exits)
+[23:53:35]   window 13 '8b' + '9' -> 9b  (18 instances)
+[23:53:36]     previous best still works here: 245 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[23:53:36]     routes of other runs from this entry state (6 tried): none exits; 3 died, 3 no exit, being repaired next to the search
+[23:54:37]     best: 245 frames = 109 in '8b' + transition + 97 in '9' (were 109 + 97); 18351 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 2202 uncertainty descents with 1328 exits)
+[23:54:37]   window 14 '9' + '9b' -> 10a  (18 instances)
+[23:54:37]     previous best still works here: 241 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[23:55:40]     best: 241 frames = 97 in '9' + transition + 105 in '9b' (were 97 + 105); 15051 iterations by 18 instances in 62 s, 1 shared improvements (0 polish, 0 splice, 1 from 2372 uncertainty descents with 965 exits); kept this one, after which the next rooms' inputs still work (fastest found: 240 frames)
+[23:55:40]   window 15 '9b' + '10a' -> 11  (18 instances)
+[23:55:41]     previous best still works here: 351 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[23:56:41]     best: 351 frames = 105 in '9b' + transition + 207 in '10a' (were 105 + 207); 13290 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 2016 uncertainty descents with 945 exits)
+[23:56:41]   window 16 '10a' + '11' -> 12  (18 instances)
+[23:56:42]     previous best still works here: 404 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[23:57:43]     best: 404 frames = 207 in '10a' + transition + 158 in '11' (were 207 + 158); 12232 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1919 uncertainty descents with 1055 exits)
+[23:57:43]   window 17 '11' + '12' -> 12a  (18 instances)
+[23:57:44]     previous best still works here: 352 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[23:57:44]     routes of other runs from this entry state (8 tried): exits (frames there -> here): 343 -> 352, 344 -> 353, 346 -> 355, 348 -> 357, 349 -> 358, 349 -> 358, 350 -> 359; 1 died, being repaired next to the search
+[23:58:45]     best: 352 frames = 158 in '11' + transition + 155 in '12' (were 158 + 155); 13552 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1591 uncertainty descents with 886 exits)
+[23:58:45]   window 18 '12' + '12a' -> end  (18 instances)
+[23:58:48]     previous best still works here: 445 frames (18 of 18 instances agree); the next 1 rooms' inputs work after it
+[23:58:48]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 436 -> 445, 437 -> 446, 440 -> 446, 440 -> 446, 441 -> 447, 441 -> 447; 4 died, being repaired next to the search
+[23:59:48]     best: 445 frames = 155 in '12' + transition + 251 in '12a' (were 155 + 251); 13571 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1616 uncertainty descents with 851 exits)
+[23:59:48]   window 19 '12a' + 'end' -> chapter end  (18 instances)
+[23:59:50]     previous best still works here: 343 frames (18 of 18 instances agree)
+[23:59:50]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 338 -> 344, 338 -> 344, 339 -> 345, 339 -> 345, 340 -> 346, 341 -> 347; 1 room:12, 3 no exit, being repaired next to the search
+[00:00:50]     best: 343 frames = 251 in '12a' + transition + 53 in 'end' (were 251 + 53); 17268 iterations by 18 instances in 60 s, 0 shared improvements (0 polish, 0 splice, 0 from 1885 uncertainty descents with 154 exits)
+[00:00:51] pass 10: 3519 frames, replay from a fresh load on 2 instances: chapter completed, chapter timer 55.607 s, deaths 0
+[00:00:51] === pass 11 (seed 311, per window: at least 90 s, stop after 90 s without improvement, at most 720 s; a faster exit that breaks the next rooms' inputs is taken from 25 frames of gain) ===
+[00:00:51]   library: 213 passes, 180 room routes
+[00:00:52]   window 1 '1' + '2' -> 3  (18 instances)
+[00:00:53]     previous best still works here: 243 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[00:00:53]     routes of other runs from this entry state (2 tried): exits (frames there -> here): 237 -> 243, 242 -> 245
+[00:02:24]     best: 243 frames = 90 in '1' + transition + 114 in '2' (were 90 + 114); 25174 iterations by 18 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 3736 uncertainty descents with 1021 exits)
+[00:02:24]   window 2 '2' + '3' -> 4  (18 instances)
+[00:02:25]     previous best still works here: 270 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[00:02:25]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 266 -> 272; 4 died, being repaired next to the search
+[00:03:55]     best: 270 frames = 114 in '2' + transition + 117 in '3' (were 114 + 117); 25744 iterations by 18 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 2958 uncertainty descents with 1188 exits)
+[00:03:55]   window 3 '3' + '4' -> 3b  (18 instances)
+[00:03:57]     previous best still works here: 241 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[00:03:57]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 236 -> 242, 236 -> 242; 3 no exit, 5 died, being repaired next to the search
+[00:05:27]     best: 241 frames = 117 in '3' + transition + 85 in '4' (were 117 + 85); 29578 iterations by 18 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 3407 uncertainty descents with 1159 exits)
+[00:05:27]   window 4 '4' + '3b' -> 5  (18 instances)
+[00:05:29]     previous best still works here: 219 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[00:05:29]     routes of other runs from this entry state (9 tried): exits (frames there -> here): 214 -> 220, 217 -> 220; 3 no exit, 4 died, being repaired next to the search
+[00:07:00]     best: 219 frames = 85 in '4' + transition + 95 in '3b' (were 85 + 95); 29424 iterations by 18 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 3381 uncertainty descents with 1178 exits)
+[00:07:00]   window 5 '3b' + '5' -> 6  (18 instances)
+[00:07:01]     previous best still works here: 268 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[00:07:01]     routes of other runs from this entry state (6 tried): exits (frames there -> here): 265 -> 271, 266 -> 269, 267 -> 270; 3 no exit, being repaired next to the search
+[00:08:31]     best: 268 frames = 95 in '3b' + transition + 134 in '5' (were 95 + 134); 23627 iterations by 18 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 2697 uncertainty descents with 697 exits)
+[00:08:31]   window 6 '5' + '6' -> 6a  (18 instances)
+[00:08:33]     previous best still works here: 315 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[00:08:33]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 312 -> 318, 313 -> 316, 314 -> 317; 2 died, being repaired next to the search
+[00:10:03]     best: 315 frames = 134 in '5' + transition + 142 in '6' (were 134 + 142); 23553 iterations by 18 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 2727 uncertainty descents with 919 exits)
+[00:10:04]   window 7 '6' + '6a' -> 6b  (18 instances)
+[00:10:04]     previous best still works here: 325 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[00:11:37]     best: 325 frames = 142 in '6' + transition + 144 in '6a' (were 142 + 144); 21777 iterations by 18 instances in 93 s, 1 shared improvements (0 polish, 0 splice, 0 from 3386 uncertainty descents with 1520 exits); kept this one, after which the next rooms' inputs still work (fastest found: 324 frames)
+[00:11:37]   window 8 '6a' + '6b' -> 6c  (18 instances)
+[00:11:38]     previous best still works here: 317 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[00:11:38]     routes of other runs from this entry state (3 tried): exits (frames there -> here): 315 -> 318, 316 -> 319; 1 died, being repaired next to the search
+[00:13:09]     best: 317 frames = 144 in '6a' + transition + 134 in '6b' (were 144 + 134); 22854 iterations by 18 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 2730 uncertainty descents with 600 exits)
+[00:13:09]   window 9 '6b' + '6c' -> 7  (18 instances)
+[00:13:10]     previous best still works here: 303 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[00:13:10]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 300 -> 306, 302 -> 308; 1 died, 1 room:6b, 1 no exit, being repaired next to the search
+[00:14:41]     best: 303 frames = 134 in '6b' + transition + 130 in '6c' (were 134 + 130); 25149 iterations by 18 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 2876 uncertainty descents with 686 exits)
+[00:14:41]   window 10 '6c' + '7' -> 8  (18 instances)
+[00:14:43]     previous best still works here: 265 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[00:14:43]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 259 -> 265, 260 -> 266, 260 -> 266, 261 -> 267, 262 -> 268, 263 -> 266, 263 -> 266, 264 -> 270; 2 no exit, being repaired next to the search
+[00:16:13]     best: 265 frames = 130 in '6c' + transition + 96 in '7' (were 130 + 96); 26911 iterations by 18 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 3008 uncertainty descents with 1163 exits)
+[00:16:14]   window 11 '7' + '8' -> 8b  (18 instances)
+[00:16:15]     previous best still works here: 248 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[00:16:15]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 240 -> 249, 241 -> 250, 244 -> 250, 245 -> 251; 3 died, 3 no exit, being repaired next to the search
+[00:17:46]     best: 248 frames = 96 in '7' + transition + 113 in '8' (were 96 + 113); 28026 iterations by 18 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 3077 uncertainty descents with 682 exits)
+[00:17:46]   window 12 '8' + '8b' -> 9  (18 instances)
+[00:17:47]     previous best still works here: 261 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[00:17:47]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 253 -> 262, 254 -> 263, 256 -> 262, 258 -> 264, 259 -> 262; 4 died, 1 no exit, being repaired next to the search
+[00:19:18]     best: 261 frames = 113 in '8' + transition + 109 in '8b' (were 113 + 109); 29659 iterations by 18 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 3463 uncertainty descents with 699 exits)
+[00:19:18]   window 13 '8b' + '9' -> 9b  (18 instances)
+[00:19:19]     previous best still works here: 245 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[00:19:19]     routes of other runs from this entry state (6 tried): none exits; 3 died, 3 no exit, being repaired next to the search
+[00:20:50]     best: 245 frames = 109 in '8b' + transition + 97 in '9' (were 109 + 97); 31444 iterations by 18 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 3564 uncertainty descents with 1656 exits)
+[00:20:50]   window 14 '9' + '9b' -> 10a  (18 instances)
+[00:20:50]     previous best still works here: 241 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[00:22:24]     best: 241 frames = 97 in '9' + transition + 105 in '9b' (were 97 + 105); 25968 iterations by 18 instances in 93 s, 1 shared improvements (0 polish, 0 splice, 1 from 3852 uncertainty descents with 1048 exits); kept this one, after which the next rooms' inputs still work (fastest found: 240 frames)
+[00:22:24]   window 15 '9b' + '10a' -> 11  (18 instances)
+[00:22:25]     previous best still works here: 351 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[00:23:55]     best: 351 frames = 105 in '9b' + transition + 207 in '10a' (were 105 + 207); 22983 iterations by 18 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 3353 uncertainty descents with 1249 exits)
+[00:23:55]   window 16 '10a' + '11' -> 12  (18 instances)
+[00:23:55]     previous best still works here: 404 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[00:25:26]     best: 404 frames = 207 in '10a' + transition + 158 in '11' (were 207 + 158); 21487 iterations by 18 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 3224 uncertainty descents with 1269 exits)
+[00:25:26]   window 17 '11' + '12' -> 12a  (18 instances)
+[00:25:28]     previous best still works here: 352 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[00:25:28]     routes of other runs from this entry state (8 tried): exits (frames there -> here): 343 -> 352, 344 -> 353, 346 -> 355, 348 -> 357, 349 -> 358, 349 -> 358, 350 -> 359; 1 died, being repaired next to the search
+[00:26:58]     best: 352 frames = 158 in '11' + transition + 155 in '12' (were 158 + 155); 22793 iterations by 18 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 2700 uncertainty descents with 1497 exits)
+[00:26:58]   window 18 '12' + '12a' -> end  (18 instances)
+[00:27:00]     previous best still works here: 445 frames (18 of 18 instances agree); the next 1 rooms' inputs work after it
+[00:27:00]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 436 -> 445, 437 -> 446, 440 -> 446, 440 -> 446, 441 -> 447, 441 -> 447; 4 died, being repaired next to the search
+[00:28:31]     best: 445 frames = 155 in '12' + transition + 251 in '12a' (were 155 + 251); 23302 iterations by 18 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 2697 uncertainty descents with 604 exits)
+[00:28:31]   window 19 '12a' + 'end' -> chapter end  (18 instances)
+[00:28:33]     previous best still works here: 343 frames (18 of 18 instances agree)
+[00:28:33]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 338 -> 344, 338 -> 344, 339 -> 345, 339 -> 345, 340 -> 346, 341 -> 347; 1 room:12, 3 no exit, being repaired next to the search
+[00:30:03]     best: 343 frames = 251 in '12a' + transition + 53 in 'end' (were 251 + 53); 27799 iterations by 18 instances in 90 s, 0 shared improvements (0 polish, 0 splice, 0 from 3142 uncertainty descents with 157 exits)
+[00:30:04] pass 11: 3519 frames, replay from a fresh load on 2 instances: chapter completed, chapter timer 55.607 s, deaths 0
+[00:30:04] === pass 12 (seed 312, per window: at least 120 s, stop after 120 s without improvement, at most 960 s; a faster exit that breaks the next rooms' inputs is taken from 5 frames of gain) ===
+[00:30:04]   library: 215 passes, 180 room routes
+[00:30:05]   window 1 '1' + '2' -> 3  (18 instances)
+[00:30:06]     previous best still works here: 243 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[00:30:06]     routes of other runs from this entry state (2 tried): exits (frames there -> here): 237 -> 243, 242 -> 245
+[00:32:06]     best: 243 frames = 90 in '1' + transition + 114 in '2' (were 90 + 114); 40814 iterations by 18 instances in 120 s, 0 shared improvements (0 polish, 0 splice, 0 from 6190 uncertainty descents with 1192 exits)
+[00:32:06]   window 2 '2' + '3' -> 4  (18 instances)
+[00:32:08]     previous best still works here: 270 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[00:32:08]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 266 -> 272; 4 died, being repaired next to the search
+[00:34:08]     best: 270 frames = 114 in '2' + transition + 117 in '3' (were 114 + 117); 41771 iterations by 18 instances in 120 s, 0 shared improvements (0 polish, 0 splice, 0 from 4680 uncertainty descents with 1364 exits)
+[00:34:08]   window 3 '3' + '4' -> 3b  (18 instances)
+[00:34:09]     previous best still works here: 241 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[00:34:09]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 236 -> 242, 236 -> 242; 3 no exit, 5 died, being repaired next to the search
+[00:36:10]     best: 241 frames = 117 in '3' + transition + 85 in '4' (were 117 + 85); 44834 iterations by 18 instances in 120 s, 0 shared improvements (0 polish, 0 splice, 0 from 5063 uncertainty descents with 640 exits)
+[00:36:10]   window 4 '4' + '3b' -> 5  (18 instances)
+[00:36:12]     previous best still works here: 219 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[00:36:12]     routes of other runs from this entry state (9 tried): exits (frames there -> here): 214 -> 220, 217 -> 220; 3 no exit, 4 died, being repaired next to the search
+[00:38:13]     best: 219 frames = 85 in '4' + transition + 95 in '3b' (were 85 + 95); 44448 iterations by 18 instances in 120 s, 0 shared improvements (0 polish, 0 splice, 0 from 5048 uncertainty descents with 1145 exits)
+[00:38:13]   window 5 '3b' + '5' -> 6  (18 instances)
+[00:38:14]     previous best still works here: 268 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[00:38:14]     routes of other runs from this entry state (6 tried): exits (frames there -> here): 265 -> 271, 266 -> 269, 267 -> 270; 3 no exit, being repaired next to the search
+[00:40:15]     best: 268 frames = 95 in '3b' + transition + 134 in '5' (were 95 + 134); 34097 iterations by 18 instances in 120 s, 0 shared improvements (0 polish, 0 splice, 0 from 3901 uncertainty descents with 476 exits)
+[00:40:15]   window 6 '5' + '6' -> 6a  (18 instances)
+[00:40:16]     previous best still works here: 315 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[00:40:16]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 312 -> 318, 313 -> 316, 314 -> 317; 2 died, being repaired next to the search
+[00:42:53]     best: 315 frames = 134 in '5' + transition + 142 in '6' (were 134 + 142); 43734 iterations by 18 instances in 156 s, 1 shared improvements (0 polish, 0 splice, 1 from 5477 uncertainty descents with 1579 exits); kept this one, after which the next rooms' inputs still work (fastest found: 314 frames)
+[00:42:53]   window 7 '6' + '6a' -> 6b  (18 instances)
+[00:42:54]     previous best still works here: 325 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[00:45:22]     best: 325 frames = 142 in '6' + transition + 144 in '6a' (were 142 + 144); 39974 iterations by 18 instances in 148 s, 1 shared improvements (0 polish, 0 splice, 0 from 6152 uncertainty descents with 1908 exits); kept this one, after which the next rooms' inputs still work (fastest found: 324 frames)
+[00:45:22]   window 8 '6a' + '6b' -> 6c  (18 instances)
+[00:45:23]     previous best still works here: 317 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[00:45:23]     routes of other runs from this entry state (3 tried): exits (frames there -> here): 315 -> 318, 316 -> 319; 1 died, being repaired next to the search
+[00:47:24]     best: 317 frames = 144 in '6a' + transition + 134 in '6b' (were 144 + 134); 34605 iterations by 18 instances in 120 s, 0 shared improvements (0 polish, 0 splice, 0 from 4251 uncertainty descents with 366 exits)
+[00:47:24]   window 9 '6b' + '6c' -> 7  (18 instances)
+[00:47:26]     previous best still works here: 303 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[00:47:26]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 300 -> 306, 302 -> 308; 1 died, 1 room:6b, 1 no exit, being repaired next to the search
+[00:51:24]     best: 303 frames = 134 in '6b' + transition + 130 in '6c' (were 134 + 130); 70165 iterations by 18 instances in 238 s, 1 shared improvements (0 polish, 0 splice, 0 from 8324 uncertainty descents with 1280 exits); kept this one, after which the next rooms' inputs still work (fastest found: 302 frames)
+[00:51:24]   window 10 '6c' + '7' -> 8  (18 instances)
+[00:51:26]     previous best still works here: 265 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[00:51:26]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 259 -> 265, 260 -> 266, 260 -> 266, 261 -> 267, 262 -> 268, 263 -> 266, 263 -> 266, 264 -> 270; 2 no exit, being repaired next to the search
+[00:53:27]     best: 265 frames = 130 in '6c' + transition + 96 in '7' (were 130 + 96); 37424 iterations by 18 instances in 120 s, 0 shared improvements (0 polish, 0 splice, 0 from 4299 uncertainty descents with 1373 exits)
+[00:53:27]   window 11 '7' + '8' -> 8b  (18 instances)
+[00:53:29]     previous best still works here: 248 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[00:53:29]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 240 -> 249, 241 -> 250, 244 -> 250, 245 -> 251; 3 died, 3 no exit, being repaired next to the search
+[00:55:29]     best: 248 frames = 96 in '7' + transition + 113 in '8' (were 96 + 113); 40265 iterations by 18 instances in 120 s, 0 shared improvements (0 polish, 0 splice, 0 from 4582 uncertainty descents with 757 exits)
+[00:55:29]   window 12 '8' + '8b' -> 9  (18 instances)
+[00:55:30]     previous best still works here: 261 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[00:55:30]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 253 -> 262, 254 -> 263, 256 -> 262, 258 -> 264, 259 -> 262; 4 died, 1 no exit, being repaired next to the search
+[00:57:31]     best: 261 frames = 113 in '8' + transition + 109 in '8b' (were 113 + 109); 41397 iterations by 18 instances in 120 s, 0 shared improvements (0 polish, 0 splice, 0 from 4863 uncertainty descents with 364 exits)
+[00:57:31]   window 13 '8b' + '9' -> 9b  (18 instances)
+[00:57:32]     previous best still works here: 245 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[00:57:32]     routes of other runs from this entry state (6 tried): none exits; 3 died, 3 no exit, being repaired next to the search
+[00:59:33]     best: 245 frames = 109 in '8b' + transition + 97 in '9' (were 109 + 97); 44739 iterations by 18 instances in 120 s, 0 shared improvements (0 polish, 0 splice, 0 from 5132 uncertainty descents with 1615 exits)
+[00:59:33]   window 14 '9' + '9b' -> 10a  (18 instances)
+[00:59:33]     previous best still works here: 241 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[01:01:44]     best: 241 frames = 97 in '9' + transition + 105 in '9b' (were 97 + 105); 40402 iterations by 18 instances in 130 s, 1 shared improvements (0 polish, 0 splice, 0 from 6046 uncertainty descents with 1487 exits); kept this one, after which the next rooms' inputs still work (fastest found: 240 frames)
+[01:01:44]   window 15 '9b' + '10a' -> 11  (18 instances)
+[01:01:45]     previous best still works here: 351 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[01:03:45]     best: 351 frames = 105 in '9b' + transition + 207 in '10a' (were 105 + 207); 32992 iterations by 18 instances in 120 s, 0 shared improvements (0 polish, 0 splice, 0 from 4998 uncertainty descents with 1448 exits)
+[01:03:46]   window 16 '10a' + '11' -> 12  (18 instances)
+[01:03:46]     previous best still works here: 404 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[01:05:47]     best: 404 frames = 207 in '10a' + transition + 158 in '11' (were 207 + 158); 30446 iterations by 18 instances in 120 s, 0 shared improvements (0 polish, 0 splice, 0 from 4677 uncertainty descents with 1522 exits)
+[01:05:47]   window 17 '11' + '12' -> 12a  (18 instances)
+[01:05:48]     previous best still works here: 352 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[01:05:48]     routes of other runs from this entry state (8 tried): exits (frames there -> here): 343 -> 352, 344 -> 353, 346 -> 355, 348 -> 357, 349 -> 358, 349 -> 358, 350 -> 359; 1 died, being repaired next to the search
+[01:07:48]     best: 352 frames = 158 in '11' + transition + 155 in '12' (were 158 + 155); 32896 iterations by 18 instances in 120 s, 0 shared improvements (0 polish, 0 splice, 0 from 4058 uncertainty descents with 1631 exits)
+[01:07:48]   window 18 '12' + '12a' -> end  (18 instances)
+[01:07:50]     previous best still works here: 445 frames (18 of 18 instances agree); the next 1 rooms' inputs work after it
+[01:07:50]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 436 -> 445, 437 -> 446, 440 -> 446, 440 -> 446, 441 -> 447, 441 -> 447; 4 died, being repaired next to the search
+[01:11:15]     best: 444 frames = 154 in '12' + transition + 251 in '12a' (were 155 + 251); 55501 iterations by 18 instances in 204 s, 1 shared improvements (1 polish, 0 splice, 0 from 6440 uncertainty descents with 417 exits)
+[01:11:15]   window 19 '12a' + 'end' -> chapter end  (18 instances)
+[01:11:16]     previous best still works here: 343 frames (18 of 18 instances agree)
+[01:11:16]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 338 -> 344, 338 -> 344, 339 -> 345, 339 -> 345, 340 -> 346, 341 -> 347; 1 room:12, 3 no exit, being repaired next to the search
+[01:13:17]     best: 343 frames = 251 in '12a' + transition + 53 in 'end' (were 251 + 53); 38761 iterations by 18 instances in 120 s, 0 shared improvements (0 polish, 0 splice, 0 from 4634 uncertainty descents with 146 exits)
+[01:13:18] pass 12: 3518 frames, replay from a fresh load on 2 instances: chapter completed, chapter timer 55.59 s, deaths 0
+[01:13:18] NEW BEST: 3518 frames, chapter timer 55.59 s -> best.json, best.tas
+[01:13:18] === pass 13 (seed 313, per window: at least 150 s, stop after 150 s without improvement, at most 1200 s; a faster exit that breaks the next rooms' inputs is taken from 25 frames of gain) ===
+[01:13:18]   library: 217 passes, 182 room routes
+[01:13:19]   window 1 '1' + '2' -> 3  (18 instances)
+[01:13:20]     previous best still works here: 243 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[01:13:20]     routes of other runs from this entry state (2 tried): exits (frames there -> here): 237 -> 243, 242 -> 245
+[01:15:50]     best: 243 frames = 90 in '1' + transition + 114 in '2' (were 90 + 114); 51914 iterations by 18 instances in 150 s, 0 shared improvements (0 polish, 0 splice, 0 from 8063 uncertainty descents with 1609 exits)
+[01:15:50]   window 2 '2' + '3' -> 4  (18 instances)
+[01:15:52]     previous best still works here: 270 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[01:15:52]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 266 -> 272; 4 died, being repaired next to the search
+[01:18:22]     best: 270 frames = 114 in '2' + transition + 117 in '3' (were 114 + 117); 49863 iterations by 18 instances in 150 s, 0 shared improvements (0 polish, 0 splice, 0 from 5827 uncertainty descents with 1592 exits)
+[01:18:22]   window 3 '3' + '4' -> 3b  (18 instances)
+[01:18:23]     previous best still works here: 241 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[01:18:23]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 236 -> 242, 236 -> 242; 3 no exit, 5 died, being repaired next to the search
+[01:20:54]     best: 241 frames = 117 in '3' + transition + 85 in '4' (were 117 + 85); 53097 iterations by 18 instances in 150 s, 0 shared improvements (0 polish, 0 splice, 0 from 6202 uncertainty descents with 472 exits)
+[01:20:54]   window 4 '4' + '3b' -> 5  (18 instances)
+[01:20:56]     previous best still works here: 219 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[01:20:56]     routes of other runs from this entry state (9 tried): exits (frames there -> here): 214 -> 220, 217 -> 220; 3 no exit, 4 died, being repaired next to the search
+[01:23:26]     best: 219 frames = 85 in '4' + transition + 95 in '3b' (were 85 + 95); 61648 iterations by 18 instances in 150 s, 0 shared improvements (0 polish, 0 splice, 0 from 7146 uncertainty descents with 1431 exits)
+[01:23:26]   window 5 '3b' + '5' -> 6  (18 instances)
+[01:23:27]     previous best still works here: 268 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[01:23:27]     routes of other runs from this entry state (6 tried): exits (frames there -> here): 265 -> 271, 266 -> 269, 267 -> 270; 3 no exit, being repaired next to the search
+[01:25:58]     best: 268 frames = 95 in '3b' + transition + 134 in '5' (were 95 + 134); 48808 iterations by 18 instances in 150 s, 0 shared improvements (0 polish, 0 splice, 0 from 5746 uncertainty descents with 395 exits)
+[01:25:58]   window 6 '5' + '6' -> 6a  (18 instances)
+[01:25:59]     previous best still works here: 315 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[01:25:59]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 312 -> 318, 313 -> 316, 314 -> 317; 2 died, being repaired next to the search
+[01:28:29]     best: 315 frames = 134 in '5' + transition + 142 in '6' (were 134 + 142); 46432 iterations by 18 instances in 150 s, 0 shared improvements (0 polish, 0 splice, 0 from 5536 uncertainty descents with 1176 exits)
+[01:28:29]   window 7 '6' + '6a' -> 6b  (18 instances)
+[01:28:30]     previous best still works here: 325 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[01:31:07]     best: 325 frames = 142 in '6' + transition + 144 in '6a' (were 142 + 144); 42565 iterations by 18 instances in 157 s, 1 shared improvements (0 polish, 0 splice, 1 from 6848 uncertainty descents with 1859 exits); kept this one, after which the next rooms' inputs still work (fastest found: 324 frames)
+[01:31:07]   window 8 '6a' + '6b' -> 6c  (18 instances)
+[01:31:08]     previous best still works here: 317 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[01:31:08]     routes of other runs from this entry state (3 tried): exits (frames there -> here): 315 -> 318, 316 -> 319; 1 died, being repaired next to the search
+[01:33:39]     best: 317 frames = 144 in '6a' + transition + 134 in '6b' (were 144 + 134); 44951 iterations by 18 instances in 150 s, 0 shared improvements (0 polish, 0 splice, 0 from 6006 uncertainty descents with 367 exits)
+[01:33:39]   window 9 '6b' + '6c' -> 7  (18 instances)
+[01:33:41]     previous best still works here: 303 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[01:33:41]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 300 -> 306, 302 -> 308; 1 died, 1 room:6b, 1 no exit, being repaired next to the search
+[01:40:30]     best: 301 frames = 134 in '6b' + transition + 128 in '6c' (were 134 + 130); 124544 iterations by 18 instances in 409 s, 2 shared improvements (2 polish, 0 splice, 0 from 17124 uncertainty descents with 2135 exits)
+[01:40:31]   window 10 '6c' + '7' -> 8  (18 instances)
+[01:40:33]     previous best still works here: 263 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[01:40:33]     routes of other runs from this entry state (9 tried): exits (frames there -> here): 257 -> 263, 258 -> 264, 259 -> 265, 261 -> 264, 262 -> 268; 4 no exit, being repaired next to the search
+[01:43:03]     best: 263 frames = 128 in '6c' + transition + 96 in '7' (were 128 + 96); 45381 iterations by 18 instances in 150 s, 0 shared improvements (0 polish, 0 splice, 0 from 5396 uncertainty descents with 1506 exits)
+[01:43:03]   window 11 '7' + '8' -> 8b  (18 instances)
+[01:43:05]     previous best still works here: 248 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[01:43:05]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 240 -> 249, 241 -> 250, 244 -> 250, 245 -> 251; 3 died, 3 no exit, being repaired next to the search
+[01:45:36]     best: 248 frames = 96 in '7' + transition + 113 in '8' (were 96 + 113); 50887 iterations by 18 instances in 150 s, 0 shared improvements (0 polish, 0 splice, 0 from 5941 uncertainty descents with 1066 exits)
+[01:45:36]   window 12 '8' + '8b' -> 9  (18 instances)
+[01:45:37]     previous best still works here: 261 frames (18 of 18 instances agree); the next 2 rooms' inputs work after it
+[01:45:37]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 253 -> 262, 254 -> 263, 256 -> 262, 258 -> 264, 259 -> 262; 4 died, 1 no exit, being repaired next to the search
+[01:49:04]     instance 3 (port 32341) is out: TimeoutError('timed out')
+[01:49:04]     best: 261 frames = 113 in '8' + transition + 109 in '8b' (were 113 + 109); 49505 iterations by 17 instances in 150 s, 0 shared improvements (0 polish, 0 splice, 0 from 5712 uncertainty descents with 357 exits)
+[01:49:04]   window 13 '8b' + '9' -> 9b  (17 instances)
+[01:49:05]     previous best still works here: 245 frames (17 of 17 instances agree); the next 2 rooms' inputs work after it
+[01:49:05]     routes of other runs from this entry state (6 tried): none exits; 3 died, 3 no exit, being repaired next to the search
+[01:51:35]     best: 245 frames = 109 in '8b' + transition + 97 in '9' (were 109 + 97); 50574 iterations by 17 instances in 150 s, 0 shared improvements (0 polish, 0 splice, 0 from 5671 uncertainty descents with 1837 exits)
+[01:51:35]   window 14 '9' + '9b' -> 10a  (17 instances)
+[01:51:36]     previous best still works here: 241 frames (17 of 17 instances agree); the next 2 rooms' inputs work after it
+[01:51:36]     a route from another saved run works here too: 240 frames, but the next rooms' inputs fail after it (fastest exit that keeps them: 241)
+[01:54:06]     best: 241 frames = 97 in '9' + transition + 105 in '9b' (were 97 + 105); 43105 iterations by 17 instances in 150 s, 1 shared improvements (0 polish, 0 splice, 0 from 6687 uncertainty descents with 1582 exits); kept this one, after which the next rooms' inputs still work (fastest found: 240 frames)
+[01:54:06]   window 15 '9b' + '10a' -> 11  (17 instances)
+[01:54:07]     previous best still works here: 351 frames (17 of 17 instances agree); the next 2 rooms' inputs work after it
+[01:56:38]     best: 351 frames = 105 in '9b' + transition + 207 in '10a' (were 105 + 207); 39329 iterations by 17 instances in 150 s, 0 shared improvements (0 polish, 0 splice, 0 from 6111 uncertainty descents with 1782 exits)
+[01:56:38]   window 16 '10a' + '11' -> 12  (17 instances)
+[01:56:38]     previous best still works here: 404 frames (17 of 17 instances agree); the next 2 rooms' inputs work after it
+[02:01:30]     best: 403 frames = 208 in '10a' + transition + 158 in '11' (were 207 + 158); 67775 iterations by 17 instances in 291 s, 1 shared improvements (1 polish, 0 splice, 0 from 10485 uncertainty descents with 2255 exits)
+[02:01:30]   window 17 '11' + '12' -> 12a  (17 instances)
+[02:01:31]     3 rooms of another pass fit here and save 16 frames: 158+155+234 instead of 158+154+251 (1 such runs of rooms tried)
+[02:01:32]     previous best still works here: 352 frames (17 of 17 instances agree); the next 2 rooms' inputs work after it
+[02:01:32]     routes of other runs from this entry state (8 tried): exits (frames there -> here): 343 -> 352, 344 -> 353, 346 -> 355, 348 -> 357, 349 -> 358, 349 -> 358, 350 -> 359; 1 died, being repaired next to the search
+[02:03:18]     instance 8 (port 32346) is out: BridgeError("no savestate in slot 'r16'")
+[02:04:02]     best: 352 frames = 158 in '11' + transition + 155 in '12' (were 158 + 155); 34981 iterations by 16 instances in 150 s, 0 shared improvements (0 polish, 0 splice, 0 from 4606 uncertainty descents with 1735 exits)
+[02:04:03]   window 18 '12' + '12a' -> end  (16 instances)
+[02:04:04]     previous best still works here: 428 frames (16 of 16 instances agree); the next 1 rooms' inputs work after it
+[02:04:04]     routes of other runs from this entry state (8 tried): exits (frames there -> here): 419 -> 428, 420 -> 429, 426 -> 435; 5 died, being repaired next to the search
+[02:06:35]     best: 428 frames = 155 in '12' + transition + 234 in '12a' (were 155 + 234); 36931 iterations by 16 instances in 150 s, 0 shared improvements (0 polish, 0 splice, 0 from 4388 uncertainty descents with 827 exits)
+[02:06:35]   window 19 '12a' + 'end' -> chapter end  (16 instances)
+[02:06:35]     previous best still works here: 326 frames (16 of 16 instances agree)
+[02:06:35]     routes of other runs from this entry state (4 tried): none exits; 4 no exit, being repaired next to the search
+[02:09:06]     best: 326 frames = 234 in '12a' + transition + 53 in 'end' (were 234 + 53); 38893 iterations by 16 instances in 150 s, 0 shared improvements (0 polish, 0 splice, 0 from 4966 uncertainty descents with 197 exits)
+[02:09:07] pass 13: 3499 frames, replay from a fresh load on 2 instances: chapter completed, chapter timer 55.267 s, deaths 0
+[02:09:07] NEW BEST: 3499 frames, chapter timer 55.267 s -> best.json, best.tas
+[02:09:07] === pass 14 (seed 314, per window: at least 180 s, stop after 180 s without improvement, at most 1440 s; a faster exit that breaks the next rooms' inputs is taken from 5 frames of gain) ===
+[02:09:07]   library: 220 passes, 186 room routes
+[02:09:08]   window 1 '1' + '2' -> 3  (16 instances)
+[02:09:09]     previous best still works here: 243 frames (16 of 16 instances agree); the next 2 rooms' inputs work after it
+[02:09:09]     routes of other runs from this entry state (2 tried): exits (frames there -> here): 237 -> 243, 242 -> 245
+[02:12:09]     best: 243 frames = 90 in '1' + transition + 114 in '2' (were 90 + 114); 54081 iterations by 16 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 8394 uncertainty descents with 1357 exits)
+[02:12:09]   window 2 '2' + '3' -> 4  (16 instances)
+[02:12:11]     previous best still works here: 270 frames (16 of 16 instances agree); the next 2 rooms' inputs work after it
+[02:12:11]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 266 -> 272; 4 died, being repaired next to the search
+[02:15:28]     best: 269 frames = 116 in '2' + transition + 116 in '3' (were 114 + 117); 57837 iterations by 16 instances in 197 s, 1 shared improvements (1 polish, 0 splice, 0 from 6880 uncertainty descents with 1576 exits)
+[02:15:28]   window 3 '3' + '4' -> 3b  (16 instances)
+[02:15:30]     previous best still works here: 240 frames (16 of 16 instances agree); the next 2 rooms' inputs work after it
+[02:15:30]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 235 -> 241, 235 -> 241; 3 no exit, 5 died, being repaired next to the search
+[02:18:31]     best: 240 frames = 116 in '3' + transition + 85 in '4' (were 116 + 85); 56296 iterations by 16 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 6634 uncertainty descents with 1204 exits)
+[02:18:31]   window 4 '4' + '3b' -> 5  (16 instances)
+[02:18:33]     previous best still works here: 219 frames (16 of 16 instances agree); the next 2 rooms' inputs work after it
+[02:18:33]     routes of other runs from this entry state (9 tried): exits (frames there -> here): 214 -> 220, 217 -> 220; 3 no exit, 4 died, being repaired next to the search
+[02:21:33]     best: 219 frames = 85 in '4' + transition + 95 in '3b' (were 85 + 95); 59445 iterations by 16 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 6986 uncertainty descents with 1431 exits)
+[02:21:33]   window 5 '3b' + '5' -> 6  (16 instances)
+[02:21:35]     previous best still works here: 268 frames (16 of 16 instances agree); the next 2 rooms' inputs work after it
+[02:21:35]     routes of other runs from this entry state (6 tried): exits (frames there -> here): 265 -> 271, 266 -> 269, 267 -> 270; 3 no exit, being repaired next to the search
+[02:24:35]     best: 268 frames = 95 in '3b' + transition + 134 in '5' (were 95 + 134); 44705 iterations by 16 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 5207 uncertainty descents with 865 exits)
+[02:24:35]   window 6 '5' + '6' -> 6a  (16 instances)
+[02:24:37]     previous best still works here: 315 frames (16 of 16 instances agree); the next 2 rooms' inputs work after it
+[02:24:37]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 312 -> 318, 313 -> 316, 314 -> 317; 2 died, being repaired next to the search
+[02:27:37]     best: 315 frames = 134 in '5' + transition + 142 in '6' (were 134 + 142); 44333 iterations by 16 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 5115 uncertainty descents with 1148 exits)
+[02:27:37]   window 7 '6' + '6a' -> 6b  (16 instances)
+[02:27:38]     previous best still works here: 325 frames (16 of 16 instances agree); the next 2 rooms' inputs work after it
+[02:30:40]     best: 325 frames = 142 in '6' + transition + 144 in '6a' (were 142 + 144); 42102 iterations by 16 instances in 181 s, 1 shared improvements (0 polish, 0 splice, 1 from 6589 uncertainty descents with 1737 exits); kept this one, after which the next rooms' inputs still work (fastest found: 324 frames)
+[02:30:40]   window 8 '6a' + '6b' -> 6c  (16 instances)
+[02:30:41]     previous best still works here: 317 frames (16 of 16 instances agree); the next 2 rooms' inputs work after it
+[02:30:41]     routes of other runs from this entry state (3 tried): exits (frames there -> here): 315 -> 318, 316 -> 319; 1 died, being repaired next to the search
+[02:33:42]     best: 317 frames = 144 in '6a' + transition + 134 in '6b' (were 144 + 134); 43906 iterations by 16 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 5773 uncertainty descents with 960 exits)
+[02:33:42]   window 9 '6b' + '6c' -> 7  (16 instances)
+[02:33:46]     previous best still works here: 301 frames (16 of 16 instances agree); the next 2 rooms' inputs work after it
+[02:33:46]     routes of other runs from this entry state (4 tried): exits (frames there -> here): 300 -> 306; 1 died, 2 no exit, being repaired next to the search
+[02:36:56]     instance 9 (port 32347) is out: TimeoutError('timed out')
+[02:36:57]     best: 301 frames = 134 in '6b' + transition + 128 in '6c' (were 134 + 128); 43092 iterations by 15 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 4783 uncertainty descents with 970 exits)
+[02:36:57]   window 10 '6c' + '7' -> 8  (15 instances)
+[02:36:59]     previous best still works here: 263 frames (15 of 15 instances agree); the next 2 rooms' inputs work after it
+[02:36:59]     routes of other runs from this entry state (9 tried): exits (frames there -> here): 257 -> 263, 258 -> 264, 259 -> 265, 261 -> 264, 262 -> 268; 4 no exit, being repaired next to the search
+[02:39:59]     best: 263 frames = 128 in '6c' + transition + 96 in '7' (were 128 + 96); 44379 iterations by 15 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 4901 uncertainty descents with 1453 exits)
+[02:39:59]   window 11 '7' + '8' -> 8b  (15 instances)
+[02:40:01]     previous best still works here: 248 frames (15 of 15 instances agree); the next 2 rooms' inputs work after it
+[02:40:01]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 240 -> 249, 241 -> 250, 244 -> 250, 245 -> 251; 3 died, 3 no exit, being repaired next to the search
+[02:43:02]     best: 248 frames = 96 in '7' + transition + 113 in '8' (were 96 + 113); 49675 iterations by 15 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 5506 uncertainty descents with 875 exits)
+[02:43:02]   window 12 '8' + '8b' -> 9  (15 instances)
+[02:43:04]     previous best still works here: 261 frames (15 of 15 instances agree); the next 2 rooms' inputs work after it
+[02:43:04]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 253 -> 262, 254 -> 263, 256 -> 262, 258 -> 264, 259 -> 262; 4 died, 1 no exit, being repaired next to the search
+[02:46:04]     best: 261 frames = 113 in '8' + transition + 109 in '8b' (were 113 + 109); 51831 iterations by 15 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 5930 uncertainty descents with 771 exits)
+[02:46:04]   window 13 '8b' + '9' -> 9b  (15 instances)
+[02:46:06]     previous best still works here: 245 frames (15 of 15 instances agree); the next 2 rooms' inputs work after it
+[02:46:06]     routes of other runs from this entry state (6 tried): none exits; 3 died, 3 no exit, being repaired next to the search
+[02:49:49]     best: 245 frames = 109 in '8b' + transition + 97 in '9' (were 109 + 97); 51923 iterations by 15 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 5580 uncertainty descents with 1747 exits)
+[02:49:49]   window 14 '9' + '9b' -> 10a  (15 instances)
+[02:49:49]     previous best still works here: 241 frames (15 of 15 instances agree); the next 2 rooms' inputs work after it
+[02:54:50]     best: 240 frames = 98 in '9' + transition + 104 in '9b' (were 97 + 105); 67391 iterations by 15 instances in 277 s, 2 shared improvements (1 polish, 0 splice, 1 from 10065 uncertainty descents with 1851 exits); kept this one, after which the next rooms' inputs still work (fastest found: 239 frames)
+[02:54:50]   window 15 '9b' + '10a' -> 11  (15 instances)
+[02:54:52]     previous best still works here: 351 frames (15 of 15 instances agree); the next 2 rooms' inputs work after it
+[02:54:52]     routes of other runs from this entry state (1 tried): exits (frames there -> here): 350 -> 350
+[02:54:52]     a route from another saved run works here too: 349 frames, and the next rooms' inputs work after it
+[02:57:53]     best: 349 frames = 104 in '9b' + transition + 206 in '10a' (were 104 + 208); 39230 iterations by 15 instances in 180 s, 1 shared improvements (0 polish, 0 splice, 0 from 5739 uncertainty descents with 1735 exits)
+[02:57:53]   window 16 '10a' + '11' -> 12  (15 instances)
+[02:57:54]     previous best still works here: 403 frames (15 of 15 instances agree); the next 2 rooms' inputs work after it
+[03:00:54]     best: 403 frames = 206 in '10a' + transition + 158 in '11' (were 206 + 158); 37833 iterations by 15 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 5636 uncertainty descents with 1529 exits)
+[03:00:54]   window 17 '11' + '12' -> 12a  (15 instances)
+[03:00:56]     previous best still works here: 352 frames (15 of 15 instances agree); the next 2 rooms' inputs work after it
+[03:00:56]     routes of other runs from this entry state (9 tried): exits (frames there -> here): 343 -> 352, 344 -> 353, 346 -> 355, 348 -> 357, 349 -> 358, 349 -> 358, 350 -> 359, 351 -> 351; 1 died, being repaired next to the search
+[03:00:56]     a route from another saved run works here too: 351 frames, and the next rooms' inputs work after it
+[03:03:57]     best: 351 frames = 158 in '11' + transition + 154 in '12' (were 158 + 155); 40223 iterations by 15 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 5028 uncertainty descents with 1753 exits)
+[03:03:57]   window 18 '12' + '12a' -> end  (15 instances)
+[03:03:58]     previous best still works here: 427 frames (15 of 15 instances agree); the next 1 rooms' inputs work after it
+[03:03:58]     routes of other runs from this entry state (8 tried): exits (frames there -> here): 419 -> 428, 420 -> 429, 426 -> 435; 5 died, being repaired next to the search
+[03:06:59]     best: 427 frames = 154 in '12' + transition + 234 in '12a' (were 154 + 234); 39634 iterations by 15 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 4399 uncertainty descents with 745 exits)
+[03:06:59]   window 19 '12a' + 'end' -> chapter end  (15 instances)
+[03:07:00]     previous best still works here: 326 frames (15 of 15 instances agree)
+[03:07:00]     routes of other runs from this entry state (4 tried): none exits; 4 no exit, being repaired next to the search
+[03:10:00]     best: 326 frames = 234 in '12a' + transition + 53 in 'end' (were 234 + 53); 37103 iterations by 15 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 4586 uncertainty descents with 256 exits)
+[03:10:02] pass 14: 3496 frames, replay from a fresh load on 2 instances: chapter completed, chapter timer 55.216 s, deaths 0
+[03:10:02] NEW BEST: 3496 frames, chapter timer 55.216 s -> best.json, best.tas
+[03:10:02] === pass 15 (seed 315, per window: at least 180 s, stop after 180 s without improvement, at most 1440 s; a faster exit that breaks the next rooms' inputs is taken from 25 frames of gain) ===
+[03:10:02]   library: 223 passes, 191 room routes
+[03:10:02]   window 1 '1' + '2' -> 3  (15 instances)
+[03:10:03]     previous best still works here: 245 frames (15 of 15 instances agree); the next 2 rooms' inputs work after it
+[03:10:03]     routes of other runs from this entry state (2 tried): exits (frames there -> here): 239 -> 245, 243 -> 243
+[03:10:03]     a route from another saved run works here too: 243 frames, but the next rooms' inputs fail after it (fastest exit that keeps them: 245)
+[03:12:40]     instance 10 (port 32348) is out: BrokenPipeError(32, 'Broken pipe')
+[03:13:04]     best: 243 frames = 90 in '1' + transition + 114 in '2' (were 90 + 116); 43971 iterations by 14 instances in 181 s, 0 shared improvements (0 polish, 0 splice, 0 from 6302 uncertainty descents with 1161 exits)
+[03:13:04]   window 2 '2' + '3' -> 4  (14 instances)
+[03:13:06]     previous best still works here: 269 frames (14 of 14 instances agree); the next 2 rooms' inputs work after it
+[03:13:06]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 266 -> 272; 4 died, being repaired next to the search
+[03:16:07]     best: 269 frames = 114 in '2' + transition + 116 in '3' (were 114 + 116); 44941 iterations by 14 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 5048 uncertainty descents with 1376 exits)
+[03:16:07]   window 3 '3' + '4' -> 3b  (14 instances)
+[03:16:09]     previous best still works here: 240 frames (14 of 14 instances agree); the next 2 rooms' inputs work after it
+[03:16:09]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 235 -> 241, 235 -> 241; 3 no exit, 5 died, being repaired next to the search
+[03:21:47]     best: 240 frames = 116 in '3' + transition + 85 in '4' (were 116 + 85); 47930 iterations by 14 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 5281 uncertainty descents with 901 exits)
+[03:21:47]   window 4 '4' + '3b' -> 5  (14 instances)
+[03:21:49]     previous best still works here: 219 frames (14 of 14 instances agree); the next 2 rooms' inputs work after it
+[03:21:49]     routes of other runs from this entry state (9 tried): exits (frames there -> here): 214 -> 220, 217 -> 220; 3 no exit, 4 died, being repaired next to the search
+[03:25:58]     instance 13 (port 32351) is out: TimeoutError('timed out')
+[03:25:58]     best: 219 frames = 85 in '4' + transition + 95 in '3b' (were 85 + 95); 44909 iterations by 13 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 4888 uncertainty descents with 999 exits)
+[03:25:58]   window 5 '3b' + '5' -> 6  (13 instances)
+[03:25:59]     previous best still works here: 268 frames (13 of 13 instances agree); the next 2 rooms' inputs work after it
+[03:25:59]     routes of other runs from this entry state (6 tried): exits (frames there -> here): 265 -> 271, 266 -> 269, 267 -> 270; 3 no exit, being repaired next to the search
+[03:30:54]     instance 12 (port 32350) is out: TimeoutError('timed out')
+[03:30:54]     best: 268 frames = 95 in '3b' + transition + 134 in '5' (were 95 + 134); 29098 iterations by 12 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 2994 uncertainty descents with 505 exits)
+[03:30:54]   window 6 '5' + '6' -> 6a  (12 instances)
+[03:30:56]     previous best still works here: 315 frames (12 of 12 instances agree); the next 2 rooms' inputs work after it
+[03:30:56]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 312 -> 318, 313 -> 316, 314 -> 317; 2 died, being repaired next to the search
+[03:33:57]     best: 315 frames = 134 in '5' + transition + 142 in '6' (were 134 + 142); 28932 iterations by 12 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 2951 uncertainty descents with 754 exits)
+[03:33:57]   window 7 '6' + '6a' -> 6b  (12 instances)
+[03:33:58]     previous best still works here: 325 frames (12 of 12 instances agree); the next 2 rooms' inputs work after it
+[03:37:04]     best: 325 frames = 142 in '6' + transition + 144 in '6a' (were 142 + 144); 29442 iterations by 12 instances in 185 s, 1 shared improvements (0 polish, 0 splice, 1 from 3927 uncertainty descents with 1058 exits); kept this one, after which the next rooms' inputs still work (fastest found: 324 frames)
+[03:37:04]   window 8 '6a' + '6b' -> 6c  (12 instances)
+[03:37:06]     previous best still works here: 317 frames (12 of 12 instances agree); the next 2 rooms' inputs work after it
+[03:37:06]     routes of other runs from this entry state (3 tried): exits (frames there -> here): 315 -> 318, 316 -> 319; 1 died, being repaired next to the search
+[03:40:07]     best: 317 frames = 144 in '6a' + transition + 134 in '6b' (were 144 + 134); 31289 iterations by 12 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 3463 uncertainty descents with 605 exits)
+[03:40:07]   window 9 '6b' + '6c' -> 7  (12 instances)
+[03:40:08]     previous best still works here: 301 frames (12 of 12 instances agree); the next 2 rooms' inputs work after it
+[03:40:08]     routes of other runs from this entry state (4 tried): exits (frames there -> here): 300 -> 306; 1 died, 2 no exit, being repaired next to the search
+[03:43:09]     best: 301 frames = 134 in '6b' + transition + 128 in '6c' (were 134 + 128); 30787 iterations by 12 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 3109 uncertainty descents with 692 exits)
+[03:43:09]   window 10 '6c' + '7' -> 8  (12 instances)
+[03:43:11]     previous best still works here: 263 frames (12 of 12 instances agree); the next 2 rooms' inputs work after it
+[03:43:11]     routes of other runs from this entry state (9 tried): exits (frames there -> here): 257 -> 263, 258 -> 264, 259 -> 265, 261 -> 264, 262 -> 268; 4 no exit, being repaired next to the search
+[03:46:12]     best: 263 frames = 128 in '6c' + transition + 96 in '7' (were 128 + 96); 32008 iterations by 12 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 3218 uncertainty descents with 967 exits)
+[03:46:12]   window 11 '7' + '8' -> 8b  (12 instances)
+[03:46:16]     previous best still works here: 248 frames (12 of 12 instances agree); the next 2 rooms' inputs work after it
+[03:46:16]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 240 -> 249, 241 -> 250, 244 -> 250, 245 -> 251; 3 died, 3 no exit, being repaired next to the search
+[03:49:16]     best: 248 frames = 96 in '7' + transition + 113 in '8' (were 96 + 113); 35710 iterations by 12 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 3585 uncertainty descents with 564 exits)
+[03:49:16]   window 12 '8' + '8b' -> 9  (12 instances)
+[03:49:18]     previous best still works here: 261 frames (12 of 12 instances agree); the next 2 rooms' inputs work after it
+[03:49:18]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 253 -> 262, 254 -> 263, 256 -> 262, 258 -> 264, 259 -> 262; 4 died, 1 no exit, being repaired next to the search
+[03:52:18]     best: 261 frames = 113 in '8' + transition + 109 in '8b' (were 113 + 109); 34735 iterations by 12 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 3448 uncertainty descents with 734 exits)
+[03:52:19]   window 13 '8b' + '9' -> 9b  (12 instances)
+[03:52:20]     previous best still works here: 246 frames (12 of 12 instances agree); the next 2 rooms' inputs work after it
+[03:52:20]     routes of other runs from this entry state (7 tried): exits (frames there -> here): 245 -> 245; 6 died, being repaired next to the search
+[03:52:20]     a route from another saved run works here too: 245 frames, and the next rooms' inputs work after it
+[03:55:20]     best: 245 frames = 109 in '8b' + transition + 97 in '9' (were 109 + 98); 37347 iterations by 12 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 3636 uncertainty descents with 1242 exits)
+[03:55:20]   window 14 '9' + '9b' -> 10a  (12 instances)
+[03:55:21]     previous best still works here: 240 frames (12 of 12 instances agree); the next 2 rooms' inputs work after it
+[03:58:24]     best: 240 frames = 97 in '9' + transition + 104 in '9b' (were 97 + 104); 34779 iterations by 12 instances in 183 s, 1 shared improvements (1 polish, 0 splice, 0 from 4595 uncertainty descents with 914 exits); kept this one, after which the next rooms' inputs still work (fastest found: 239 frames)
+[03:58:24]   window 15 '9b' + '10a' -> 11  (12 instances)
+[03:58:25]     previous best still works here: 349 frames (12 of 12 instances agree); the next 2 rooms' inputs work after it
+[04:01:26]     best: 349 frames = 104 in '9b' + transition + 206 in '10a' (were 104 + 206); 28715 iterations by 12 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 3852 uncertainty descents with 1020 exits)
+[04:01:26]   window 16 '10a' + '11' -> 12  (12 instances)
+[04:01:26]     previous best still works here: 403 frames (12 of 12 instances agree); the next 2 rooms' inputs work after it
+[04:04:27]     best: 403 frames = 206 in '10a' + transition + 158 in '11' (were 206 + 158); 25253 iterations by 12 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 3315 uncertainty descents with 1029 exits)
+[04:04:27]   window 17 '11' + '12' -> 12a  (12 instances)
+[04:04:28]     previous best still works here: 351 frames (12 of 12 instances agree); the next 2 rooms' inputs work after it
+[04:04:28]     routes of other runs from this entry state (8 tried): exits (frames there -> here): 343 -> 352, 344 -> 353, 346 -> 355, 348 -> 357, 349 -> 358, 349 -> 358, 350 -> 359; 1 died, being repaired next to the search
+[04:09:55]     best: 350 frames = 159 in '11' + transition + 153 in '12' (were 158 + 154); 51109 iterations by 12 instances in 326 s, 1 shared improvements (1 polish, 0 splice, 0 from 6001 uncertainty descents with 1904 exits)
+[04:09:55]   window 18 '12' + '12a' -> end  (12 instances)
+[04:09:56]     previous best still works here: 426 frames (12 of 12 instances agree); the next 1 rooms' inputs work after it
+[04:09:56]     routes of other runs from this entry state (7 tried): exits (frames there -> here): 419 -> 428, 420 -> 429; 5 died, being repaired next to the search
+[04:12:57]     best: 426 frames = 153 in '12' + transition + 234 in '12a' (were 153 + 234); 27040 iterations by 12 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 2706 uncertainty descents with 856 exits)
+[04:12:57]   window 19 '12a' + 'end' -> chapter end  (12 instances)
+[04:12:58]     previous best still works here: 326 frames (12 of 12 instances agree)
+[04:12:58]     routes of other runs from this entry state (4 tried): none exits; 4 no exit, being repaired next to the search
+[04:15:59]     best: 326 frames = 234 in '12a' + transition + 53 in 'end' (were 234 + 53); 27808 iterations by 12 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 2975 uncertainty descents with 135 exits)
+[04:16:01] pass 15: 3495 frames, replay from a fresh load on 2 instances: chapter completed, chapter timer 55.199 s, deaths 0
+[04:16:01] NEW BEST: 3495 frames, chapter timer 55.199 s -> best.json, best.tas
+[04:16:01] === pass 16 (seed 316, per window: at least 180 s, stop after 180 s without improvement, at most 1440 s; a faster exit that breaks the next rooms' inputs is taken from 5 frames of gain) ===
+[04:16:01]   library: 226 passes, 195 room routes
+[04:16:02]   window 1 '1' + '2' -> 3  (12 instances)
+[04:16:03]     previous best still works here: 243 frames (12 of 12 instances agree); the next 2 rooms' inputs work after it
+[04:16:03]     routes of other runs from this entry state (2 tried): exits (frames there -> here): 237 -> 243, 242 -> 245
+[04:19:03]     best: 243 frames = 90 in '1' + transition + 114 in '2' (were 90 + 114); 33163 iterations by 12 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 4302 uncertainty descents with 728 exits)
+[04:19:03]   window 2 '2' + '3' -> 4  (12 instances)
+[04:19:06]     previous best still works here: 269 frames (12 of 12 instances agree); the next 2 rooms' inputs work after it
+[04:19:06]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 266 -> 272; 4 died, being repaired next to the search
+[04:22:06]     best: 269 frames = 114 in '2' + transition + 116 in '3' (were 114 + 116); 32330 iterations by 12 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 3310 uncertainty descents with 1009 exits)
+[04:22:06]   window 3 '3' + '4' -> 3b  (12 instances)
+[04:22:09]     previous best still works here: 240 frames (12 of 12 instances agree); the next 2 rooms' inputs work after it
+[04:22:09]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 235 -> 241, 235 -> 241; 3 no exit, 5 died, being repaired next to the search
+[04:25:09]     best: 240 frames = 116 in '3' + transition + 85 in '4' (were 116 + 85); 38695 iterations by 12 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 3969 uncertainty descents with 1116 exits)
+[04:25:10]   window 4 '4' + '3b' -> 5  (12 instances)
+[04:25:13]     previous best still works here: 219 frames (12 of 12 instances agree); the next 2 rooms' inputs work after it
+[04:25:13]     routes of other runs from this entry state (9 tried): exits (frames there -> here): 214 -> 220, 217 -> 220; 3 no exit, 4 died, being repaired next to the search
+[04:28:14]     best: 219 frames = 85 in '4' + transition + 95 in '3b' (were 85 + 95); 38274 iterations by 12 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 3922 uncertainty descents with 844 exits)
+[04:28:14]   window 5 '3b' + '5' -> 6  (12 instances)
+[04:28:15]     previous best still works here: 268 frames (12 of 12 instances agree); the next 2 rooms' inputs work after it
+[04:28:15]     routes of other runs from this entry state (6 tried): exits (frames there -> here): 265 -> 271, 266 -> 269, 267 -> 270; 3 no exit, being repaired next to the search
+[04:31:16]     best: 268 frames = 95 in '3b' + transition + 134 in '5' (were 95 + 134); 28970 iterations by 12 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 2959 uncertainty descents with 919 exits)
+[04:31:16]   window 6 '5' + '6' -> 6a  (12 instances)
+[04:31:17]     previous best still works here: 315 frames (12 of 12 instances agree); the next 2 rooms' inputs work after it
+[04:31:17]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 312 -> 318, 313 -> 316, 314 -> 317; 2 died, being repaired next to the search
+[04:34:18]     best: 315 frames = 134 in '5' + transition + 142 in '6' (were 134 + 142); 29943 iterations by 12 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 3061 uncertainty descents with 783 exits)
+[04:34:18]   window 7 '6' + '6a' -> 6b  (12 instances)
+[04:34:19]     previous best still works here: 325 frames (12 of 12 instances agree); the next 2 rooms' inputs work after it
+[04:37:20]     best: 325 frames = 142 in '6' + transition + 144 in '6a' (were 142 + 144); 27381 iterations by 12 instances in 181 s, 1 shared improvements (0 polish, 0 splice, 1 from 3732 uncertainty descents with 1191 exits); kept this one, after which the next rooms' inputs still work (fastest found: 324 frames)
+[04:37:21]   window 8 '6a' + '6b' -> 6c  (12 instances)
+[04:37:22]     previous best still works here: 317 frames (12 of 12 instances agree); the next 2 rooms' inputs work after it
+[04:37:22]     routes of other runs from this entry state (3 tried): exits (frames there -> here): 315 -> 318, 316 -> 319; 1 died, being repaired next to the search
+[04:40:23]     best: 317 frames = 144 in '6a' + transition + 134 in '6b' (were 144 + 134); 28916 iterations by 12 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 3164 uncertainty descents with 911 exits)
+[04:40:23]   window 9 '6b' + '6c' -> 7  (12 instances)
+[04:40:27]     previous best still works here: 301 frames (12 of 12 instances agree); the next 2 rooms' inputs work after it
+[04:40:27]     routes of other runs from this entry state (4 tried): exits (frames there -> here): 300 -> 306; 1 died, 2 no exit, being repaired next to the search
+[04:44:14]     best: 301 frames = 134 in '6b' + transition + 128 in '6c' (were 134 + 128); 28515 iterations by 12 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 2927 uncertainty descents with 606 exits)
+[04:44:14]   window 10 '6c' + '7' -> 8  (12 instances)
+[04:44:16]     previous best still works here: 263 frames (12 of 12 instances agree); the next 2 rooms' inputs work after it
+[04:44:16]     routes of other runs from this entry state (9 tried): exits (frames there -> here): 257 -> 263, 258 -> 264, 259 -> 265, 261 -> 264, 262 -> 268; 4 no exit, being repaired next to the search
+[04:47:17]     best: 263 frames = 128 in '6c' + transition + 96 in '7' (were 128 + 96); 32330 iterations by 12 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 3241 uncertainty descents with 856 exits)
+[04:47:17]   window 11 '7' + '8' -> 8b  (12 instances)
+[04:47:19]     previous best still works here: 248 frames (12 of 12 instances agree); the next 2 rooms' inputs work after it
+[04:47:19]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 240 -> 249, 241 -> 250, 244 -> 250, 245 -> 251; 3 died, 3 no exit, being repaired next to the search
+[04:50:22]     instance 5 (port 32343) is out: TimeoutError('timed out')
+[04:50:22]     best: 248 frames = 96 in '7' + transition + 113 in '8' (were 96 + 113); 30012 iterations by 11 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 3151 uncertainty descents with 547 exits)
+[04:50:22]   window 12 '8' + '8b' -> 9  (11 instances)
+[04:50:24]     previous best still works here: 261 frames (11 of 11 instances agree); the next 2 rooms' inputs work after it
+[04:50:24]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 253 -> 262, 254 -> 263, 256 -> 262, 258 -> 264, 259 -> 262; 4 died, 1 no exit, being repaired next to the search
+[04:53:25]     best: 261 frames = 113 in '8' + transition + 109 in '8b' (were 113 + 109); 31116 iterations by 11 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 3204 uncertainty descents with 744 exits)
+[04:53:25]   window 13 '8b' + '9' -> 9b  (11 instances)
+[04:53:26]     previous best still works here: 245 frames (11 of 11 instances agree); the next 2 rooms' inputs work after it
+[04:53:26]     routes of other runs from this entry state (6 tried): none exits; 6 died, being repaired next to the search
+[04:56:30]     best: 245 frames = 109 in '8b' + transition + 97 in '9' (were 109 + 97); 35244 iterations by 11 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 3696 uncertainty descents with 1353 exits)
+[04:56:30]   window 14 '9' + '9b' -> 10a  (11 instances)
+[04:56:30]     previous best still works here: 240 frames (11 of 11 instances agree); the next 2 rooms' inputs work after it
+[05:02:22]     instance 0 (port 32338) is out: TimeoutError('timed out')
+[05:02:22]     best: 240 frames = 97 in '9' + transition + 104 in '9b' (were 97 + 104); 30302 iterations by 10 instances in 191 s, 1 shared improvements (0 polish, 0 splice, 0 from 4032 uncertainty descents with 819 exits); kept this one, after which the next rooms' inputs still work (fastest found: 239 frames)
+[05:02:22]   window 15 '9b' + '10a' -> 11  (10 instances)
+[05:02:22]     previous best still works here: 349 frames (10 of 10 instances agree); the next 2 rooms' inputs work after it
+[05:05:23]     best: 349 frames = 104 in '9b' + transition + 206 in '10a' (were 104 + 206); 27173 iterations by 10 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 3601 uncertainty descents with 944 exits)
+[05:05:23]   window 16 '10a' + '11' -> 12  (10 instances)
+[05:05:24]     previous best still works here: 404 frames (10 of 10 instances agree); the next 2 rooms' inputs work after it
+[05:05:24]     routes of other runs from this entry state (1 tried): exits (frames there -> here): 403 -> 403
+[05:05:24]     a route from another saved run works here too: 403 frames, and the next rooms' inputs work after it
+[05:08:24]     best: 403 frames = 206 in '10a' + transition + 158 in '11' (were 206 + 159); 24139 iterations by 10 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 3266 uncertainty descents with 1058 exits)
+[05:08:24]   window 17 '11' + '12' -> 12a  (10 instances)
+[05:08:26]     previous best still works here: 350 frames (10 of 10 instances agree); the next 2 rooms' inputs work after it
+[05:08:26]     routes of other runs from this entry state (7 tried): exits (frames there -> here): 343 -> 352, 344 -> 353, 346 -> 355, 348 -> 357, 349 -> 358, 349 -> 358; 1 died, being repaired next to the search
+[05:11:26]     best: 350 frames = 158 in '11' + transition + 153 in '12' (were 158 + 153); 26694 iterations by 10 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 2886 uncertainty descents with 1003 exits)
+[05:11:26]   window 18 '12' + '12a' -> end  (10 instances)
+[05:11:28]     previous best still works here: 426 frames (10 of 10 instances agree); the next 1 rooms' inputs work after it
+[05:11:28]     routes of other runs from this entry state (7 tried): exits (frames there -> here): 419 -> 428, 420 -> 429; 5 died, being repaired next to the search
+[05:15:22]     instance 7 (port 32345) is out: TimeoutError('timed out')
+[05:15:22]     best: 426 frames = 153 in '12' + transition + 234 in '12a' (were 153 + 234); 23260 iterations by 9 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 2329 uncertainty descents with 774 exits)
+[05:15:22]   window 19 '12a' + 'end' -> chapter end  (9 instances)
+[05:15:22]     previous best still works here: 326 frames (9 of 9 instances agree)
+[05:15:22]     routes of other runs from this entry state (4 tried): none exits; 4 no exit, being repaired next to the search
+[05:18:23]     best: 326 frames = 234 in '12a' + transition + 53 in 'end' (were 234 + 53); 25034 iterations by 9 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 2753 uncertainty descents with 150 exits)
+[05:18:24] pass 16: 3495 frames, replay from a fresh load on 2 instances: chapter completed, chapter timer 55.199 s, deaths 0
+[05:18:24] === pass 17 (seed 317, per window: at least 180 s, stop after 180 s without improvement, at most 1440 s; a faster exit that breaks the next rooms' inputs is taken from 25 frames of gain) ===
+[05:18:24]   library: 228 passes, 195 room routes
+[05:18:24]   window 1 '1' + '2' -> 3  (9 instances)
+[05:18:25]     previous best still works here: 243 frames (9 of 9 instances agree); the next 2 rooms' inputs work after it
+[05:18:25]     routes of other runs from this entry state (2 tried): exits (frames there -> here): 237 -> 243, 242 -> 245
+[05:21:25]     best: 243 frames = 90 in '1' + transition + 114 in '2' (were 90 + 114); 31242 iterations by 9 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 3953 uncertainty descents with 747 exits)
+[05:21:25]   window 2 '2' + '3' -> 4  (9 instances)
+[05:21:28]     previous best still works here: 269 frames (9 of 9 instances agree); the next 2 rooms' inputs work after it
+[05:21:28]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 266 -> 272; 4 died, being repaired next to the search
+[05:25:03]     instance 17 (port 32355) is out: TimeoutError('timed out')
+[05:25:03]     best: 269 frames = 114 in '2' + transition + 116 in '3' (were 114 + 116); 27107 iterations by 8 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 2871 uncertainty descents with 761 exits)
+[05:25:03]   window 3 '3' + '4' -> 3b  (8 instances)
+[05:25:05]     previous best still works here: 240 frames (8 of 8 instances agree); the next 2 rooms' inputs work after it
+[05:25:05]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 235 -> 241, 235 -> 241; 3 no exit, 5 died, being repaired next to the search
+[05:28:06]     best: 240 frames = 116 in '3' + transition + 85 in '4' (were 116 + 85); 29863 iterations by 8 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 2992 uncertainty descents with 906 exits)
+[05:28:06]   window 4 '4' + '3b' -> 5  (8 instances)
+[05:28:07]     previous best still works here: 219 frames (8 of 8 instances agree); the next 2 rooms' inputs work after it
+[05:28:07]     routes of other runs from this entry state (9 tried): exits (frames there -> here): 214 -> 220, 217 -> 220; 3 no exit, 4 died, being repaired next to the search
+[05:32:35]     best: 219 frames = 85 in '4' + transition + 95 in '3b' (were 85 + 95); 28889 iterations by 8 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 3016 uncertainty descents with 620 exits)
+[05:32:35]   window 5 '3b' + '5' -> 6  (8 instances)
+[05:32:36]     previous best still works here: 268 frames (8 of 8 instances agree); the next 2 rooms' inputs work after it
+[05:32:36]     routes of other runs from this entry state (6 tried): exits (frames there -> here): 265 -> 271, 266 -> 269, 267 -> 270; 3 no exit, being repaired next to the search
+[05:36:10]     instance 2 (port 32340) is out: TimeoutError('timed out')
+[05:36:10]     instance 1 (port 32339) is out: BridgeError('the game closed the connection')
+[05:36:10]     the window's best inputs do not replay on instance 1 (no answer): pass abandoned
+[05:36:10] === pass 18 (seed 318, per window: at least 180 s, stop after 180 s without improvement, at most 1440 s; a faster exit that breaks the next rooms' inputs is taken from 5 frames of gain) ===
+[05:36:11]   library: 230 passes, 195 room routes
+[05:36:11]   window 1 '1' + '2' -> 3  (6 instances)
+[05:36:12]     previous best still works here: 243 frames (6 of 6 instances agree); the next 2 rooms' inputs work after it
+[05:36:12]     routes of other runs from this entry state (2 tried): exits (frames there -> here): 237 -> 243, 242 -> 245
+[05:39:12]     best: 243 frames = 90 in '1' + transition + 114 in '2' (were 90 + 114); 19815 iterations by 6 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 2756 uncertainty descents with 543 exits)
+[05:39:13]   window 2 '2' + '3' -> 4  (6 instances)
+[05:39:16]     previous best still works here: 269 frames (6 of 6 instances agree); the next 2 rooms' inputs work after it
+[05:39:16]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 266 -> 272; 4 died, being repaired next to the search
+[05:42:45]     instance 15 (port 32353) is out: TimeoutError('timed out')
+[05:42:56]     instance 4 (port 32342) is out: TimeoutError('timed out')
+[05:42:56]     best: 269 frames = 114 in '2' + transition + 116 in '3' (were 114 + 116); 15819 iterations by 4 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 1537 uncertainty descents with 542 exits)
+[05:42:56]   window 3 '3' + '4' -> 3b  (4 instances)
+[05:42:58]     previous best still works here: 240 frames (4 of 4 instances agree); the next 2 rooms' inputs work after it
+[05:42:58]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 235 -> 241, 235 -> 241; 3 no exit, 5 died, being repaired next to the search
+[05:48:52]     instance 6 (port 32344) is out: TimeoutError('timed out')
+[05:48:52]     best: 240 frames = 116 in '3' + transition + 85 in '4' (were 116 + 85); 13854 iterations by 3 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 1060 uncertainty descents with 298 exits)
+[05:48:52]   window 4 '4' + '3b' -> 5  (3 instances)
+[05:48:54]     previous best still works here: 219 frames (3 of 3 instances agree); the next 2 rooms' inputs work after it
+[05:48:54]     routes of other runs from this entry state (9 tried): exits (frames there -> here): 214 -> 220, 217 -> 220; 3 no exit, 4 died, being repaired next to the search
+[05:51:54]     best: 219 frames = 85 in '4' + transition + 95 in '3b' (were 85 + 95); 13010 iterations by 3 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 1030 uncertainty descents with 210 exits)
+[05:51:54]   window 5 '3b' + '5' -> 6  (3 instances)
+[05:51:55]     previous best still works here: 268 frames (3 of 3 instances agree); the next 2 rooms' inputs work after it
+[05:51:55]     routes of other runs from this entry state (6 tried): exits (frames there -> here): 265 -> 271, 266 -> 269, 267 -> 270; 3 no exit, being repaired next to the search
+[05:54:55]     best: 268 frames = 95 in '3b' + transition + 134 in '5' (were 95 + 134); 10226 iterations by 3 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 785 uncertainty descents with 121 exits)
+[05:54:55]   window 6 '5' + '6' -> 6a  (3 instances)
+[05:54:56]     previous best still works here: 315 frames (3 of 3 instances agree); the next 2 rooms' inputs work after it
+[05:54:56]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 312 -> 318, 313 -> 316, 314 -> 317; 2 died, being repaired next to the search
+[05:57:56]     best: 315 frames = 134 in '5' + transition + 142 in '6' (were 134 + 142); 10693 iterations by 3 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 843 uncertainty descents with 160 exits)
+[05:57:57]   window 7 '6' + '6a' -> 6b  (3 instances)
+[05:57:57]     previous best still works here: 325 frames (3 of 3 instances agree); the next 2 rooms' inputs work after it
+[06:00:58]     best: 325 frames = 142 in '6' + transition + 144 in '6a' (were 142 + 144); 11100 iterations by 3 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 1152 uncertainty descents with 409 exits)
+[06:00:58]   window 8 '6a' + '6b' -> 6c  (3 instances)
+[06:01:00]     previous best still works here: 317 frames (3 of 3 instances agree); the next 2 rooms' inputs work after it
+[06:01:00]     routes of other runs from this entry state (3 tried): exits (frames there -> here): 315 -> 318, 316 -> 319; 1 died, being repaired next to the search
+[06:04:00]     best: 317 frames = 144 in '6a' + transition + 134 in '6b' (were 144 + 134); 10511 iterations by 3 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 931 uncertainty descents with 156 exits)
+[06:04:00]   window 9 '6b' + '6c' -> 7  (3 instances)
+[06:04:03]     previous best still works here: 301 frames (3 of 3 instances agree); the next 2 rooms' inputs work after it
+[06:04:03]     routes of other runs from this entry state (4 tried): exits (frames there -> here): 300 -> 306; 1 died, 2 no exit, being repaired next to the search
+[06:07:03]     best: 301 frames = 134 in '6b' + transition + 128 in '6c' (were 134 + 128); 10352 iterations by 3 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 778 uncertainty descents with 164 exits)
+[06:07:03]   window 10 '6c' + '7' -> 8  (3 instances)
+[06:07:06]     previous best still works here: 263 frames (3 of 3 instances agree); the next 2 rooms' inputs work after it
+[06:07:06]     routes of other runs from this entry state (9 tried): exits (frames there -> here): 257 -> 263, 258 -> 264, 259 -> 265, 261 -> 264, 262 -> 268; 4 no exit, being repaired next to the search
+[06:10:06]     best: 263 frames = 128 in '6c' + transition + 96 in '7' (were 128 + 96); 10751 iterations by 3 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 849 uncertainty descents with 241 exits)
+[06:10:06]   window 11 '7' + '8' -> 8b  (3 instances)
+[06:10:08]     previous best still works here: 248 frames (3 of 3 instances agree); the next 2 rooms' inputs work after it
+[06:10:08]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 240 -> 249, 241 -> 250, 244 -> 250, 245 -> 251; 3 died, 3 no exit, being repaired next to the search
+[06:13:08]     best: 248 frames = 96 in '7' + transition + 113 in '8' (were 96 + 113); 12319 iterations by 3 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 970 uncertainty descents with 191 exits)
+[06:13:08]   window 12 '8' + '8b' -> 9  (3 instances)
+[06:13:09]     previous best still works here: 261 frames (3 of 3 instances agree); the next 2 rooms' inputs work after it
+[06:13:09]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 253 -> 262, 254 -> 263, 256 -> 262, 258 -> 264, 259 -> 262; 4 died, 1 no exit, being repaired next to the search
+[06:16:09]     best: 261 frames = 113 in '8' + transition + 109 in '8b' (were 113 + 109); 12815 iterations by 3 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 956 uncertainty descents with 112 exits)
+[06:16:09]   window 13 '8b' + '9' -> 9b  (3 instances)
+[06:16:10]     previous best still works here: 245 frames (3 of 3 instances agree); the next 2 rooms' inputs work after it
+[06:16:10]     routes of other runs from this entry state (6 tried): none exits; 6 died, being repaired next to the search
+[06:19:10]     best: 245 frames = 109 in '8b' + transition + 97 in '9' (were 109 + 97); 16019 iterations by 3 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 1193 uncertainty descents with 343 exits)
+[06:19:10]   window 14 '9' + '9b' -> 10a  (3 instances)
+[06:19:10]     previous best still works here: 240 frames (3 of 3 instances agree); the next 2 rooms' inputs work after it
+[06:22:22]     best: 240 frames = 97 in '9' + transition + 104 in '9b' (were 97 + 104); 12187 iterations by 3 instances in 192 s, 1 shared improvements (0 polish, 0 splice, 1 from 1279 uncertainty descents with 303 exits); kept this one, after which the next rooms' inputs still work (fastest found: 239 frames)
+[06:22:22]   window 15 '9b' + '10a' -> 11  (3 instances)
+[06:22:22]     previous best still works here: 349 frames (3 of 3 instances agree); the next 2 rooms' inputs work after it
+[06:25:45]     instance 14 (port 32352) is out: TimeoutError('timed out')
+[06:25:45]     best: 349 frames = 104 in '9b' + transition + 206 in '10a' (were 104 + 206); 7826 iterations by 2 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 926 uncertainty descents with 205 exits)
+[06:25:45]   window 16 '10a' + '11' -> 12  (2 instances)
+[06:25:45]     previous best still works here: 404 frames (2 of 2 instances agree); the next 2 rooms' inputs work after it
+[06:25:45]     routes of other runs from this entry state (1 tried): exits (frames there -> here): 403 -> 403
+[06:25:45]     a route from another saved run works here too: 403 frames, and the next rooms' inputs work after it
+[06:28:45]     best: 403 frames = 206 in '10a' + transition + 158 in '11' (were 206 + 159); 7463 iterations by 2 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 843 uncertainty descents with 192 exits)
+[06:28:45]   window 17 '11' + '12' -> 12a  (2 instances)
+[06:28:46]     previous best still works here: 350 frames (2 of 2 instances agree); the next 2 rooms' inputs work after it
+[06:28:46]     routes of other runs from this entry state (7 tried): exits (frames there -> here): 343 -> 352, 344 -> 353, 346 -> 355, 348 -> 357, 349 -> 358, 349 -> 358; 1 died, being repaired next to the search
+[06:31:46]     best: 350 frames = 158 in '11' + transition + 153 in '12' (were 158 + 153); 7882 iterations by 2 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 756 uncertainty descents with 269 exits)
+[06:31:46]   window 18 '12' + '12a' -> end  (2 instances)
+[06:31:47]     previous best still works here: 426 frames (2 of 2 instances agree); the next 1 rooms' inputs work after it
+[06:31:47]     routes of other runs from this entry state (7 tried): exits (frames there -> here): 419 -> 428, 420 -> 429; 5 died, being repaired next to the search
+[06:34:47]     best: 426 frames = 153 in '12' + transition + 234 in '12a' (were 153 + 234); 7187 iterations by 2 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 632 uncertainty descents with 164 exits)
+[06:34:47]   window 19 '12a' + 'end' -> chapter end  (2 instances)
+[06:34:48]     previous best still works here: 326 frames (2 of 2 instances agree)
+[06:34:48]     routes of other runs from this entry state (4 tried): none exits; 4 no exit, being repaired next to the search
+[06:37:48]     best: 326 frames = 234 in '12a' + transition + 53 in 'end' (were 234 + 53); 7757 iterations by 2 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 762 uncertainty descents with 27 exits)
+[06:37:49] pass 18: 3495 frames, replay from a fresh load on 2 instances: chapter completed, chapter timer 55.199 s, deaths 0
+[06:37:49] === pass 19 (seed 319, per window: at least 180 s, stop after 180 s without improvement, at most 1440 s; a faster exit that breaks the next rooms' inputs is taken from 25 frames of gain) ===
+[06:37:49]   library: 232 passes, 195 room routes
+[06:37:49]   window 1 '1' + '2' -> 3  (2 instances)
+[06:37:50]     previous best still works here: 243 frames (2 of 2 instances agree); the next 2 rooms' inputs work after it
+[06:37:50]     routes of other runs from this entry state (2 tried): exits (frames there -> here): 237 -> 243, 242 -> 245
+[06:40:52]     best: 243 frames = 90 in '1' + transition + 114 in '2' (were 90 + 114); 10470 iterations by 2 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 1084 uncertainty descents with 144 exits)
+[06:40:52]   window 2 '2' + '3' -> 4  (2 instances)
+[06:40:53]     previous best still works here: 269 frames (2 of 2 instances agree); the next 2 rooms' inputs work after it
+[06:40:53]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 266 -> 272; 4 died, being repaired next to the search
+[06:44:38]     instance 16 (port 32354) is out: TimeoutError('timed out')
+[06:44:38]     best: 269 frames = 114 in '2' + transition + 116 in '3' (were 114 + 116); 6319 iterations by 1 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 341 uncertainty descents with 118 exits)
+[06:44:38]   window 3 '3' + '4' -> 3b  (1 instances)
+[06:44:39]     previous best still works here: 240 frames (1 of 1 instances agree); the next 2 rooms' inputs work after it
+[06:44:39]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 235 -> 241, 235 -> 241; 3 no exit, 5 died, being repaired next to the search
+[06:47:39]     best: 240 frames = 116 in '3' + transition + 85 in '4' (were 116 + 85); 6606 iterations by 1 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 377 uncertainty descents with 86 exits)
+[06:47:39]   window 4 '4' + '3b' -> 5  (1 instances)
+[06:47:40]     previous best still works here: 219 frames (1 of 1 instances agree); the next 2 rooms' inputs work after it
+[06:47:40]     routes of other runs from this entry state (9 tried): exits (frames there -> here): 214 -> 220, 217 -> 220; 3 no exit, 4 died, being repaired next to the search
+[06:50:40]     best: 219 frames = 85 in '4' + transition + 95 in '3b' (were 85 + 95); 6891 iterations by 1 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 392 uncertainty descents with 70 exits)
+[06:50:40]   window 5 '3b' + '5' -> 6  (1 instances)
+[06:50:41]     previous best still works here: 268 frames (1 of 1 instances agree); the next 2 rooms' inputs work after it
+[06:50:41]     routes of other runs from this entry state (6 tried): exits (frames there -> here): 265 -> 271, 266 -> 269, 267 -> 270; 3 no exit, being repaired next to the search
+[06:53:41]     best: 268 frames = 95 in '3b' + transition + 134 in '5' (were 95 + 134); 4580 iterations by 1 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 291 uncertainty descents with 92 exits)
+[06:53:41]   window 6 '5' + '6' -> 6a  (1 instances)
+[06:53:41]     previous best still works here: 315 frames (1 of 1 instances agree); the next 2 rooms' inputs work after it
+[06:53:41]     routes of other runs from this entry state (5 tried): exits (frames there -> here): 312 -> 318, 313 -> 316, 314 -> 317; 2 died, being repaired next to the search
+[06:56:42]     best: 315 frames = 134 in '5' + transition + 142 in '6' (were 134 + 142); 5093 iterations by 1 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 344 uncertainty descents with 139 exits)
+[06:56:42]   window 7 '6' + '6a' -> 6b  (1 instances)
+[06:56:43]     previous best still works here: 325 frames (1 of 1 instances agree); the next 2 rooms' inputs work after it
+[06:59:43]     best: 325 frames = 142 in '6' + transition + 144 in '6a' (were 142 + 144); 4977 iterations by 1 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 400 uncertainty descents with 120 exits)
+[06:59:43]   window 8 '6a' + '6b' -> 6c  (1 instances)
+[06:59:44]     previous best still works here: 317 frames (1 of 1 instances agree); the next 2 rooms' inputs work after it
+[06:59:44]     routes of other runs from this entry state (3 tried): exits (frames there -> here): 315 -> 318, 316 -> 319; 1 died, being repaired next to the search
+[07:02:44]     best: 317 frames = 144 in '6a' + transition + 134 in '6b' (were 144 + 134); 4785 iterations by 1 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 355 uncertainty descents with 94 exits)
+[07:02:44]   window 9 '6b' + '6c' -> 7  (1 instances)
+[07:02:45]     previous best still works here: 301 frames (1 of 1 instances agree); the next 2 rooms' inputs work after it
+[07:02:45]     routes of other runs from this entry state (4 tried): exits (frames there -> here): 300 -> 306; 1 died, 2 no exit, being repaired next to the search
+[07:05:46]     best: 301 frames = 134 in '6b' + transition + 128 in '6c' (were 134 + 128); 4654 iterations by 1 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 282 uncertainty descents with 64 exits)
+[07:05:46]   window 10 '6c' + '7' -> 8  (1 instances)
+[07:05:47]     previous best still works here: 263 frames (1 of 1 instances agree); the next 2 rooms' inputs work after it
+[07:05:47]     routes of other runs from this entry state (9 tried): exits (frames there -> here): 257 -> 263, 258 -> 264, 259 -> 265, 261 -> 264, 262 -> 268; 4 no exit, being repaired next to the search
+[07:08:47]     best: 263 frames = 128 in '6c' + transition + 96 in '7' (were 128 + 96); 4129 iterations by 1 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 241 uncertainty descents with 46 exits)
+[07:08:47]   window 11 '7' + '8' -> 8b  (1 instances)
+[07:08:49]     previous best still works here: 248 frames (1 of 1 instances agree); the next 2 rooms' inputs work after it
+[07:08:49]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 240 -> 249, 241 -> 250, 244 -> 250, 245 -> 251; 3 died, 3 no exit, being repaired next to the search
+[07:11:49]     best: 248 frames = 96 in '7' + transition + 113 in '8' (were 96 + 113); 5863 iterations by 1 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 356 uncertainty descents with 81 exits)
+[07:11:49]   window 12 '8' + '8b' -> 9  (1 instances)
+[07:11:50]     previous best still works here: 261 frames (1 of 1 instances agree); the next 2 rooms' inputs work after it
+[07:11:50]     routes of other runs from this entry state (10 tried): exits (frames there -> here): 253 -> 262, 254 -> 263, 256 -> 262, 258 -> 264, 259 -> 262; 4 died, 1 no exit, being repaired next to the search
+[07:14:50]     best: 261 frames = 113 in '8' + transition + 109 in '8b' (were 113 + 109); 6696 iterations by 1 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 368 uncertainty descents with 70 exits)
+[07:14:50]   window 13 '8b' + '9' -> 9b  (1 instances)
+[07:14:50]     previous best still works here: 245 frames (1 of 1 instances agree); the next 2 rooms' inputs work after it
+[07:14:50]     routes of other runs from this entry state (6 tried): none exits; 6 died, being repaired next to the search
+[07:17:50]     best: 245 frames = 109 in '8b' + transition + 97 in '9' (were 109 + 97); 7293 iterations by 1 instances in 180 s, 0 shared improvements (0 polish, 0 splice, 0 from 414 uncertainty descents with 132 exits)
+[07:17:50]   window 14 '9' + '9b' -> 10a  (1 instances)
+[07:17:50]     previous best still works here: 240 frames (1 of 1 instances agree); the next 2 rooms' inputs work after it
+[07:20:57]     best: 240 frames = 97 in '9' + transition + 104 in '9b' (were 97 + 104); 6111 iterations by 1 instances in 187 s, 1 shared improvements (1 polish, 0 splice, 0 from 485 uncertainty descents with 112 exits); kept this one, after which the next rooms' inputs still work (fastest found: 239 frames)
+[07:20:57]   window 15 '9b' + '10a' -> 11  (1 instances)
+[07:20:58]     previous best still works here: 349 frames (1 of 1 instances agree); the next 2 rooms' inputs work after it
+[07:26:15]     instance 11 (port 32349) is out: TimeoutError('timed out')

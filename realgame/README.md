@@ -78,8 +78,9 @@ Windows replays to the same chapter time on Linux. Everything lives in one folde
    First run of this job (48 instances in three groups of 16, seeded from an 81.35 s run): the first
    pass of one group gave a verified 68.63 s run after 35 minutes, and the best verified run was
    59.52 s after 8 hours, 58.50 s after 14.5 hours, 57.58 s after 17 hours, 57.00 s after
-   22.5 hours and 55.96 s after 31.5 hours (`report/realgame/results/chapter1_best.json`; condensed
-   search log in `chapter1_cluster_log.txt`). The job was preempted once on the way and resumed by itself.
+   22.5 hours, 55.96 s after 31.5 hours and 55.20 s after 50 hours
+   (`report/realgame/results/chapter1_best.json`; condensed search logs in `chapter1_cluster_log.txt`
+   and `chapter1_combined_log.txt`). The job was preempted once on the way and resumed by itself.
 
 Files in `realgame/linux/`: `incontainer.sh` (runs a command in the container, with
 `~/celeste/steamhome` as home so Steam cannot read the real one), `steam_session.sh` (Xvfb + Steam),
@@ -112,8 +113,9 @@ python scripts/realgame_chapter.py --area 1 --final end --hours 8 --window 2    
   (see "Cell kinds" below). `python scripts/realgame_test_solids.py` checks this against the
   running game: it lists the exits whose distance changes and runs a search to those that only
   the new map reaches (in 1A: three side rooms behind dash blocks, reached in 2 to 10 s).
-- Best run of chapter 1 so far: **55.96 s** (3543 frames played, 0 deaths), from the cluster job,
-  in `report/realgame/results/`. The world record is 52.309 s. What was changed in the search and
+- Best run of chapter 1 so far: **55.20 s** (3495 frames played, 0 deaths), from the cluster job,
+  in `report/realgame/results/`. It needs the bridge mod 0.3 (second jump key, crouch dash). The
+  world record is 52.309 s. What was changed in the search and
   what each change gave is logged in [UPDATES.md](UPDATES.md). On a laptop, four full passes of the two-room window search started
   from the 57.58 s run (about an hour each) found nothing faster; the log is
   `report/realgame/results/chapter1_laptop_log.txt`.
@@ -141,7 +143,7 @@ One text line per request, one JSON line per reply.
 | Request | Effect |
 |---|---|
 | `hello` | take control; replies with the mod version and whether every button has a keyboard binding |
-| `step <mask> <n>` | hold the buttons in `mask` for `n` frames (L=1 R=2 U=4 D=8 Jump=16 Dash=32 Grab=64), reply with the state |
+| `step <mask> <n>` | hold the buttons in `mask` for `n` frames (L=1 R=2 U=4 D=8 Jump=16 Dash=32 Grab=64; mod 0.3: second jump key=128, second dash key=256, crouch dash keys=512 and 1024), reply with the state |
 | `reset <area> <room or -> [fast or full]` | `fast`: kill and respawn in the current room. `full`: reload the chapter at that room |
 | `state` | room, timer, deaths, completed flag, player position, speed, dashes, stamina, state |
 | `grid` | solid cells of the current room on the 8 px grid (`rows`), and what each cell is (`kinds`, below) |
