@@ -108,7 +108,7 @@ while [ ! -f "$out/stop-job" ]; do
         say "running $ran"
         bash "$ran" >> "$out/logs/next.txt" 2>&1 &
     fi
-    if pgrep -u "$USER" -f 'scripts/realgame_(chapter|parallel)\.py' > /dev/null; then idle=0; else idle=$((idle + 1)); fi
+    if pgrep -u "$USER" -f 'scripts/realgame_(chapter|parallel|gowu)\.py' > /dev/null; then idle=0; else idle=$((idle + 1)); fi
     [ "$idle" -ge 9 ] && { say "no search has been running for 3 minutes"; break; }
     sleep 20
 done

@@ -709,6 +709,9 @@ def window_pass(pool, a, route_names, out_dir, seed_run, seed, budget, t_hard, o
         if best is None:
             rc.log(f"    no way found through the window in {stats['seconds']:.0f} s: pass abandoned")
             return None
+        if not active:
+            rc.log("    no instance left: pass abandoned")
+            return None
         i = min(active)
         pool.send([i], ("split", best[1]))
         got = pool.gather("splitted", [i], 300).get(i)

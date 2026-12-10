@@ -10,6 +10,8 @@
 #   SEARCH_ARGS  arguments of the independent searches (default: fixed chapter 1 route, seeded from
 #                report/realgame/results/chapter1_best.json)
 #   COOP_ARGS    extra arguments of the cooperative searches; COOP_ARGS_0, COOP_ARGS_1, ... for one group
+#   COOP_SCRIPT_0, COOP_SCRIPT_1, ...   script of one group (default scripts/realgame_parallel.py), e.g.
+#                scripts/realgame_gowu.py for two-room windows; it must take the same arguments
 #   SEED0        seed of the first independent search (default 1000); the next ones add 1000 each
 # A file $CELESTE_OUT/plan.env, if present, is sourced first: it can set any of these for the
 # next (re)start without resubmitting the job.
@@ -38,8 +40,10 @@ for size in "${groups[@]}"; do
     [ "$size" -ge 1 ] || continue
     list="$(IFS=,; echo "${ports[*]:$used:$size}")"
     own="COOP_ARGS_$g"
-    echo "[$(date +%T)] cooperative group $g: $size instances (ports $list) ${!own:-}"
-    "$py" -u scripts/realgame_parallel.py --ports "$list" --hours "$HOURS" --route "$route" --seed_from "$best" \
+    scr="COOP_SCRIPT_$g"
+    scr="${!scr:-scripts/realgame_parallel.py}"
+    echo "[$(date +%T)] cooperative group $g ($scr): $size instances (ports $list) ${!own:-}"
+    "$py" -u "$scr" --ports "$list" --hours "$HOURS" --route "$route" --seed_from "$best" \
         --seed $((100 * g)) --share "$out" --out "$out/coop_$g" ${COOP_ARGS:-} ${!own:-} > "$out/logs/coop_$g.txt" 2>&1 &
     used=$((used + size))
     g=$((g + 1))

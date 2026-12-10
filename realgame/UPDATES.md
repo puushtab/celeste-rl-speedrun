@@ -44,6 +44,38 @@ chapter time does not contain.
 
 ## Updates
 
+### 2026-12-09
+
+**Bridge mod 0.3 in the main game folder.** `~/celeste/game/Mods/CelesteRLBridge/CelesteRLBridge.dll`
+is now the mod 0.3 (the same file as `realgame/mod/bin` and `~/celeste/game_fw`); the file of
+before is kept as `~/celeste/game/Mods/CelesteRLBridge.dll.v01.bak`. Every instance started by
+`search_job.sh` can now replay the 55.199 s run and use the second jump key and the crouch dash.
+
+**Cause of the game hangs of 7-8 Dec** (read in `new_31874558/logs/game_*.txt`). A savestate of
+SpeedrunTool starts failing with `OverflowException` in `FMOD.Studio.HandleBase.GetHashCode()`
+(reached through `SaveLoadAction.ReleaseEventInstances`), the mod then fails to recover, and some
+time later the game stops answering. In three games read, the first failure came after 64,691,
+95,668 and 96,656 saves, 2.5 to 3.2 hours after the start. Nearly all of these saves are the slot
+`g` of the uncertainty descents: 118,357 of the 122,405 saves of one game. A game of the main
+search made 40,651 saves and 3.46 million loads in 22 hours with no failure, so it is the saves
+that count, not the loads. This is read from the logs of four games; no test was run to reproduce
+it. In that same game the saves other than `g` were 4,048 in five hours, fewer per hour than in the
+main search, so a window search without descents should stay far below these counts.
+
+**Search relaunched: job 32437267** (output in `runs/32437267`, plan in its `plan.env`): 64
+instances, 22 hours, all starting from the 55.199 s run and sharing their runs.
+
+| Group | Instances | Search |
+|---|---|---|
+| 0, 1, 2 | 16 each | room by room (`realgame_parallel.py`), the three depths per room of 6-7 Dec, new seeds |
+| 3 | 16 | two-room windows with the buttons of mod 0.3 (`realgame_gowu.py --window 2 --extra --gowu 0`); also reads the runs and room library of `runs/31874558` and `runs/new_31874558/combined` |
+
+No uncertainty descents (they kept nothing on 7-8 Dec and their saves are what made the games
+hang) and no search seeded from the TAS (no gain in 17 passes). Changes for this:
+`strategy.sh` takes `COOP_SCRIPT_<g>` to run another script for one group, `search_job.sh` also
+counts `realgame_gowu.py` as a running search, and a window pass with no instance left is abandoned
+instead of ending the search with an error.
+
 ### 2026-12-07, evening
 
 | Update | Option | Where |
@@ -157,14 +189,14 @@ End of the job (8 Dec, 08:59; the job ended by itself when the main search's hou
   none kept. No run without the descents was made on the same instances, so this is a count, not a
   comparison.
 - The 55.199 s run presses the buttons of mod 0.3 on 218 frames, so it only replays on a game
-  started from `~/celeste/game_fw`. It uses nothing from the TAS.
+  with the mod 0.3 (`~/celeste/game_fw`, and `~/celeste/game` since 9 Dec). It uses nothing from the TAS.
 - Defect, not fixed: game instances of the two new searches stopped answering one after the other,
   each just after a savestate load (180 s without a reply, then the instance is out): 20 in the
   combined search and 21 in the TAS search over the night, none in the main search. The combined
   search went from 18 instances to 12 by 03:30 and ended at 07:26 with none left; the TAS search
-  ended at 08:27 the same way. The fix of 23:20 covers the refused load, not this hang. The cause is
-  not known; the difference with the main search is the savestate of the uncertainty descents (slot
-  `g`, saved and loaded several times per descent) and the mod 0.3 game folder.
+  ended at 08:27 the same way. The fix of 23:20 covers the refused load, not this hang. The cause
+  was read from the game logs on 9 Dec: the number of savestate saves of the uncertainty descents
+  (see 2026-12-09).
 - The game logs of the new searches are about 200 MB each (one line per savestate load), about 7 GB
   in `new_31874558/logs/game_*.txt`.
 
