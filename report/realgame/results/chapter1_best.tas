@@ -1,4 +1,4 @@
-# Real-game run found by celeste-rl-speedrun: area 1, room 1, 3495 frames (58.25 s) from control to the room exit.
+# Real-game run found by celeste-rl-speedrun: area 1, room 1, 3488 frames (58.13 s) from control to the room exit.
 #Start
 console load 1
    1
@@ -94,91 +94,115 @@ console load 1
    1,L,J,X,G
    3,R,D,J,X,G
   39
-   1,R,D,X,G
-   1,L,D,X,G
-   1,R,U,X
-   1,R,U,X,G
+   1,L,R,J,X
    1,R,U,J,X
-   1,R,D
-   1,L,U,X,G
-   1,R,D,G
-   1,R,U,X
    1,U
-   1,R,U,D,X,G
-   1,J,X
-   1,L,R,J,X,G
-   1,L,D,X
-   1,U,G
-   1,R,D
-   1,D,X,G
-   1,R
-   1,L,D,J
-   1,R,U,D,J,G
-   1,R,X
-   1,R,U,X,G
-   1,R,U,D,Z
-   1,R,U,X,G
-   1,R,D,J,G
-   1,L,D,X,G
-   1,R,U,X
-   1,R,D,J,G
-   3,R,D,J
-   2,R,J
-   1,D,J
-   4,R,D,J
-   2,L,R,U,X
-   1,R,D
-   1,L,U,X
-   1,R,U,X
-   1,R,J,X,G
-   1,R,J,G
-   1,X
-   1,L,U,J,X,G
-   1,R,U,J,X
-   1,L
-   1,D,J,X
-   1,R,D,J,G
-   1,R,D,J
-   1,R,D,J,G
-   1,R,U,D,J,G
-   1,R,U,J,G
-   1,R,G,Z
-   1,R,U,J,X,G
-   1,R,D,X,G
-   3,R,D,J
-   1,R
-   7,R,U,X,G
    1,L,R,D,J,G
-   1,R,D,J,G
-   1,U,D
-   1,L,U,J,X,G
-   1,J
-   1,R,U,J,G
-   2,R,U,G,K
-   3,R,U,J,G
-   8,U,X
-   1,R,U,D,X,G
-   1,R,D,G
-   2,U,G
+   1,J,X
+   1,U,G
    1,R,U,X
-   3,R,D,G
-   1,R,U,D,X
-   1,R,D,J
-   1,R,D,J,Z
-   5,R,U,J,X
-   1,L,D,J
-   2,L,R,D,J
-   2,L,J,X,G
-   1,L,D,J
-   2,L,R,U,J
+   1,R,X
+   1,R,D
+   1,G
+   1,U
+   1,U,X,G
+   1,U,J,G
+   1,R,U,X
+   1,R,U,J,G
+   1,R,U,D
+   1,L,U
+   1,R,U,J,G
+   1,D,J,X
    1,R,U,J
-   1,R,D,X
-   1
-   1,U,D,J,G
-   1,R,D,J,X
-   2,D,J,G
-   3,U,J,G
+   1,R,D,X,G
+   1,R
+   1,R,U
+   1,U,X,G
+   1,R,U,J,X
+   1,R,U,X
+   1,R,D,J,G
+   1,R,U,J,G
+   1,R,J,G
+   1,R,D,J
+   1,R,D,J,G
+   1,D,J,G
+   2,R,J
+   1,R,U,J,G
+   1,D,J
+   2,U,D,X
+   2,L
+   1,R,U,G
+   1,L,J
+   1,L,U,J,G
+   1,R,D,J,G
+   1,L,X,G
+   1,R,G
+   1,R,J,X,G
+   1,R,U,X
+   1,L,U,J,G
+   1,R,X,G
+   1,R,J,G
+   1,R,U,J
+   1,R,U,J,X,G
+   2,R,U,D,G
+   1,R,U,J,G
+   1,R,D,X,G
+   1,R,U,G
+   1,R,J,G
+   1,R,D,G
+   1,R,U,J,X
+   1,R,U,D,J,G
+   1,R,X,G
+   1,R,U,X
+   1,L,R
+   1,R,D,J
+   1,R,X,G
+   1,R,U,X
+   1,R,U
+   1,R,D,X,G
+   1,L,U,J,X,G
+   1,R,D
+   1,U,X
+   1,R,J,G
+   1,D,J,G
+   1,U,J,G
+   1,L,U,J,G
+   1,U,J,G
+   1,R,J,G
+   1,L,R,D,J
+   3,D,X
+   1,U,D,X,G
+   1,U,J
+   3,U,X
+   1,R,U,D,G
+   1,L,U
+   1,R,D,G
+   1,D,G
+   1,D,X,G
+   1,X
+   1,L,U,G
+   1,D
    1,L,D,J
+   1,R,U,J
+   1,R,U,J,G
+   1,R,D,J,G
+   1,L,R,U,J,G
+   1,L,U,D,J,X
+   1,R,U,D,J,X
+   1,J,X
+   1,U,J
+   1,R,J,G
+   1,R,J,X,G
+   1,D,J,G
+   1,R,U,J,G
+   1,R,U,J
+   1,R,J
+   1,L,D,X
+   1,D,X,G
+   1,R,U,G
+   1,J,X,G
+   1,U,D,J,X
+   6,D,J,G
   39
    1,R,U,G
    1,D,G
@@ -291,159 +315,177 @@ console load 1
    1,R,D,J
    2,R,U,G
   39
-   1,D,J
-   1,U,G
-   1,D,J
-   1,L,U,X
+   1,D,K
+   1,L,U,G
+   1,D,J,Z
+   1,L,U,Z
    1,L,X
-   1,L,U,D,X,G
+   1,L,U,D,G,Z
+   1,R,J,G
    1,L,D,J,X
-   1,R,J,G
    1,L
+   1,L,U,J,K
    1,U,G
-   1,L,U,J
-   1,L,R,X
-   1,R
+   1,L,R,Z
    1,R,U,X
+   1,R
    1,R,J,G
-   1,U,J
+   1,U
    1,D,X,G
    1,L,U,J,X
    1,L,R,U,G
    1,L,U,J,X,G
    1,R,D,J,X
-   1,L,U,J,X
    1,X
-   1,L,R,U,X,G
+   1,L,U,X
    1,L,D
+   1,L,D,X
    1,R,U,D,J
    1,U,D,J,X,G
-   1,R,J,G
+   1,R,G,K
    1,R,D,J,G
    1,J,G
    1,R,D,J,X
-   1,J,X,G
-   1,U,D,J,X,G
-   1,U,J,X
+   1,L,J,X,G
+   1,L,U,J,X
+   1,U,J,Z
    1,L,U,D,J,X
-   1,D,X,G
+   1,D,G,Z
+   1,L
    1,L,R,U,J
-   1,L,R
-   1,R,J,X,G
+   1,R,X,G,K
    1,U
    1,L,R
-   1,G
+   1,U
    1,R,U,G
    1,R,X,G
+   1,R,D,G
    1,R
-   1,D,G
    1,R,D,X,G
-   1,L,U,X
-   1,L
-   1,R,D,J,X
+   1,L,U,X,G
+   1
    1,U,J,X
-   2,R,U,D,G
-   2,R,U,X
+   1,R,D,J,X
+   3,R,U,D,G
+   1,R,U,X
    2,R
    2,R,D
    1,R,J
    1,R,U,J
-   1,R,U,G
-   1,R,U,X,G
-   3,R,J
+   1,R,D,G,Z
+   1,R,U,G,Z
+   1,R,J,G
+   1,R,J
+   1,L,R,J,G
    1,R,U,D,J
    1,R,D,J
    3,L,U,J,G
    1,L,D,X
    1,L,R,D,J,X
-   1,L,D,J,X,G
+   1,L,D,J,X,K
    1,L,D,J,G
    1,U,X,G
-   1,L,U,D,J,X
+   1,L
    1,L,R,X,G
-   1,R,X
    1,D,X
-   1,L,R,U
    1,R,D,G
-   1,R,U,D,X
+   1,R,U,X
+   1,L,R,U
    1,X,G
    1,U,D,G
    1,J
-   4,R,U,D,J,X,G
-   1,D,J,X,G
+   1,R,D,J,X,G
+   3,R,U,D,J,X,G
+   1,R,D,J,X,G
+   1,L,R,X,K
    1,L,R,J,X
-   2,R,J,X
+   1,L,X,G
+   1,R,G,K
+   1,R,X,G
   39
-   1,R,J
-   1,R,D,G
-   1,R,U
-   2,R,U,D
-   2,R,D
-   1,R,U,D,J,X,G
-   1,R,J,X
-   1,R,U,X
-   1,R,U,J,X,G
-   1,R,U,J
-   1,L,R,D,J,X,G
-   1,R,U,J,X
-   1,R
-   1
-   1,R,U,D,J,X,G
-   1,R,J,X,G
-   1,L,U,D,G
-   1,D,J,X,G
-   1,R,D,X
-   2,J
-   1,L,D,G
-   1,R,J,X
-   2,R,D,J,X
-   1,R,J,G
-   1,L,U,J,G
-   6,L,R,D,J,G
-   1,L,U,D,J,G
-   1,R,D,J,X
-   1,U,D,G
-   2,R,U,D,J,G
-   1,U,J,G
-   2,R,U,J
-   3,L,D,X,G
-   2,R,G
-   1,L,U,G
-   5,D,J,G
-   2,J,X
-   2,U,J
-   1,J,X
-   1,L,R,D,J,X
-   3,J,X
-   2,U,J,X,G
-   2,L,R,U,J,X
-   2,R,D
-   3,R,D,J,X,G
-   2,R,D,J
-   1,R,D,X,G
-   1,R,U
-   1,R,D,X,G
-   1,R,U,J,G
-   1,R,G
-   1,D,X,G
-   1,R,U,X
-   1,X,G
-   1,D,J,G
-   2,R,U,J,X
-   1,J,G
-   1,L,R,U,X
-   1,L,X
-   1,U,G
-   2,D,J,G
-   1,U,J,G
    1,R,U,X,G
-   1,R,J,G
-   2,R,D,J,X
-   1,R,U,J,G
+   1,R
+   1,R,X
+   1,D,J,X,G
+   1,R,U,J
+   1,R,U,X
+   2,R,U,J
+   1,R,D,J,G,Z
+   1,U,J
+   1,R,U,G
+   1,R,U,J,Z
+   1,U,X,G
+   1,J,X,G
+   2,R,U,D,J,X,G,Z
+   1,R,J,X,G
    1,L,U,J,X
-   3,L,J,X
-   1,L,J
-   2,U,J,G
+   1,U,J,X,G
+   1,L,D,J,X
+   1,L,R,J,X
+   1,X
+   2,R,U,J,X
+   1,R,D,J,X
+   1,L,J,X,G
+   2,R,J,X,G
+   2,R,D,J
+   2,L,U,J
+   1,L,U,D,J,G
+   1,D,X
+   1,U,D,J,K
+   1,R,D
+   1,D,G
+   1,U
+   1,U,J,X,G
+   1,G
+   1,L,R
+   1,L,R,D,G
+   1,L,R,D,X,G
+   1,D,J
+   2
+   1,D,X,G
+   2,J,X,G
+   1,R,D,J,X
+   2,D,G,K
+   1,R,J,X
+   2,J
+   1,L,R,J,X,G
+   1,U,J,X
+   1,R,U,J
+   1,U,J,X
+   2,L,R,U,K
+   2,J,X,G
+   1,U,X,G
+   1,R,U,D,G
+   1,R,G
+   1,R,D,X,G
+   1,R,U,D,X
+   1,R,U,D,G,K
+   1,R,J
+   1,R,J,X
+   1,R,U,D,X,G
+   1,R,X,G
+   1,R,U
+   1,R,U,J,G
+   1,R,D,J
+   1,R,D,X,G
+   1,U,D,J,X
+   1,R,U,J
+   1,R,U,J,X
+   2,R,U,J,X,Z
+   1,D,J,X,G
+   1,R,J,G
+   1,R,D,X,G
+   1,L,U,J,X
+   3,J,X,G
+   1,R,U,D
+   1,L,D
+   2,R,D,J
+   1,R,U,J,G
+   1,R,J
+   1,L,U,J,X,G
+   1,L,D,J,X
+   2,L,D,J,X,G
+   2,R,D,X
   39
    1,R,J,X
    1,D,X
@@ -1316,9 +1358,9 @@ console load 1
   39
    1,R,U,D,X,G
    1,R,D,J
-   1,R,D,X,G
-   1,R,X
+   1,R,D,G,Z
    1,R,G
+   1,R,X
    1,R,D,X
    1,R
    3,R,U,D,G
@@ -1330,248 +1372,257 @@ console load 1
    1,L,J
    1,L,U,D,G
    1,R,G
-   2,J,X
+   1,J
+   1,X,K
    1,R,D,J
-   1,D,X,G
-   1,L,R,D,X
-   1,J,X,G
+   1,L,D,X,G
+   1,L,R,D,X,Z
+   1,D,G,Z
    1,U,D,J,X,G
    1,J,G
    6,R,D,G
-   1,R,J
-   4,R,U,D
-   5,R,D
-   1,R,U,J,G
-   1,R,J
-   3,L,G
+   3,R,J
+   1,R,U,D
+   6,R,D
+   1,R,U,G
+   1,R,J,G
+   4,L
+   2,R,U,J,G
    1,R,D,J,G
    2,R,U,J
-   3,R,U,J,G
    1,R,U,D,J,G
    1,L,J
    1,L,R,U,D
-   2,R,D,G
+   2,R,D
    1,J,G
    1,R,U,J,G
    1,U
    1,R,J,G
-   1,L,R,J
+   1,L,R,K
    1,R,U
-   1,L,R
+   1,L,R,G
    1,R
    3,D,J
-   3,R,J
    1,R,U,D,J
+   3,R,J
    1,R,D
    1,U,D,J,G
    1,J
+   1,U,J,G
    3,L,D,J,G
-   2,U,J
+   1,U,J
+   1,J,K
    1,J
-   3,L,D,J,G
+   2,L,D,J,G
+   1,U,D,J
    1,D,J
-   1,U,D,J
-   1,J
    1,L,J,G
+   1,J
    1,L,J,X
-   1,R,U,D,G
+   1,D,J,X
    1,U,X,G
-   1,U,D,J
-   1,U,X
-   1,L,R,U,X
-   3,L,U,D,X,G
-   2,J,G
-   4,R,D,J
+   1,U,J,G
+   1,U,Z
+   2,R,D
+   1,U,G
+   1,L,U,D,X,G
+   1,G,K
+   1,J,G
+   2,R,D,X
+   1,R,D,K
+   1,L,R,D,J
   39
-   1,L,D,J
-   1,L,D,J,G
+   2,L,D,J
    1,L,D,J,X,G
    1,L,U,J,X
-   1,X
-   1,R,U,J,G
-   1,U,J
    1,R,D,J
+   1,R,U,J,G
+   1,D,J,X,Z
    1,J,X,G
-   1,D,J
    1,L,D,J,X,G
+   1,D,J
    1,R,D,J,G
    1,L,U,J
    1,R,U,J
    1,L,R,U,J,G
-   1,L,G
+   1,L,J,G
    1,L,D,G
-   1,L,R,D,Z
-   1,U
+   1,L,R,Z
+   1,L,U
    1,R,J,G
-   1,R,D,J
+   1,R,D,J,Z
    1,X,G
    1,R
-   1,R,U,G
-   1,D
-   1,R,D,X,G
-   1,L,R,D
+   1,L,U,X,G
    2,R,G
-   1,L,G,Z
+   1,U,X,G
+   1,L,D,G
+   1,L,X
+   1,L,X,G,Z
    1,R,J,G
    1,R,U,D,J,X,G
-   2,R,D,J
-   1,R,U,D,J
-   4,R,J
-   3,R,D,J
-   1,R,U,K
+   3,R,U,D,J
+   2,R,J
+   1,R,K
+   1,R,J
+   3,R,D,K
+   1,R,K
    1,R,J,G
    1,L,J
    1,L,U
-   1,R,D,J,G
+   1,L,R,D,G,K
    1,X
+   1,R,U,J,Z
    1,L,D,G
-   1,R,U,J,X
    1,D
    1,U,D,G
-   1,R,D
+   1,L,R,D
    1,L,U,X,G
    1,U,G
-   1,R,D,J,X,G
+   1,L,J
    1,L,G,Z
    1,R,U,J
-   1,U,J,X
    1,L,U,X
-   1,D,J,X,G
-   1,L,R,U,X
+   1,U,X,K
+   1,R,D,X,G
+   1,L,U
    1,U,D,J
-   1,L,J,G,K
+   1,J,G,K
    1,U,J
    1,U,D,J,X,G
-   1,J,X,G,K
+   1,X,G,K
    1,J,G
    1,R,D,Z
-   1,D,X
-   1,U,X,G
-   1,R,D,G
+   1,D,Z
+   1,U,J
+   1,R,D,J,G
    1,G
-   1
+   1,D,X
    1,R,D,X,G
    1,R
-   1,U,Z
-   1,R,Z
-   1,X,G
+   1,U,D,X
+   1
+   1,Z
    1,D,J,Z
+   1,R,U,J,G,Z
    1,R,U,X,G
-   1,R,U,J,X,G
    1,U,X
    1,R,J,X,G
-   1,R
    1,R,G,Z
-   1,R,D,X
    1,R
-   2,R,U,X,G
+   1,R,X
+   1,R
    1,R,D,X,G
-   2,R,D,J,X,G
-   1,R,J,G
-   2,R,D
-   1,R,U,K
-   1,X
-   2,U,J,G
-   2,R,D
-   2,L,D,X,G
-   1,D,X,G
-   1,D,X
+   2,R,U,G,Z
+   1,R,D,J,X,G
+   1,R,G,K,Z
    1,L,U
-   2,D
-  39
-   1,R,U,D,G
-   1,R,U,J,G
-   2,R,G
-   1,L,D,X,G
-   1,R,J,X,G
-   1,L,U,J,G,K
-   1,L,D,X
-   1,R,U,D,X
-   1,U,D
-   1,R,U,G
-   1,L,U,J,G
-   1,L,D,J,G,Z
-   1,R,U,J,G,Z
-   1,U,X,G
-   1,U,J,G
-   1,D,G
-   1,G
-   2,L,X,G
-   1,D,J,X,G
-   1,L,U,D,J,G
-   2,U,J,X,G
-   1,X,G
-   1,L,D,J,G
-   1,L,D,Z
-   1,L,D,X
-   1,R,U,G
-   1,L,R,U,X,G
-   1,R,U,D
-   1,G
-   1,L,U,D
-   1,L,D,X,G
-   1,L,R,D,J
-   1,L,R,Z
-   1,L,J
    1,R
+   1,R,D
+   1,R,K
+   1,Z
+   2,U,J,G
+   3,R,D
+   1,L,U,X,G
+   2,D,X,G,Z
+   1,D,X,Z
+   1,D
+   1,L,U
+  39
+   1,R,U,D
+   1,R,U,G
+   1,J,X,G
+   1,R,U,X,G
+   2,L,D,X,G
+   1,R,D,X,G
+   1,D,G
+   1,R,U,D,X
+   1,U,X
+   1,R,X
+   1,R,J,X,G
+   1,L,U,X,G
+   1,U,J
+   1,R,U,J,X,Z
+   1,L
+   1,J,X
+   2,L,R,D,X,G
+   1,D,J,X,G
+   1,U,D,J,G
+   1,L,U,D,J,G
+   1,D,J,X,G
+   1,G
+   1,L,D,J,X,G
+   1,U
+   1,L,D,G,Z
+   1,R,U,D,X,G
+   1,L,R,D,X,G
+   1,L,U,G
+   1,L,D
+   1,R,G
+   1,L,D,X
+   1,L,Z
    1
-   1,L,R,U,D,Z
-   1,U,X,G
-   1,L,G
+   1,L,U,G
+   1,R,X,G
+   1,R,G
+   1,D,X
+   1,L,D,G
+   1,L,R,U,D
    1,R,D,G
    1,J,G
-   1,R,J,G,Z
-   1,R,D,J,X
-   1,R,D,J,X,G
    1,R,J
-   1,R,D,J
+   3,R,D,J,X
+   1,R,J
+   1,R,U,J,G,K
    2,R,U,K
+   1,R,D,K
+   1,R,U,J,G
    1,R,D,J
    1,R,U,J,G
    1,R,D,J
-   1,R,U,D,J,G
-   2,R,U,G,K
-   1,R,U
-   6,R,J
-   1,R
-   1,R,K
-   2,R,U,D,G
-   1,R,X,G
-   1,R,D,X,K
-   1,R,X
-   1,R,D,J,G
    1,R,U,J,G
-   1,U,G
-   1,L,U,J,X,G
-   1,L,D,J,X
-   1,L,G
-   2,R,U,G
-   1,L
+   1,R,U,J
    1,R,D
-   1,U,J,X
-   1,L,G
-   1,L,D,X
-   1,L,U,J,X
-   1
-   1,U,D,G
-   1,U,X
-   1,U
-   1
-   1,J,X,G
-   1,L,U,J,X,K
-   4,L,J
-   1,L,R,X,G
-   1,L,R,J,X,G
    1,R,U,J,G
-   1,L,D,J
-   1,U,D,J
-   3,U,J,G
+   1,R,U,J
+   2,R,J,G
+   3,R,U,D,G
+   1,R,J
+   1,X
+   1,L,R,D,J,X
+   1,U,J
+   1,R,D,J
+   1,R,U,G
+   1,L
+   1,L,U,J
    1,L,J
-   1,L,D,J,X
-   1,L,J
-   1,L,D,J,X
-   4,U,X,G
+   1,U,J,G
+   1,L,D,J,G
+   1,L,J,X,G
+   1,R,U,J,G
+   1,L,U,J,G
+   1,R,U,J,X
+   1,L,R,U,X,G
+   1,D,X,G
+   1,D,G
+   1,L,U,J,G
+   1,L,U,X
+   1,L,X
+   1,D,X
+   1,G
+   1,L,X
+   1,L,U,D,X,K
    4,L,J
+   1,L,D,X
+   1,L,U,D,J
+   1,R,G
+   1,X
+   1,U,J,X
+   3,D,X
+   4,R,D,X
+   4,R,U,G
+   3,J
+   1,X
   39
    1,R,U
    1,R,D,Z
@@ -1759,105 +1810,98 @@ console load 1
    6,D,J,X,G
   10,D,J,G
   39
-   1,U,G
-   3
+   4,D
    4,L,U,J,G
-   1,L,J
-   1,L,K
-   1,L,D,K
-   5,R,J
-   1,U,X,G,K
-   1,U,X,G
-   2,L,Z
+   4,L,J
+   4,R,J
+   2,L,U,X
+   2,L,X
    3,L,G
+   2,L,X
    2,L,X,G
-   1,L,U,X,K
-   1,L,U,X
    1,L,D,X,G
-   1,U,J,G,Z
-   2,L,D,J,G
+   1,U,J,G
+   1,L
+   1,L,D,J,G
    1,R,U,J,G
    1,L,D
    1,R
    1,L,R,D,G
    1,L
    1,L,U
-   1,L,U,D,J,G
-   1,X
+   1,L,D,J,G
+   1,R,U,D,J,X
    1,L,D,J,X
    1,L,J,X
    1,J,G
    1,U,J,X,G
-   1,R,X,G
+   1,L,R,X,G
    1,L,U
-   1,L,Z
-   1,L,U,X,G
-   1,U,D,G,Z
+   1,L,X
+   2,L,D,G
    1,L,G
-   1,D,G,K
-   1,L,U,G,Z
-   1,R,D,J
-   1,R,U,G
-   1,L,D,J
+   1,D,J,G
+   2,U,X,G
+   1,R,J,G
    1,L,J,X,G
+   1,L,D,J
    1,R,U,D,J,X
-   5,R,J
-   1,R,K
-   1,U,D,X,G,K
+   6,R,J
+   1,U,D,J,X,G
    1,D,J,G
    1,L,U,J,G
    2,R,J,G
-   1,L,D,X,G,K
+   1,L,D,J,X,G
    1,J,X,G
    1,R,U,J,G
+   1,L,R,D,X
    1,L,R,D,X,G
-   1,U,X,G
    1,U,D,J,X,G
    1,L,R,D,J,G
    1,D,J,G
    1,L,U,D,J,X
-   1,L,U,D,J,X,Z
+   1,U,J,X
    1,L,U,D,J
    1,L,D,X
    1,L,U,X,G
-   1,L,U,J,X,G
-   6,L,U,G
-   1,U,X,G
+   1,L,U,J,G
+   7,L,U,G
    1,L,U,X,G
    1,L,D,X
    5,L,D
   16,L,J
-   1,L,U,Z
+   1,L,U,X
    9,L,U
-   2,L,R,X
-   2,L,J,G
+   2,R,X
+   1,R,U,J,X,G
+   1,L,J,G
    1,L,U,J,G
    1,L,U,D,G
-   1,L,J,K
-   1,L,D,G
-   1,L,U,X
-   2,L,D,X,G
-   1,L,U
-   1,L,U,X
-   1,L,X,G,Z
-   1,L,U,Z
-   1,L,U,J,G
+   1,L,J
+   1,L,G
+   1,L,D,X
+   1,L,D,X,G
    1,L,X
-   1,L,D,X,G,K
-   1,L,U,J
-   1,L,R,D,G
-   1,U,G
+   1,L,U,X
+   1,L,X
+   1,L,X,G
+   1,L,X
+   1,L,U,X
+   1,L,U,J,G
    1,L,D,J,X,G
+   1,L,U,J
+   1,L,D,G
+   1,L,U,D,J,G
+   1,U,G
    1,L,J
    1,L,U,J
-   1,R,U,J
    1,L,D,J
-   1,R,U,D,J
-   1,L,U,J
+   2,R,U,D,J
+   1,L,J
    1,R,D,J,X,G
-   1,L,D,J,X
+   1,D,J,X
    1,R,U,J
-   1,L,U,J,X
+   1
    1,U,G
    1,D,J,X,G
    1,U,X,G
@@ -1868,13 +1912,13 @@ console load 1
    1,U,X,G
    1,D,X
    1,R
-   4,D,J,Z
-   1,U,D,J,G
+   1,U,D,J
+   4,D,J,X
+   2,R,U,D,J
    1,L,U,J
-   1,R,U,D,J
+   1,R,J,X,G
    1,J,X,G
-   3,L,U
-  38
+  39
    2,R,G
    1,J,Z
    1,R,U,X,K
@@ -2137,17 +2181,9 @@ console load 1
    1,R,D,J
    1,L,J,X
    1,L,U
-   1,D,X
-   1,L,X
-   1,L,D
-   3,L,U,X
-   5,L,U,X,G
-   3,L,U,X
-   1,L,U,X,G
-   1,L,U,D,X
-   1,D,X
-   1,L,U,X,G
-   1,L,R,U,G
+   1,L,D,X
+   3,L,D
+  12,L,J
    1,R,U,J,G
    1,L,U,D,X
    1,X,G
@@ -2158,7 +2194,7 @@ console load 1
    1,R,D,X
    1,U,G
    1,L,R,U,J
-   1,R
+   2,R,U,X,G
    1,L,R,D,J,X,G
    1,D,X
    2,L,U,X,G

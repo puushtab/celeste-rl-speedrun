@@ -76,6 +76,76 @@ hang) and no search seeded from the TAS (no gain in 17 passes). Changes for this
 counts `realgame_gowu.py` as a running search, and a window pass with no instance left is abandoned
 instead of ending the search with an error.
 
+### 2026-12-10
+
+**Best run: 55.080 s** (3488 frames played, 0 deaths), from job 32437267, replayed from a fresh
+chapter load by all five groups. It is 7 frames faster than the 55.199 s run the job started from.
+Per room against that run, in timer frames: room 2 113 (was 114), 3b 92 (95), 9 96 (97), 9b 103
+(104), 11 158 (159), 12a 232 (234), and room 4 one frame slower, 86 (85). It presses the buttons of
+mod 0.3 on 236 frames and uses nothing from the TAS.
+
+Which group replayed each new time first (the times are ends of passes):
+
+| When | Chapter timer | Frames played | Group |
+|---|---|---|---|
+| 12-09 17:31 | 55.182 s | 3494 | 3, two-room windows |
+| 12-09 19:59 | 55.165 s | 3493 | 2, room by room |
+| 12-10 00:33 | 55.148 s | 3492 | 1, room by room |
+| 12-10 04:59 | 55.131 s | 3491 | 3, two-room windows |
+| 12-10 05:51 | 55.114 s | 3490 | 0, room by room |
+| 12-10 07:39 | 55.080 s | 3488 | 0, room by room |
+
+**What the two options of 9 Dec gave, 12 hours after the switch: nothing that can be credited to
+them.** No new time was first replayed by group 2 (finer speed bands, from 22:46) or by group 4
+(three-room windows, from 22:49). Group 4 searched `6 + 6a + 6b` and `6a + 6b + 6c` in every pass,
+up to 20 minutes per window and about 115,000 iterations each time, and the four rooms are still
+played in 142, 144, 134 and 128 timer frames (the TAS: 109, 147, 99, 102). The exit of room 6 at
+the top of its right edge was not found. The gains above are single frames in rooms the search was
+already polishing, and the route is the same as before. The job ran on one node from 21:11 on 9 Dec
+without another preemption, no instance stopped answering, and no log has an error.
+
+### 2026-12-09, evening
+
+**Paths of our run and of the TAS compared** (analysis only; files in `runs/new_31874558/tas/compare`,
+which no search reads). Both were replayed on one extra game and recorded frame by frame. Our run of
+55.165 s is 356 counted frames behind the TAS; 206 of them are in three places where the TAS goes
+another way: room 12a (98 frames: straight up the left wall by chained wall jumps, path of 331 px
+against 757), rooms 6, 6a and 6b (65 frames: leaves 6 and 6a at the top of their right edge, then a
+hidden passage in 6b), rooms 9 and 9b (43 frames: rides the moving block of room 9, leaves it at
+692 px/s and keeps that speed into 9b). The TAS is above 330 px/s on 6.9 % of its frames, our run on
+1.5 %. The path of the world record is not known to us, only its time.
+
+| Update | Option | Where |
+|---|---|---|
+| Limits of the speed bands of the cells | `--speed_bands`, `--up_bands` | `realgame_parallel.py`, `realgame_gowu.py` |
+| Windows of three rooms | `--window 3`, `--wide`, `--only_wide` | `realgame_gowu.py` |
+
+**Finer speed bands.** The cell of `--speed_cells` held five bands of horizontal speed, the top one
+being "above 200 px/s", so a state at 690 px/s was the same cell as one at 210 and was not kept as
+new. The limits are now an option; with `60,200,280,360,480` (upward `150,260`) a boosted state is
+a cell of its own. The default is the old behaviour. Outside knowledge used: that such speeds exist
+in this chapter was seen in the TAS path. No input and no place comes from it.
+
+**Windows of three rooms.** `--window 3` searches three rooms as one episode where the two
+transitions inside the window are sideways (the rooms touch by a vertical edge, read from the
+game's room list), and two rooms elsewhere. The reason is the game's own rule, measured on
+2026-12-07: an upward transition resets the speed, a sideways one keeps height and speed, so the way
+a room is left can pay two rooms later. On this route that gives two windows, `6 + 6a + 6b` and
+`6a + 6b + 6c`. `--only_wide` gives the search time to those windows; the others replay the run,
+and are searched only if its route no longer works there.
+
+Test on 4 extra games (22:09 to 22:21): four passes, each replayed from a fresh load at 55.165 s, no
+mismatch; nothing faster found in 90 s per window, which was not the aim of the test.
+
+**In the running job 32437267** (each group switches at the end of its running pass; groups 0 and 1
+are not touched):
+
+| Group | Instances | Search |
+|---|---|---|
+| 2 | 16 | room by room, now with the finer speed bands |
+| 3 | 8 | two-room windows, as before |
+| 4 | 8 | three-room windows only, finer speed bands, 5 to 80 minutes per window |
+
 ### 2026-12-07, evening
 
 | Update | Option | Where |
@@ -293,14 +363,22 @@ the evening of 7 Dec two groups of 16, the combined search on 18 and the TAS sea
 | 12-08 02:09 | 55.267 s | 3499 | combined search, from the main search's run |
 | 12-08 03:10 | 55.216 s | 3496 | combined search |
 | 12-08 04:16 | 55.199 s | 3495 | combined search |
+| 12-09 17:31 | 55.182 s | 3494 | job 32437267 (from the 55.199 s run): group of two-room windows |
+| 12-09 19:59 | 55.165 s | 3493 | job 32437267: a room-by-room group |
+| 12-10 00:33 | 55.148 s | 3492 | job 32437267: a room-by-room group |
+| 12-10 04:59 | 55.131 s | 3491 | job 32437267: group of two-room windows |
+| 12-10 05:51 | 55.114 s | 3490 | job 32437267: a room-by-room group |
+| 12-10 07:39 | 55.080 s | 3488 | job 32437267: a room-by-room group |
 
 Lines up to 09:54 on 7 Dec are `NEW BEST` lines of `chapter1_cluster_log.txt`; the lines of the
 combined search are in `chapter1_combined_log.txt` (its log without the progress lines); the later
-lines of the main search are from the logs of its groups, which are not in the repo.
+lines of the main search and the lines of job 32437267 are from the logs of their groups, which
+are not in the repo.
 
 The run and its logs are in `report/realgame/results/` (`chapter1_best.json`, `chapter1_best.tas`,
-`chapter1_cluster_log.txt`, `chapter1_combined_log.txt`). The 55.199 s run presses the second jump
-key and the crouch dash key, so it needs the bridge mod 0.3 to replay.
+`chapter1_cluster_log.txt`, `chapter1_combined_log.txt`; the two logs stop at the 55.199 s run).
+The 55.080 s run presses the second jump key and the crouch dash key, so it needs the bridge mod 0.3
+to replay.
 
 ## Not done
 
