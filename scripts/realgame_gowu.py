@@ -9,6 +9,11 @@ same replay of the finished run from a fresh chapter load) with four additions:
   speed cells, time-based cell choice, technique macros, repair of routes that fail, exits that
   keep the next rooms' inputs working). An input that costs a frame in the first room is kept when
   it saves two in the second: this is what optimises the way a room is left.
+  --window 3 searches three rooms as one episode where the two transitions inside the window are
+  sideways (the rooms touch by a vertical edge: the game keeps the player's height and speed through
+  such a transition, and resets the speed on an upward one), and two rooms elsewhere; --wide all
+  uses three rooms everywhere. --only_wide gives the search time to the three-room windows only: the
+  other windows just replay what the run has.
 
 * --gowu P: a share P of the exploration steps is a Go-With-Uncertainty descent (Mhammedi and Cohan,
   arXiv 2603.22273) instead of a burst of random inputs from an archive cell. From a start state,
@@ -534,6 +539,8 @@ def worker(idx, port, conn, a):
                                              repairs=rs.repairs, tests=rs.tests, safe_gains=rs.safe_gains,
                                              alt_tries=rs.alt_tries, alt_gains=rs.alt_ok, macros=rs.macros,
                                              outcomes=rs.outcomes)))
+            elif cmd == "bounds":         # where every room of the chapter is (needs a "begin" before)
+                conn.send(("bounds", idx, {name: r.get("bounds") for name, r in by.items()}))
             elif cmd == "extra":          # counters of the last room search that rp.search_room does not collect
                 conn.send(("extras", idx, dict(gowu=rs.n_gowu, gowu_exits=rs.gowu_exits, gowu_gains=rs.gowu_gains,
                                                rollbacks=rs.rollbacks, bursts=rs.bursts, macros=rs.macros)))
@@ -624,6 +631,16 @@ def worker(idx, port, conn, a):
             pass
 
 
+def sideways(bounds, x, y):
+    """Is the transition from room x to room y sideways? True when the two rooms touch by a vertical
+    edge. `bounds` gives [x, y, width, height] per room name."""
+    p, q = bounds.get(x), bounds.get(y)
+    if not p or not q:
+        return False
+    touch = p[0] + p[2] == q[0] or q[0] + q[2] == p[0]
+    return touch and min(p[1] + p[3], q[1] + q[3]) > max(p[1], q[1])
+
+
 def extras(pool, active):
     """Sum of the instances' Go-With-Uncertainty counters for the room search that just ended."""
     pool.send(active, ("extra",))
@@ -634,9 +651,9 @@ def extras(pool, active):
 
 
 def window_pass(pool, a, route_names, out_dir, seed_run, seed, budget, t_hard, others=None, passes=None):
-    """One pass over the chapter with a sliding window of two rooms: the window (k, k+1) is searched
-    from the entry state of room k, then room k is fixed to what the window chose and the window
-    moves on, taking its choice for room k+1 as the seed of that room."""
+    """One pass over the chapter with a sliding window of two or three rooms: the window starting at
+    room k is searched from the entry state of room k, then room k is fixed to what the window chose
+    and the window moves on, taking its choice for the other rooms as their seed."""
     os.makedirs(os.path.join(out_dir, "rooms"), exist_ok=True)
     n_rooms = len(route_names)
     plan = []
@@ -658,16 +675,35 @@ def window_pass(pool, a, route_names, out_dir, seed_run, seed, budget, t_hard, o
         st = dict(stats, room=entry["room"], target=entry["target"], best=dict(frames=entry["frames"], segs=entry["segs"]), unit=unit)
         json.dump(st, open(os.path.join(out_dir, "rooms", f"{k:02d}_{entry['room']}_to_{(entry['target'] or 'chapter_end')}.json"), "w"))
 
+    side = []                           # is the transition from room j to room j + 1 sideways?
+    if a.window == 3 and a.wide == "sideways" and active:
+        i = min(active)
+        pool.send([i], ("bounds",))
+        got = pool.gather("bounds", [i], 60).get(i)
+        bounds = got[2] if got else {}
+        side = [sideways(bounds, route_names[j], route_names[j + 1]) for j in range(n_rooms - 1)]
+        rc.log("  sideways transitions: " + (", ".join(f"'{route_names[j]}' -> '{route_names[j + 1]}'"
+                                                       for j in range(n_rooms - 1) if side[j]) or "none"))
+
+    def width(k):
+        w = min(a.window, n_rooms - k)
+        if w == 3 and a.wide == "sideways" and not (side and side[k] and side[k + 1]):
+            w = 2
+        return w
+
     for k in range(n_rooms - 1):
         if not active:
             rc.log("  no instance left in this pass")
             return None
-        room, mid, tname = name(k), name(k + 1), name(k + 2)
-        rc.log(f"  window {k + 1} '{room}' + '{mid}' -> {tname or 'chapter end'}  ({len(active)} instances)")
+        w = width(k)
+        names, tname = [name(k + j) for j in range(w)], name(k + w)
+        rc.log(f"  window {k + 1} " + " + ".join(f"'{x}'" for x in names) + f" -> {tname or 'chapter end'}  ({len(active)} instances)")
         b = dict(budget)
         if time.time() > t_hard:
             b = dict(min=0, patience=0, max=0)
-        elif passes and k < len(plan):
+        elif a.only_wide and w < a.window:      # no search here, unless the run's route no longer works from this entry state
+            b = dict(min=0, patience=0, max=0, repair=dict(min=30, patience=30, max=240))
+        if time.time() <= t_hard and passes and k < len(plan):
             blocks = rp.block_candidates(passes, plan, k)[:rp.BLOCKS_EACH * len(active)]
             fit = rp.probe_blocks(pool, active, k, route_names, plan, blocks) if blocks else None
             active &= pool.alive()
@@ -678,19 +714,18 @@ def window_pass(pool, a, route_names, out_dir, seed_run, seed, budget, t_hard, o
                     plan[k + j] = dict(plan[k + j], frames=frames[j], segs=segs)
                 rc.log(f"    {len(routes)} rooms of another pass fit here and save {gain} frames: "
                        f"{'+'.join(map(str, frames))} instead of {'+'.join(map(str, was))} ({len(blocks)} such runs of rooms tried)")
-        have = k + 1 < len(plan)
-        seed_segs = (plan[k]["segs"] + plan[k + 1]["segs"]) if have else (plan[k]["segs"] if k < len(plan) else None)
+        have = k + w - 1 < len(plan)
+        seed_segs = sum((plan[j]["segs"] for j in range(k, min(k + w, len(plan)))), []) if k < len(plan) else None
         nxt = [(name(j), name(j + 1), plan[j]["segs"], plan[j]["frames"])
-               for j in range(k + 2, min(k + 2 + a.lookahead, len(plan)))]
-        combos = []                      # the other runs' routes for either room, each with the plan's route for the other
+               for j in range(k + w, min(k + w + a.lookahead, len(plan)))]
+        combos = []                      # the other runs' routes for one room of the window, with the plan's routes for the others
         if have and others:
-            fa, fb = plan[k]["frames"], plan[k + 1]["frames"]
-            for f, segs in others.get(k, []):
-                combos.append((f + IDLE + fb, segs + plan[k + 1]["segs"]))
-            for f, segs in others.get(k + 1, []):
-                combos.append((fa + IDLE + f, plan[k]["segs"] + segs))
+            for j in range(w):
+                for f, segs in others.get(k + j, []):
+                    total = f + IDLE * (w - 1) + sum(plan[k + i]["frames"] for i in range(w) if i != j)
+                    combos.append((total, sum((segs if i == j else plan[k + i]["segs"] for i in range(w)), [])))
             combos = sorted(combos, key=lambda x: x[0])[:rp.OTHER_ROUTES]
-        fastest, safe, stats = rp.search_room(pool, active, a, k, f"{room}>{mid}", tname, seed_segs, nxt, combos,
+        fastest, safe, stats = rp.search_room(pool, active, a, k, ">".join(names), tname, seed_segs, nxt, combos,
                                               seed + 100003 * k, b, t_hard + 600)
         active &= pool.alive()
         stats.update(extras(pool, active))
@@ -715,40 +750,44 @@ def window_pass(pool, a, route_names, out_dir, seed_run, seed, budget, t_hard, o
         i = min(active)
         pool.send([i], ("split", best[1]))
         got = pool.gather("splitted", [i], 300).get(i)
-        if not got or got[2] != "ok" or got[3] != best[0] or len(got[4]) != 1:
+        if not got or got[2] != "ok" or got[3] != best[0] or len(got[4]) != w - 1:
             rc.log(f"    the window's best inputs do not replay on instance {i} ({got[2:] if got else 'no answer'}): pass abandoned")
             return None
-        cut, cost_a, idle_w, cost_in = got[4][0]
-        a_segs, b_segs = best[1][:cut], best[1][cut:]
-        cost_b = best[0] - cost_in
-        was = (plan[k]["frames"], plan[k + 1]["frames"]) if have else None
-        rc.log(f"    best: {best[0]} frames = {cost_a} in '{room}' + transition + {cost_b} in '{mid}'"
-               + (f" (were {was[0]} + {was[1]})" if was else "")
+        marks = got[4]                   # per room change: (inputs played, cost at the exit, idle frames, cost at the entry)
+        cuts = [0] + [m[0] for m in marks] + [len(best[1])]
+        parts = [best[1][cuts[j]:cuts[j + 1]] for j in range(w)]
+        costs = [(marks[j][1] if j < w - 1 else best[0]) - (marks[j - 1][3] if j else 0) for j in range(w)]
+        idle_w = marks[0][2]
+        was = [plan[k + j]["frames"] for j in range(w)] if have else None
+        rc.log(f"    best: {best[0]} frames = " + " + transition + ".join(f"{costs[j]} in '{names[j]}'" for j in range(w))
+               + (f" (were {' + '.join(map(str, was))})" if was else "")
                + f"; {stats['iterations']} iterations by {stats['instances']} instances in {stats['seconds']:.0f} s, "
                f"{stats['improvements']} shared improvements ({stats['polish_gains']} polish, {stats['splice_gains']} splice, "
                f"{stats.get('gowu_gains', 0)} from {stats.get('gowu', 0)} uncertainty descents with {stats.get('gowu_exits', 0)} exits)"
                + (f", {stats['mismatches']} MISMATCHES" if stats["mismatches"] else "") + note)
-        entry = dict(room=room, target=mid, frames=cost_a, segs=a_segs, idle=0)
+        entry = dict(room=names[0], target=names[1], frames=costs[0], segs=parts[0], idle=0)
         route.append(entry)
         save(k, entry, stats)
-        pool.send(active, ("advance", k, a_segs))
+        pool.send(active, ("advance", k, parts[0]))
         got = pool.gather("entered", active, 300)
-        active = rp.agree(pool, got, f"entering '{mid}'")
+        active = rp.agree(pool, got, f"entering '{names[1]}'")
         if not active:
             rc.log("  no instance could enter the next room")
             return None
         entry["idle"] = next(m[2] for i, m in got.items() if i in active)
         if entry["idle"] != idle_w:
             rc.log(f"    note: the transition took {entry['idle']} frames here and {idle_w} inside the window search")
-        nxt_entry = dict(room=mid, target=tname, frames=cost_b, segs=b_segs, idle=0)
-        if k + 1 < len(plan):
-            plan[k + 1] = dict(plan[k + 1], frames=cost_b, segs=b_segs)
-        else:
-            plan.append(copy.deepcopy(nxt_entry))
+        for j in range(1, w):            # the window's choice for its other rooms seeds the next windows
+            e = dict(room=names[j], target=name(k + j + 1), frames=costs[j], segs=parts[j], idle=0)
+            if k + j < len(plan):
+                plan[k + j] = dict(plan[k + j], frames=costs[j], segs=parts[j])
+            else:
+                plan.append(copy.deepcopy(e))
         rc.dump_run(a, route, os.path.join(out_dir, "partial.json"))
-        if k == n_rooms - 2:
-            route.append(nxt_entry)
-            save(k + 1, nxt_entry, dict(seconds=0))
+        if k == n_rooms - 2:             # the last window has two rooms: its second room ends the chapter
+            last = dict(room=names[1], target=None, frames=costs[1], segs=parts[1], idle=0)
+            route.append(last)
+            save(k + 1, last, dict(seconds=0))
     run = rc.dump_run(a, route, os.path.join(out_dir, "run.json"))
     run["unit"] = unit
     return run
@@ -780,7 +819,12 @@ def main():
     ap.add_argument("--time_pick", action="store_true")
     ap.add_argument("--speed_cells", action="store_true")
     ap.add_argument("--macros", type=float, default=0.0)
-    ap.add_argument("--window", type=int, default=2, choices=(1, 2), help="rooms searched as one episode")
+    ap.add_argument("--window", type=int, default=2, choices=(1, 2, 3), help="rooms searched as one episode")
+    ap.add_argument("--wide", default="sideways", choices=("sideways", "all"),
+                    help="with --window 3: three rooms only where both transitions inside are sideways, or everywhere")
+    ap.add_argument("--only_wide", action="store_true", help="with --window 3: search time for the three-room windows only")
+    ap.add_argument("--speed_bands", default="60,200", help="limits of the horizontal speed bands of --speed_cells, px/s")
+    ap.add_argument("--up_bands", default="150", help="limits of the upward speed bands of --speed_cells, px/s")
     ap.add_argument("--gowu", type=float, default=0.0, help="share of the exploration steps that are Go-With-Uncertainty descents")
     ap.add_argument("--particles", type=int, default=6, help="bursts per step of a descent")
     ap.add_argument("--g_bin", type=int, default=6, help="frames of estimated total time within which bursts tie and uncertainty decides")
@@ -788,7 +832,8 @@ def main():
     ap.add_argument("--out", default="realgame/runs/gowu")
     a = ap.parse_args()
     OPT.update(timer=a.cost == "timer", speed_cells=a.speed_cells, time_pick=a.time_pick, macros=a.macros,
-               gowu=a.gowu, particles=a.particles, g_bin=a.g_bin, extra=a.extra)
+               gowu=a.gowu, particles=a.particles, g_bin=a.g_bin, extra=a.extra,
+               speed_bands=rp.bands(a.speed_bands), up_bands=rp.bands(a.up_bands))
     rp.worker = worker
     rp.mutate = mutate
     if a.extra:
@@ -805,10 +850,12 @@ def main():
     ports = [int(p) for p in a.ports.split(",")]
     pool = rp.Pool(ports, a)
     rc.log(f"cooperative search on {len(ports)} instances (ports {ports[0]}..{ports[-1]}), route of {len(route_names)} rooms, "
-           f"{'windows of two rooms' if a.window == 2 else 'room by room'}")
+           + ("room by room" if a.window == 1 else "windows of two rooms" if a.window == 2 else
+              f"windows of three rooms ({'everywhere' if a.wide == 'all' else 'where both transitions are sideways, two elsewhere'}"
+              + ("; search time for the three-room windows only)" if a.only_wide else ")")))
     rc.log(f"counting {'the frames of the chapter timer' if OPT['timer'] else 'every frame played'}"
            + ("; cells chosen by estimated total time and by distance" if a.time_pick else "")
-           + ("; cells hold the speed band" if a.speed_cells else "")
+           + (f"; cells hold the speed band (limits {a.speed_bands} px/s, upward {a.up_bands})" if a.speed_cells else "")
            + (f"; {100 * a.macros:.0f}% of the exploration inputs are technique macros" if a.macros else "")
            + (f"; {100 * a.gowu:.0f}% of the exploration steps are uncertainty descents ({a.particles} bursts per step)" if a.gowu else "")
            + ("; second jump key and crouch dash in use" if a.extra else ""))
@@ -828,7 +875,7 @@ def main():
         scale = min(a.max_scale, a.first_scale + 0.5 * (p - first))
         budget = dict(min=a.min_time * scale, patience=a.patience * scale, max=a.max_time * scale)
         a.break_gain = gains[(p - first) % len(gains)]
-        rc.log(f"=== pass {p} (seed {a.seed + p}, per {'window' if a.window == 2 else 'room'}: at least {budget['min']:.0f} s, "
+        rc.log(f"=== pass {p} (seed {a.seed + p}, per {'window' if a.window >= 2 else 'room'}: at least {budget['min']:.0f} s, "
                f"stop after {budget['patience']:.0f} s without improvement, at most {budget['max']:.0f} s; a faster exit that breaks "
                f"the next rooms' inputs is taken from {a.break_gain + 1} frames of gain) ===")
         start = best or seed_run
@@ -856,7 +903,7 @@ def main():
         others = {k: sorted(v, key=lambda x: x[0])[:rp.OTHER_ROUTES] for k, v in others.items()}
         if lib_passes:
             rc.log(f"  library: {len(lib_passes)} passes, {sum(len(v) for v in lib_routes.values())} room routes")
-        do = window_pass if (a.window == 2 and len(route_names) > 1) else rp.chapter_pass
+        do = window_pass if (a.window >= 2 and len(route_names) > 1) else rp.chapter_pass
         run = do(pool, a, route_names, os.path.join(a.out, f"pass{p}"), start,
                  (a.seed + p) * 1000003, budget, t_end, others, lib_passes)
         p += 1

@@ -47,6 +47,9 @@ Exploration (all off by default, as in realgame_chapter.py):
   distance. Cells reached early for where they are get explored even when far from the exit.
 * --speed_cells: the cell also holds the horizontal speed (5 bands) and whether the player is
   moving up fast, so a state with more speed is kept next to a slower one reached sooner.
+  --speed_bands and --up_bands set the limits of the bands in px/s (default 60,200 and 150: every
+  speed above a dash's 240 px/s is one band). With 60,200,280,360,480 and 150,260 a state boosted
+  to 400 or 700 px/s is a cell of its own and is explored from.
 * --macros P: with probability P an exploration step is the inputs of a known technique with random
   timing (hyper, super, wavedash, wallbounce, dash up-forward then jump, jump then dash) instead of
   one random button set.
@@ -82,7 +85,7 @@ BLOCKS_EACH = 6       # such runs tried per instance at a room, at most
 BITS = [1, 2, 4, 8, 16, 32, 64]
 B_L, B_R, B_U, B_D, B_J, B_X, B_G = BITS
 TICK = 0.017          # seconds the chapter timer advances per counted frame
-OPT = dict(timer=False, speed_cells=False, time_pick=False, macros=0.0)     # set from the arguments before the workers fork
+OPT = dict(timer=False, speed_cells=False, time_pick=False, macros=0.0, speed_bands=(60.0, 200.0), up_bands=(150.0,))     # set from the arguments before the workers fork
 
 
 def tf(s):
@@ -122,6 +125,11 @@ def macro(rng, s):
     if kind == 4:      # dash up-forward, jump as it ends
         return [[B_U | d | B_X, 1], [B_U | d, w], [d | B_J, j]]
     return [[d | B_J, j], [d | B_X, 1], [d, w]]     # jump, then dash forward in the air
+
+
+def bands(text):
+    """The sorted limits of speed bands from "60,200"."""
+    return tuple(sorted(float(x) for x in str(text).split(",") if x.strip()))
 
 
 def better(x, y):
@@ -230,8 +238,9 @@ class CoopSearch(rc.RoomSearch):
         p = s["player"]
         k = (int(p["x"]) // 8, int(p["y"]) // 8, int(p["dashes"] > 0), int(s.get("breakables", 0)))
         if OPT["speed_cells"]:
-            vx = p["vx"]
-            k += (int(vx > 60) + int(vx > 200) - int(vx < -60) - int(vx < -200), int(p["vy"] < -150))
+            vx, vy = p["vx"], p["vy"]
+            band = sum(abs(vx) > t for t in OPT["speed_bands"])
+            k += (band if vx > 0 else -band, sum(vy < -t for t in OPT["up_bands"]))
         return k
 
     def play(self, segs):
@@ -792,6 +801,8 @@ def search_room(pool, active, a, k, room, tname, seed_segs, nxt, others, seed, b
         if best[0] is not None:
             behind = {i for i, m in ready.items() if m[2] is None or m[2] > best[0][0]}
             pool.send(behind, ("best", best[0][0], best[0][1]))
+    if budget.get("repair") and (not seed_segs or seed_frames is None):
+        budget = budget["repair"]       # a room without search time of its own, but its route has to be found again
     stat["last"] = t0 = time.time()
     if best[0] is not None:
         stat["first"] = 0.0
@@ -1126,10 +1137,13 @@ def main():
                     help="what is minimised: every frame played, or the frames of the chapter timer (a dash's 3 freeze frames are free)")
     ap.add_argument("--time_pick", action="store_true", help="choose cells by estimated total time as well as by path distance")
     ap.add_argument("--speed_cells", action="store_true", help="cells also hold the speed band")
+    ap.add_argument("--speed_bands", default="60,200", help="limits of the horizontal speed bands of --speed_cells, px/s")
+    ap.add_argument("--up_bands", default="150", help="limits of the upward speed bands of --speed_cells, px/s")
     ap.add_argument("--macros", type=float, default=0.0, help="share of the exploration steps that are a known technique's inputs")
     ap.add_argument("--out", default="realgame/runs/coop")
     a = ap.parse_args()
-    OPT.update(timer=a.cost == "timer", speed_cells=a.speed_cells, time_pick=a.time_pick, macros=a.macros)
+    OPT.update(timer=a.cost == "timer", speed_cells=a.speed_cells, time_pick=a.time_pick, macros=a.macros,
+               speed_bands=bands(a.speed_bands), up_bands=bands(a.up_bands))
     route_names = a.route.split(",")
     a.start, a.final = route_names[0], route_names[-1]
     os.makedirs(a.out, exist_ok=True)
@@ -1141,7 +1155,7 @@ def main():
     rc.log(f"cooperative search on {len(ports)} instances (ports {ports[0]}..{ports[-1]}), route of {len(route_names)} rooms")
     rc.log(f"counting {'the frames of the chapter timer (freeze frames are free)' if OPT['timer'] else 'every frame played'}"
            + ("; cells chosen by estimated total time and by distance" if a.time_pick else "")
-           + ("; cells hold the speed band" if a.speed_cells else "")
+           + (f"; cells hold the speed band (limits {a.speed_bands} px/s, upward {a.up_bands})" if a.speed_cells else "")
            + (f"; {100 * a.macros:.0f}% of the exploration steps are technique inputs" if a.macros else ""))
 
     best_path = os.path.join(a.out, "best.json")
